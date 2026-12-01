@@ -383,8 +383,8 @@ export function legacyMessageMode(mode = defaultMessageMode()) {
     ?? (Object.hasOwn(OLD_MODES, mode) ? mode : "publicroll");
 }
 export function rollModeChoices() {
-  return isV14() ? { publicroll: "CHAT.RollPublic", gmroll: "CHAT.RollPrivate", blindroll: "CHAT.RollBlind", selfroll: "CHAT.RollSelf" }
-    : CONFIG.Dice.rollModes;
+  return Object.fromEntries(Object.entries(OLD_MODES).map(([legacy, current]) =>
+    [legacy, `NEUROSHIMA.RollModes.${current}`]));
 }
 export function applyMessageMode(data, mode = defaultMessageMode()) {
   if (isV14()) return ChatMessage.applyMode(data, OLD_MODES[mode] ?? mode);

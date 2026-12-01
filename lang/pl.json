@@ -42,6 +42,12 @@
         }
     },
     "NEUROSHIMA": {
+        "RollModes": {
+            "public": "Rzut publiczny",
+            "gm": "Rzut prywatny dla MG",
+            "blind": "Rzut ukryty (tylko MG)",
+            "self": "Rzut tylko dla siebie"
+        },
         "BeastRequired": {"AddEffect": "Dodaj efekt", "UnlinkEffect": "Odłącz od wymogu testu","NeedTarget": "Wybierz cel zdolności.", "Success": "Sukces", "Failure": "Porażka", "Always": "Zawsze"},
         "BeastAbility": {"SuccessActions": "Akcje za sukcesy", "SegmentActions": "Akcje za Segmenty","NewAction": "Akcja Bestii", "NewSegment": "Segment Bestii","Use": "Użycie", "Category": "Kategoria", "Action": "Akcja", "Segment": "Segment"},
         "ArmorLimit": {

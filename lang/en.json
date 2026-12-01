@@ -39,6 +39,12 @@
         }
     },
     "NEUROSHIMA": {
+        "RollModes": {
+            "public": "Public Roll",
+            "gm": "Private GM Roll",
+            "blind": "Blind GM Roll",
+            "self": "Self Roll"
+        },
         "BeastRequired": {"AddEffect": "Add effect", "UnlinkEffect": "Unlink from test requirement","NeedTarget": "Select a target for this ability.", "Success": "Success", "Failure": "Failure", "Always": "Always"},
         "BeastAbility": {"SuccessActions": "Success-based actions", "SegmentActions": "Segment-based actions","NewAction": "Beast Action", "NewSegment": "Beast Segment","Use": "Use", "Category": "Category", "Action": "Action", "Segment": "Segment"},
         "ArmorLimit": {
