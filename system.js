@@ -729,6 +729,15 @@ Hooks.once('init', async function() {
         default: false
     });
 
+    game.settings.register("neuroshima", "showManualPenalties", {
+        name: "NEUROSHIMA.Settings.showManualPenalties.Name",
+        hint: "NEUROSHIMA.Settings.showManualPenalties.Hint",
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: true
+    });
+
     // Setting that limits pellet count (Buckshot/Birdshot) based on ammo stats
     game.settings.register("neuroshima", "usePelletCountLimit", {
         name: "NEUROSHIMA.Settings.UsePelletCountLimit.Name",
@@ -831,6 +840,13 @@ Hooks.once('init', async function() {
         type: Boolean,
         default: false,
         requiresReload: false
+    });
+
+    game.settings.register("neuroshima", "multipleWoundsPerHit", {
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: false
     });
 
     game.settings.register("neuroshima", "unarmedDamageTable", {

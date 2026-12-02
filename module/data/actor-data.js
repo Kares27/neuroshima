@@ -3,6 +3,15 @@ import { NEUROSHIMA } from "../config.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { getBaseReputationCost } from "../helpers/xp.js";
 
+function manualPenaltiesField() {
+  const fields = foundry.data.fields;
+  return new fields.ArrayField(new fields.SchemaField({
+    id: new fields.StringField({ required: true, blank: false }),
+    label: new fields.StringField({ initial: "", trim: false }),
+    value: new fields.NumberField({ required: true, nullable: false, integer: true, initial: 0 })
+  }), { initial: [] });
+}
+
 /**
  * Data model for Neuroshima Actors.
  */
@@ -47,6 +56,7 @@ export class NeuroshimaActorData extends foundry.abstract.TypeDataModel {
     }
 
     return {
+      manualPenalties: manualPenaltiesField(),
       specialization: new fields.StringField({ initial: "" }),
       origin: new fields.StringField({ initial: "" }),
       profession: new fields.StringField({ initial: "" }),
@@ -486,6 +496,7 @@ export class NeuroshimaVehicleData extends foundry.abstract.TypeDataModel {
     const modField  = () => new fields.NumberField({ required: true, integer: true, initial: 0 });
 
     return {
+      manualPenalties: manualPenaltiesField(),
       vehicleType: new fields.StringField({ initial: "" }),
       attributes: new fields.SchemaField({
         agility:      attrField(),

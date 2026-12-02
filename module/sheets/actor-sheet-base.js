@@ -92,20 +92,66 @@ export function reconcileCollapsedGearTypes(collapsedTypes = new Set(), groups =
  */
 export class NeuroshimaBaseActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
+  static DEFAULT_OPTIONS = {
+    actions: {
+      addManualPenalty() {
+        return this._editManualPenalties(rows => [...rows, { id: foundry.utils.randomID(), label: "", value: 0 }]);
+      },
+      removeManualPenalty(event, target) {
+        return this._editManualPenalties(rows => rows.filter(row => row.id !== target.dataset.penaltyId));
+      }
+    }
+  };
+
   _scrollState = {};
   _collapsedGearTypes = new Set();
   _gearGroupDomPrefix = null;
+  _manualPenaltyUpdates = Promise.resolve();
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.armorProtectionExpanded = Object.fromEntries(Array.from(this._expandedArmorLocations ?? [], key => [key, true]));
     context.armorExplosiveColor = armorProtectionColor("explosive");
+    context.showManualPenalties = game.settings.get("neuroshima", "showManualPenalties") === true;
+    context.manualPenalties = (this.document._source?.system?.manualPenalties ?? []).map(row => ({
+      ...row,
+      label: row.label?.replace(/\s*[\r\n]+\s*/g, " ") ?? ""
+    }));
+    context.canEditManualPenalties = this.isEditable && this.document.isOwner;
     if (["character", "npc", "creature"].includes(this.document.type)) {
       // Editable fields must use source values, before Active Effects are applied.
       context.movementBase = this.document._source.system.movement;
       context.movementEffective = this.document.system.movement;
     }
     return context;
+  }
+
+  /** Save a change against the latest rows on the actor rather than the form snapshot. */
+  async _editManualPenalties(edit) {
+    if (!this.isEditable || !this.document.isOwner
+      || game.settings.get("neuroshima", "showManualPenalties") !== true) return;
+    const operation = this._manualPenaltyUpdates.then(async () => {
+      const current = this.document._source.system.manualPenalties ?? [];
+      await this.document.update({ "system.manualPenalties": edit(current) });
+    });
+    this._manualPenaltyUpdates = operation.catch(error => {
+      ui.notifications.error(error, { console: true });
+    });
+    return this._manualPenaltyUpdates;
+  }
+
+  async _onChangeForm(formConfig, event) {
+    const input = event.target;
+    const field = input?.dataset?.penaltyField;
+    if (field !== "label" && field !== "value") return super._onChangeForm(formConfig, event);
+    const value = field === "label" ? input.value : Number(input.value);
+    if (field === "value" && !Number.isSafeInteger(value)) {
+      const saved = this.document._source.system.manualPenalties?.find(row => row.id === input.dataset.penaltyId);
+      input.value = saved?.value ?? 0;
+      return;
+    }
+    return this._editManualPenalties(rows => rows.map(row =>
+      row.id === input.dataset.penaltyId ? { ...row, [field]: value } : row));
   }
 
   static _SCROLL_SELECTORS = [

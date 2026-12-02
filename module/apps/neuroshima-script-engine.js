@@ -5358,6 +5358,25 @@ export class NeuroshimaScriptRunner {
     const modBreakdown = [], attrBreakdown = [], skillBreakdown = [], effectPenaltyBreakdown = [];
     const reputationBreakdown = { repBonus: [], repValue: [], fame: [] };
 
+    if (game.settings.get("neuroshima", "showManualPenalties") === true) {
+      for (const { id, label, value } of actor.system.manualPenalties ?? []) {
+        const name = label?.trim();
+        if (!name || !Number.isSafeInteger(value) || value === 0) continue;
+        const effectId = `manual-penalty-${id}`;
+        const activated = selectedModifierIds.has(effectId);
+        dialogModifiers.push({
+          label: `${name} (${value > 0 ? "+" : ""}${value}%)`,
+          activated,
+          canToggle: true,
+          _effectId: effectId
+        });
+        if (activated) {
+          scriptFields.modifier += value;
+          modBreakdown.push({ label: name, value });
+        }
+      }
+    }
+
     for (const dm of dialogModifiers) {
       // For isMeleePreRoll entries prefer dialogCode; fall back to code if dialogCode empty.
       const effectiveCode = dm.isMeleePreRoll

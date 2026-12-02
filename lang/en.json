@@ -39,6 +39,13 @@
         }
     },
     "NEUROSHIMA": {
+        "ManualPenalties": {
+            "Title": "Other Penalties",
+            "Add": "Add penalty",
+            "Remove": "Remove penalty",
+            "Label": "Name",
+            "Value": "Penalty (%)"
+        },
         "RollModes": {
             "public": "Public Roll",
             "gm": "Private GM Roll",
@@ -676,6 +683,10 @@
                 "Name": "Fire Correction",
                 "Hint": "Displays fire correction info on failed ranged bursts (3 bullets per failure point to correct)."
             },
+            "MultipleWoundsPerHit": {
+                "Name": "Multiple Wounds per Hit",
+                "Hint": "Allows ranged and thrown weapons and ammunition with a damage override to inflict 1 to 10 wounds per hit."
+            },
             "MeleeCombatType": {
                 "Name": "Melee Combat System",
                 "Hint": "Select which melee combat system is active. Changing this setting requires a reload.",
@@ -706,6 +717,10 @@
             "ItemCardPreventSelfTake": {
                 "Name": "Block self-take from chat card",
                 "Hint": "When enabled, the actor who posted an item to chat cannot take it back from the chat card."
+            },
+            "showManualPenalties": {
+                "Name": "Show Other Penalties",
+                "Hint": "Shows the table on the Effects tab and makes its entries available in roll dialogs. Positive values make the test harder and negative values make it easier."
             },
             "UsePelletCountLimit": {
                 "Name": "Pellet count limit",
@@ -937,6 +952,9 @@
         },
         "Melee": {
             "PoolMutationLocked": "This melee pool has already been selected or used and can no longer be changed."
+        },
+        "CombatTracker": {
+            "Encounters": "Encounters"
         },
         "MeleeDuel": {
             "Title": "Duels",
@@ -1545,6 +1563,7 @@
                 "RequiredBuild": "Required Build",
                 "IsPellet": "Pellet Ammunition",
                 "PelletCount": "Pellet Count",
+                "DamageCount": "Wounds per hit (1 to 10)",
                 "PelletRanges": "Pellet Ranges",
                 "Distance": "Distance",
                 "Head": "Head",

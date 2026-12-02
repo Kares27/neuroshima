@@ -87,7 +87,8 @@ export class CombatConfig extends HandlebarsApplicationMixin(ApplicationV2) {
                 painResistanceMinRole: game.settings.get("neuroshima", "painResistanceMinRole"),
                 combatActionsMinRole: game.settings.get("neuroshima", "combatActionsMinRole"),
                 unjamMinRole: game.settings.get("neuroshima", "unjamMinRole"),
-                fireCorrection: game.settings.get("neuroshima", "fireCorrection")
+                fireCorrection: game.settings.get("neuroshima", "fireCorrection"),
+                multipleWoundsPerHit: game.settings.get("neuroshima", "multipleWoundsPerHit")
             };
 
         config.armorDurabilityMelee = game.settings.get("neuroshima", "armorDurabilityMelee") !== false;
@@ -166,7 +167,8 @@ export class CombatConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             painResistanceMinRole: Number(value("painResistanceMinRole")?.value),
             combatActionsMinRole: Number(value("combatActionsMinRole")?.value),
             unjamMinRole: Number(value("unjamMinRole")?.value),
-            fireCorrection: value("fireCorrection")?.checked === true
+            fireCorrection: value("fireCorrection")?.checked === true,
+            multipleWoundsPerHit: value("multipleWoundsPerHit")?.checked === true
         };
     }
 
@@ -276,6 +278,7 @@ export class CombatConfig extends HandlebarsApplicationMixin(ApplicationV2) {
                 game.settings.set("neuroshima", "combatActionsMinRole", Number(data.combatActionsMinRole)),
                 game.settings.set("neuroshima", "unjamMinRole", Number(data.unjamMinRole)),
                 game.settings.set("neuroshima", "fireCorrection", !!data.fireCorrection),
+                game.settings.set("neuroshima", "multipleWoundsPerHit", !!data.multipleWoundsPerHit),
                 game.settings.set("neuroshima", "unarmedDamageTable", this._readUnarmedDamageTable())
             ];
             

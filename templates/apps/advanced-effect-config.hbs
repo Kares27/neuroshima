@@ -52,9 +52,9 @@
 
     {{#if usesRegions}}
     <div class="form-group">
-      <label>{{localize "NEUROSHIMA.Scripts.AuraVisibility"}}</label>
+      <label for="{{auraVisibilityId}}">{{localize "NEUROSHIMA.Scripts.AuraVisibility"}}</label>
       <div class="form-fields">
-        <select name="flags.neuroshima.auraVisibility" data-dtype="Number">
+        <select id="{{auraVisibilityId}}" data-aura-visibility>
           {{selectOptions auraVisibilities selected=auraVisibility}}
         </select>
       </div>

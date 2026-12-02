@@ -50,6 +50,7 @@ export function createAmmoSnapshot(ammo) {
     caliber: system.caliber ?? "",
     ammoCategory: system.ammoCategory ?? "standard",
     damage: system.damage ?? "L",
+    ...(system.damageCount > 1 ? { damageCount: system.damageCount } : {}),
     damageCategory: system.damageCategory ?? "physical",
     // Launcher projectiles resolve armor interaction from blast zones like
     // grenades, so legacy PP values stored on ammunition are intentionally ignored.

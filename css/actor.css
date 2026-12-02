@@ -5542,6 +5542,30 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     align-items: center;
 }
 
+.neuroshima .manual-penalties input {
+    height: 22px;
+    min-width: 0;
+    padding: 1px 4px;
+}
+.neuroshima .manual-penalties input[type="text"] { flex: 1 1 0; }
+.neuroshima .manual-penalties input[type="number"] { width: 52px; text-align: center; }
+.neuroshima .manual-penalty-value {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: var(--font-size-12, 12px);
+}
+.neuroshima .manual-penalties .disease-effect-delete {
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+}
+
 .neuroshima .effects-group-disabled .effects-group-header {
     border-left-color: rgba(150,150,150,0.5);
     color: #999;
@@ -7180,7 +7204,8 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 
 /* ── Effects Tab: Disease Items Section ────────────────────────────────── */
 
-.neuroshima .effects-group-disease-items .disease-items-list {
+.neuroshima .effects-group-disease-items .disease-items-list,
+.neuroshima .manual-penalties {
     display: flex;
     flex-direction: column;
     gap: 2px;

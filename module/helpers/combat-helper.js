@@ -4,7 +4,7 @@ import { applyMessageMode } from "./foundry-compat.js";
 import { NEUROSHIMA } from "../config.js";
 import { NeuroshimaChatMessage } from "../documents/chat-message.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
-import { AttributeTest, SkillTest } from "../tests.mjs";
+import { AttributeTest, RangedWeaponTest, SkillTest } from "../tests.mjs";
 
 /** Required tests use two successes when closed, or their configured threshold when open. */
 export function requiredTestSuccesses(data = {}) {
@@ -226,6 +226,11 @@ export async function applyBeastEffectIds(item, ids, target, flags = {}) {
  * Helper class for Neuroshima 1.5 combat-related automation.
  */
 export class CombatHelper {
+  /** Return the number of wounds a single hit can produce. */
+  static woundsPerHit(count) {
+    return Number.isInteger(count) && count > 1 && count <= 10
+      && game.settings.get("neuroshima", "multipleWoundsPerHit") === true ? count : 1;
+  }
   /**
    * Increase a wound type along its regular or bruising track.
    * Unknown/custom damage types are left untouched and both tracks cap at K.
@@ -468,12 +473,14 @@ export class CombatHelper {
     } else {
         const hitBulletsData = attackData.hitBulletsData || [{
             damage: damageType,
+            damageCount: attackData.damageCount,
             piercing: piercing,
             successPoints: attackData.successPoints || 1
         }];
 
         for (const bullet of hitBulletsData) {
             const count = bullet.isPellet ? (bullet.successPoints || 1) : 1;
+            const woundsPerHit = this.woundsPerHit(bullet.damageCount);
             for (let i = 0; i < count; i++) {
                 totalProjectiles++;
                 // Ranged/pellet hits use their own ammunition damage rather than
@@ -486,11 +493,11 @@ export class CombatHelper {
                 if (reductionData.pendingResourceUpdates?.length) allPendingResourceUpdates.push(...reductionData.pendingResourceUpdates);
                 if (reductionData.pendingChatRolls?.length) allPendingChatRolls.push(...reductionData.pendingChatRolls);
                 if (reductionData.reducedDamageType) {
-                    rawWounds.push({
-                        name: game.i18n.localize(NEUROSHIMA.woundConfiguration[reductionData.reducedDamageType]?.fullLabel || "NEUROSHIMA.Items.Type.Wound"),
-                        damageType: reductionData.reducedDamageType,
-                        damageCategory
-                    });
+                    const woundType = reductionData.reducedDamageType;
+                    const name = game.i18n.localize(NEUROSHIMA.woundConfiguration[woundType]?.fullLabel || "NEUROSHIMA.Items.Type.Wound");
+                    for (let wound = 0; wound < woundsPerHit; wound++) {
+                        rawWounds.push({ name, damageType: woundType, damageCategory });
+                    }
                 } else {
                     reducedProjectiles++;
                     reductionData.fullName = game.i18n.localize(NEUROSHIMA.woundConfiguration[bulletDamage]?.fullLabel || bulletDamage);
@@ -699,13 +706,13 @@ export class CombatHelper {
     } else {
       const hitBullets = attackData.hitBulletsData;
       if (hitBullets?.length > 0) {
-        bullets = hitBullets.flatMap(b =>
-          b.isPellet
-            ? Array(b.successPoints || 1).fill({ damage: b.damage })
-            : [{ damage: b.damage }]
-        );
+        bullets = hitBullets.flatMap(bullet => {
+          const hits = bullet.isPellet ? (bullet.successPoints || 1) : 1;
+          const count = hits * this.woundsPerHit(bullet.damageCount);
+          return Array.from({ length: count }, () => ({ damage: bullet.damage }));
+        });
       } else {
-        bullets = [{ damage: attackData.damage || "L" }];
+        bullets = Array.from({ length: this.woundsPerHit(attackData.damageCount) }, () => ({ damage: attackData.damage || "L" }));
       }
     }
 
@@ -892,12 +899,23 @@ export class CombatHelper {
         const basePiercing = firstHit?.piercing ?? 0;
         const baseIsPellet = firstHit?.isPellet ?? false;
         const baseSP = baseIsPellet ? (firstHit?.successPoints ?? 1) : 1;
-        const correctionBullets = Array.from({ length: correctedHits }, () => ({
+        const baseBullet = {
             damage: baseDamage,
+            damageCount: firstHit?.damageCount ?? flags.damageCount,
             piercing: basePiercing,
             isPellet: baseIsPellet,
             successPoints: baseSP
-        }));
+        };
+        const firstMissed = fireCorrectionIsSuccess ? (flags.hitBulletsData?.length ?? 0) : 0;
+        const useProjectileProfiles = game.settings.get("neuroshima", "multipleWoundsPerHit") === true;
+        const correctionBullets = Array.from({ length: correctedHits }, (_, index) => {
+            const projectile = flags.bulletSequence?.[firstMissed + index];
+            if (!useProjectileProfiles || projectile?.damageCount == null) return { ...baseBullet };
+            const damage = projectile.isPellet
+                ? RangedWeaponTest.pelletDamageAtDistance(projectile.pelletRanges, flags.distance)
+                : projectile.damage;
+            return { ...baseBullet, ...projectile, damage, successPoints: projectile.isPellet ? baseSP : 1 };
+        });
         if (!fireCorrectionIsSuccess) {
             flags.hitBulletsData = correctionBullets;
             flags.isSuccess = true;
@@ -961,6 +979,7 @@ export class CombatHelper {
             // Fallback for melee or when no sequence exists
             hitBulletsData = [{
                 damage: flags.damage || "L",
+                damageCount: flags.damageCount,
                 piercing: flags.piercing || 0,
                 isPellet: flags.isPellet || false,
                 successPoints: flags.successPoints || 1

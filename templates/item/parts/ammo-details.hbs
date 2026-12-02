@@ -45,9 +45,17 @@
                     <label>{{localize "NEUROSHIMA.Items.Fields.Damage"}}</label>
                     <input type="checkbox" name="system.overrideDamage" {{checked system.overrideDamage}} {{#if system.isPellet}}disabled{{/if}}/>
                     {{#if system.overrideDamage}}
-                    <select name="system.damage" {{#if system.isPellet}}disabled{{/if}}>
-                        {{selectOptions damageTypes selected=system.damage localize=true}}
-                    </select>
+                    <div class="damage-controls">
+                        {{#unless system.isPellet}}
+                            {{#if multipleWoundsPerHit}}
+                                <input type="number" class="damage-count" name="system.damageCount" value="{{system.damageCount}}" min="1" max="10" step="1" required
+                                       data-tooltip="{{localize 'NEUROSHIMA.Items.Fields.DamageCount'}}" aria-label="{{localize 'NEUROSHIMA.Items.Fields.DamageCount'}}"/>
+                            {{/if}}
+                        {{/unless}}
+                        <select name="system.damage" {{#if system.isPellet}}disabled{{/if}}>
+                            {{selectOptions damageTypes selected=system.damage localize=true}}
+                        </select>
+                    </div>
                     {{/if}}
                 </div>
 

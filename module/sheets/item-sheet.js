@@ -411,6 +411,7 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
     }
     context.enableEncumbrance = game.settings.get("neuroshima", "enableEncumbrance");
     context.usePelletCountLimit = game.settings.get("neuroshima", "usePelletCountLimit");
+    context.multipleWoundsPerHit = game.settings.get("neuroshima", "multipleWoundsPerHit");
     context.config = NEUROSHIMA;
 
     // Prepare visual ammo stacks for magazine (reversed for LIFO visualization)

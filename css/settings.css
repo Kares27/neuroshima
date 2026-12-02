@@ -66,3 +66,34 @@
 .neuroshima.settings-transfer-config .settings-transfer-preview summary { cursor: pointer; }
 .neuroshima.settings-transfer-config .settings-transfer-preview ul { max-height: 240px; overflow-y: auto; overflow-wrap: anywhere; }
 .neuroshima.settings-transfer-config .settings-transfer-preview small { color: var(--ns-text-light); }
+
+.neuroshima.combat-config .combat-toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ns-border-main);
+    cursor: pointer;
+    align-items: center;
+}
+
+.neuroshima.combat-config .combat-toggle > .notes {
+    grid-column: 1;
+    margin: 0;
+}
+
+.neuroshima.combat-config .combat-toggle > input[type="checkbox"] {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+}
+
+.neuroshima.combat-config .combat-select {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
+.neuroshima.combat-config .combat-select > .notes {
+    margin: 0;
+}

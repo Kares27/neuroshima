@@ -62,9 +62,15 @@
         </div>
         <div class="form-group row-group">
             <label>{{localize "NEUROSHIMA.Items.Fields.Damage"}}</label>
-            <select name="system.damage" {{#if isModded}}disabled{{/if}}>
-                {{selectOptions damageTypes selected=system.damage localize=true}}
-            </select>
+            <div class="damage-controls">
+                {{#if multipleWoundsPerHit}}
+                    <input type="number" class="damage-count" name="system.damageCount" value="{{system.damageCount}}" min="1" max="10" step="1" required
+                           data-tooltip="{{localize 'NEUROSHIMA.Items.Fields.DamageCount'}}" aria-label="{{localize 'NEUROSHIMA.Items.Fields.DamageCount'}}"/>
+                {{/if}}
+                <select name="system.damage" {{#if isModded}}disabled{{/if}}>
+                    {{selectOptions damageTypes selected=system.damage localize=true}}
+                </select>
+            </div>
         </div>
     </div>
 </div>

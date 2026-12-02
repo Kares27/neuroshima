@@ -42,6 +42,13 @@
         }
     },
     "NEUROSHIMA": {
+        "ManualPenalties": {
+            "Title": "Inne Kary",
+            "Add": "Dodaj karę",
+            "Remove": "Usuń karę",
+            "Label": "Nazwa",
+            "Value": "Kara (%)"
+        },
         "RollModes": {
             "public": "Rzut publiczny",
             "gm": "Rzut prywatny dla MG",
@@ -679,6 +686,10 @@
                 "Name": "Korygowanie Ognia",
                 "Hint": "Wyświetla informację o możliwości korygowania ognia podczas nieudanej serii (3 kule za 1 punkt porażki)."
             },
+            "MultipleWoundsPerHit": {
+                "Name": "Wiele ran na trafienie",
+                "Hint": "Pozwala ustawić od 1 do 10 ran na trafienie dla broni dystansowej, miotanej i amunicji nadpisującej obrażenia."
+            },
             "MeleeCombatType": {
                 "Name": "System Walki Wręcz",
                 "Hint": "Wybierz który system walki wręcz jest aktywny. Zmiana tego ustawienia wymaga przeładowania.",
@@ -709,6 +720,10 @@
             "ItemCardPreventSelfTake": {
                 "Name": "Blokuj pobieranie własnych przedmiotów z czatu",
                 "Hint": "Gdy włączone, aktor który wysłał przedmiot na czat nie może sam go sobie stamtąd pobrać."
+            },
+            "showManualPenalties": {
+                "Name": "Pokaż tabelę Inne Kary",
+                "Hint": "Pokazuje tabelę w zakładce Efekty i pozwala wybierać jej wpisy w dialogach rzutów. Dodatnia wartość utrudnia test, a ujemna go ułatwia."
             },
             "UsePelletCountLimit": {
                 "Name": "Limit liczby śrucin",
@@ -944,6 +959,9 @@
         },
         "Melee": {
             "PoolMutationLocked": "Pula walki została już wybrana lub użyta i nie może zostać zmieniona."
+        },
+        "CombatTracker": {
+            "Encounters": "Starcia"
         },
         "MeleeDuel": {
             "Title": "Pojedynki",
@@ -1573,6 +1591,7 @@
                 "RequiredBuild": "Budowa",
                 "IsPellet": "Amunicja Śrutowa",
                 "PelletCount": "Liczba śrucin",
+                "DamageCount": "Liczba ran na trafienie (od 1 do 10)",
                 "PelletRanges": "Zasięgi Śrutu",
                 "Distance": "Dystans",
                 "Head": "Głowa",

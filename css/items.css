@@ -1002,6 +1002,32 @@
     text-align: center;
 }
 
+.neuroshima.sheet.item .damage-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+}
+
+.neuroshima.sheet.item .form-group .damage-controls input.damage-count {
+    flex: 0 0 5ch;
+    width: 5ch;
+    min-width: 5ch;
+    padding-inline: 2px;
+    text-align: center;
+    appearance: textfield;
+}
+
+.neuroshima.sheet.item .damage-count::-webkit-inner-spin-button {
+    appearance: none;
+}
+
+.neuroshima.sheet.item .form-group .damage-controls select {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 .neuroshima.sheet.item .magazine-stats .magazine-row {
     display: flex;
     flex-direction: row;

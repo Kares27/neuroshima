@@ -98,6 +98,7 @@ export class NeuroshimaAdvancedEffectConfig extends HandlebarsApplicationMixin(f
       auraTransferred: ns.auraTransferred ?? false,
       auraRender:      auraVisibility(ns) !== -1 && (ns.auraRender ?? (auraVisibility(ns) > 0)),
       auraVisibility:  auraVisibility(ns),
+      auraVisibilityId: `${this.id}-aura-visibility`,
       auraVisibilities: {
         [-1]: game.i18n.localize("NEUROSHIMA.Scripts.AuraVisibilityNone"),
         0: game.i18n.localize("NEUROSHIMA.Scripts.AuraVisibilityLayer"),
@@ -132,6 +133,10 @@ export class NeuroshimaAdvancedEffectConfig extends HandlebarsApplicationMixin(f
   _onRender(context, options) {
     super._onRender(context, options);
     const form = this.element;
+    form.querySelector("[data-aura-visibility]")?.addEventListener("change", event => {
+      event.stopPropagation();
+      return this._saveAuraVisibility(event.currentTarget);
+    });
     form.querySelectorAll("code-mirror").forEach(cm => {
       cm.addEventListener("change", () => {
         clearTimeout(this._cmSaveTimer);
@@ -141,6 +146,27 @@ export class NeuroshimaAdvancedEffectConfig extends HandlebarsApplicationMixin(f
     form.querySelectorAll("input[data-rt-role]").forEach(cb => {
       cb.addEventListener("change", () => form.requestSubmit());
     });
+  }
+
+  /** Save the visibility separately from the other auto-saving effect fields. */
+  async _saveAuraVisibility(select) {
+    const visibility = auraVisibility({ auraVisibility: select.value });
+    select.disabled = true;
+    try {
+      const effect = await this.effect.update({
+        "flags.neuroshima.auraVisibility": visibility,
+        "flags.neuroshima.auraRender": visibility > 0
+      });
+      if (effect) this.effect = effect;
+    } catch (error) {
+      ui.notifications.error(error, { console: true });
+    } finally {
+      const stored = String(auraVisibility(this.effect.flags?.neuroshima));
+      select.value = stored;
+      select.disabled = false;
+      const current = this.element?.querySelector("[data-aura-visibility]");
+      if (current && current !== select) current.value = stored;
+    }
   }
 
   async _saveFromCodeMirror(form) {

@@ -78,6 +78,7 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       // Ranged specific
       rangedSubtype: new fields.StringField({ initial: "pistols" }),
       damage: new fields.StringField({ initial: "L" }),
+      damageCount: new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 10 }),
       caliber: new fields.StringField({ initial: "" }),
       magazine: new fields.StringField({ initial: "" }),
       directAmmo: new fields.StringField({ initial: "" }),
@@ -248,6 +249,7 @@ export class AmmoData extends foundry.abstract.TypeDataModel {
       isOverride: new fields.BooleanField({ initial: false }),
       overrideDamage: new fields.BooleanField({ initial: false }),
       damage: new fields.StringField({ initial: "L" }),
+      damageCount: new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 10 }),
       overrideDamageCategory: new fields.BooleanField({ initial: false }),
       damageCategory: new fields.StringField({ initial: "physical" }),
       overridePiercing: new fields.BooleanField({ initial: false }),

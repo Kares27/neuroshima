@@ -80,6 +80,45 @@
         {{!-- ── RIGHT: Active Effects ───────────────────────────────────────── --}}
         <div class="active-effects-column">
 
+            {{#if showManualPenalties}}
+            <div class="effects-group">
+                <div class="effects-group-header effects-group-header-cols">
+                    <span class="group-title">{{localize "NEUROSHIMA.ManualPenalties.Title"}}</span>
+                    <span class="col-source-hdr"></span>
+                    <span class="col-duration-hdr"></span>
+                    <span class="col-controls-hdr">
+                        {{#if canEditManualPenalties}}
+                        <a class="item-control" data-action="addManualPenalty"
+                           title="{{localize 'NEUROSHIMA.ManualPenalties.Add'}}" aria-label="{{localize 'NEUROSHIMA.ManualPenalties.Add'}}">
+                            <i class="fas fa-plus"></i>
+                        </a>
+                        {{/if}}
+                    </span>
+                </div>
+                <div class="manual-penalties">
+                    {{#each manualPenalties}}
+                    <div class="disease-effect-item">
+                        <div class="disease-effect-row-1">
+                            <input type="text" value="{{label}}" data-penalty-id="{{id}}" data-penalty-field="label"
+                                   aria-label="{{localize 'NEUROSHIMA.ManualPenalties.Label'}}" {{#unless @root.canEditManualPenalties}}readonly{{/unless}}>
+                            <div class="manual-penalty-value">
+                                <input type="number" step="1" value="{{value}}" data-penalty-id="{{id}}" data-penalty-field="value"
+                                       aria-label="{{localize 'NEUROSHIMA.ManualPenalties.Value'}}" {{#unless @root.canEditManualPenalties}}readonly{{/unless}}>
+                                <span aria-hidden="true">%</span>
+                            </div>
+                            {{#if @root.canEditManualPenalties}}
+                            <button type="button" class="item-control disease-effect-delete" data-action="removeManualPenalty" data-penalty-id="{{id}}"
+                                    data-tooltip="{{localize 'NEUROSHIMA.ManualPenalties.Remove'}}" aria-label="{{localize 'NEUROSHIMA.ManualPenalties.Remove'}}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            {{/if}}
+                        </div>
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+            {{/if}}
+
             {{#if showDiseaseSection}}
             {{!-- Chronic Disease Items --}}
             <div class="effects-group effects-group-disease-items">

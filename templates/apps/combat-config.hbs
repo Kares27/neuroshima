@@ -2,72 +2,64 @@
     <div class="config-body">
     <div class="config-section">
         <h3>{{localize "NEUROSHIMA.Settings.CombatConfig.Title"}}</h3>
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.UsePelletCountLimit.Name"}}</label>
-            <div class="form-fields">
-                <input type="checkbox" name="usePelletCountLimit" {{checked config.usePelletCountLimit}}>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.UsePelletCountLimit.Hint"}}</p>
-        </div>
-
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.AllowCombatShift.Name"}}</label>
-            <div class="form-fields">
-                <input type="checkbox" name="allowCombatShift" {{checked config.allowCombatShift}}>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.AllowCombatShift.Hint"}}</p>
-        </div>
-
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.AllowPainResistanceShift.Name"}}</label>
-            <div class="form-fields">
-                <input type="checkbox" name="allowPainResistanceShift" {{checked config.allowPainResistanceShift}}>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.AllowPainResistanceShift.Hint"}}</p>
-        </div>
-
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.FireCorrection.Name"}}</label>
-            <div class="form-fields">
-                <input type="checkbox" name="fireCorrection" {{checked config.fireCorrection}}>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.FireCorrection.Hint"}}</p>
-        </div>
+        <label class="combat-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.FireCorrection.Name"}}</span>
+            <input type="checkbox" name="fireCorrection" {{checked config.fireCorrection}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.FireCorrection.Hint"}}</span>
+        </label>
+        <label class="combat-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.MultipleWoundsPerHit.Name"}}</span>
+            <input type="checkbox" name="multipleWoundsPerHit" {{checked config.multipleWoundsPerHit}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.MultipleWoundsPerHit.Hint"}}</span>
+        </label>
+        <label class="combat-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.UsePelletCountLimit.Name"}}</span>
+            <input type="checkbox" name="usePelletCountLimit" {{checked config.usePelletCountLimit}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.UsePelletCountLimit.Hint"}}</span>
+        </label>
+        <label class="combat-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.AllowCombatShift.Name"}}</span>
+            <input type="checkbox" name="allowCombatShift" {{checked config.allowCombatShift}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.AllowCombatShift.Hint"}}</span>
+        </label>
+        <label class="combat-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.AllowPainResistanceShift.Name"}}</span>
+            <input type="checkbox" name="allowPainResistanceShift" {{checked config.allowPainResistanceShift}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.AllowPainResistanceShift.Hint"}}</span>
+        </label>
     </div>
 
     <div class="config-section">
         <h3>{{localize "NEUROSHIMA.MeleeOpposed.Title"}}</h3>
 
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.MeleeCombatType.Name"}}</label>
+        <div class="form-group combat-select">
+            <label for="combat-config-meleeCombatType">{{localize "NEUROSHIMA.Settings.MeleeCombatType.Name"}}</label>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.MeleeCombatType.Hint"}}</p>
             <div class="form-fields">
-                <select name="meleeCombatType">
+                <select id="combat-config-meleeCombatType" name="meleeCombatType">
                     <option value="default" {{#if (eq config.meleeCombatType "default")}}selected{{/if}}>{{localize "NEUROSHIMA.Settings.MeleeCombatType.Default"}}</option>
                     <option value="opposedPips" {{#if (eq config.meleeCombatType "opposedPips")}}selected{{/if}}>{{localize "NEUROSHIMA.Settings.MeleeCombatType.OpposedPips"}}</option>
                     <option value="opposedSuccesses" {{#if (eq config.meleeCombatType "opposedSuccesses")}}selected{{/if}}>{{localize "NEUROSHIMA.Settings.MeleeCombatType.OpposedSuccesses"}}</option>
                 </select>
             </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.MeleeCombatType.Hint"}}</p>
         </div>
 
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.DoubleSkillAction.Name"}}</label>
-            <div class="form-fields">
-                <input type="checkbox" name="doubleSkillAction" {{checked config.doubleSkillAction}}>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.DoubleSkillAction.Hint"}}</p>
-        </div>
+        <label class="combat-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.DoubleSkillAction.Name"}}</span>
+            <input type="checkbox" name="doubleSkillAction" {{checked config.doubleSkillAction}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.DoubleSkillAction.Hint"}}</span>
+        </label>
 
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Name"}}</label>
+        <div class="form-group combat-select">
+            <label for="combat-config-meleeBonusMode">{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Name"}}</label>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Hint"}}</p>
             <div class="form-fields">
-                <select name="meleeBonusMode">
+                <select id="combat-config-meleeBonusMode" name="meleeBonusMode">
                     <option value="attribute" {{#if (eq config.meleeBonusMode "attribute")}}selected{{/if}}>{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Attribute"}}</option>
                     <option value="skill" {{#if (eq config.meleeBonusMode "skill")}}selected{{/if}}>{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Skill"}}</option>
                     <option value="both" {{#if (eq config.meleeBonusMode "both")}}selected{{/if}}>{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Both"}}</option>
                 </select>
             </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Hint"}}</p>
         </div>
 
         <div class="unarmed-damage-config">
@@ -104,61 +96,61 @@
     <div class="config-section">
         <h3>{{localize "NEUROSHIMA.Settings.CombatConfig.VisibilityTitle"}}</h3>
 
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.DamageApplicationMinRole.Name"}}</label>
+        <div class="form-group combat-select">
+            <label for="combat-config-damageApplicationMinRole">{{localize "NEUROSHIMA.Settings.DamageApplicationMinRole.Name"}}</label>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.DamageApplicationMinRole.Hint"}}</p>
             <div class="form-fields">
-                <select name="damageApplicationMinRole">
+                <select id="combat-config-damageApplicationMinRole" name="damageApplicationMinRole">
                     {{#each roleOptions}}
                     <option value="{{@key}}" {{#if (eq (number @key) ../config.damageApplicationMinRole)}}selected{{/if}}>{{this}}</option>
                     {{/each}}
                 </select>
             </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.DamageApplicationMinRole.Hint"}}</p>
         </div>
 
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.PainResistanceMinRole.Name"}}</label>
+        <div class="form-group combat-select">
+            <label for="combat-config-painResistanceMinRole">{{localize "NEUROSHIMA.Settings.PainResistanceMinRole.Name"}}</label>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.PainResistanceMinRole.Hint"}}</p>
             <div class="form-fields">
-                <select name="painResistanceMinRole">
+                <select id="combat-config-painResistanceMinRole" name="painResistanceMinRole">
                     {{#each roleOptions}}
                     <option value="{{@key}}" {{#if (eq (number @key) ../config.painResistanceMinRole)}}selected{{/if}}>{{this}}</option>
                     {{/each}}
                 </select>
             </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.PainResistanceMinRole.Hint"}}</p>
         </div>
 
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.CombatActionsMinRole.Name"}}</label>
+        <div class="form-group combat-select">
+            <label for="combat-config-combatActionsMinRole">{{localize "NEUROSHIMA.Settings.CombatActionsMinRole.Name"}}</label>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.CombatActionsMinRole.Hint"}}</p>
             <div class="form-fields">
-                <select name="combatActionsMinRole">
+                <select id="combat-config-combatActionsMinRole" name="combatActionsMinRole">
                     {{#each roleOptions}}
                     <option value="{{@key}}" {{#if (eq (number @key) ../config.combatActionsMinRole)}}selected{{/if}}>{{this}}</option>
                     {{/each}}
                 </select>
             </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.CombatActionsMinRole.Hint"}}</p>
         </div>
 
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.Settings.UnjamMinRole.Name"}}</label>
+        <div class="form-group combat-select">
+            <label for="combat-config-unjamMinRole">{{localize "NEUROSHIMA.Settings.UnjamMinRole.Name"}}</label>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.UnjamMinRole.Hint"}}</p>
             <div class="form-fields">
-                <select name="unjamMinRole">
+                <select id="combat-config-unjamMinRole" name="unjamMinRole">
                     {{#each roleOptions}}
                     <option value="{{@key}}" {{#if (eq (number @key) ../config.unjamMinRole)}}selected{{/if}}>{{this}}</option>
                     {{/each}}
                 </select>
             </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.UnjamMinRole.Hint"}}</p>
         </div>
     </div>
     <div class="config-section">
         <h3>{{localize "NEUROSHIMA.ArmorLimit.Name"}}</h3>
-        <div class="form-group">
-            <label>{{localize "NEUROSHIMA.ArmorLimit.Name"}}</label>
-            <div class="form-fields"><input type="checkbox" name="armorLimitEnabled" {{checked config.armorLimitEnabled}}></div>
-            <p class="notes">{{localize "NEUROSHIMA.ArmorLimit.Hint"}}</p>
-        </div>
+        <label class="combat-toggle">
+            <span>{{localize "NEUROSHIMA.ArmorLimit.Name"}}</span>
+            <input type="checkbox" name="armorLimitEnabled" {{checked config.armorLimitEnabled}}>
+            <span class="notes">{{localize "NEUROSHIMA.ArmorLimit.Hint"}}</span>
+        </label>
         <div class="armor-limit-config" data-armor-limit-table {{#unless config.armorLimitEnabled}}hidden{{/unless}}>
             <table>
                 <thead>

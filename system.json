@@ -2,7 +2,7 @@
     "id": "neuroshima",
     "title": "Neuroshima 1.5",
     "description": "System do gry fabularnej Neuroshima 1.5.",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "compatibility": {
         "minimum": "13",
         "verified": "14"
@@ -38,7 +38,7 @@
       }
     },
     {
-        "name": "Podręcznik Łowcy",
+        "name": "bestiary",
         "label": "Podręcznik Łowcy",
         "system": "neuroshima",
         "path": "packs/bestiary",
@@ -50,7 +50,7 @@
       }
     },
     {
-        "name": "Neuroshima 1.5 Makra",
+        "name": "macros",
         "label": "Przydatne Makra",
         "system": "neuroshima",
         "path": "packs/macros",
@@ -108,9 +108,6 @@
             "facilities": {},
             "container": {},
             "speciality": {}
-        },
-        "ActiveEffect": {
-            "base": {}
         }
     },
     "flags": {

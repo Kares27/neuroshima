@@ -1876,6 +1876,7 @@ export class RangedWeaponTest extends WeaponTest {
       bulletsFired: requested,
       bulletSequence: [],
       damage: weapon?.system?.damage ?? "D",
+      damageCount: weapon?.system?.damageCount ?? 1,
       piercing: Number(weapon?.system?.piercing ?? 0),
       jamming: Number(weapon?.system?.jamming ?? 20),
       damageCategory: weapon?.system?.damageCategory ?? "physical"
@@ -1908,6 +1909,8 @@ export class RangedWeaponTest extends WeaponTest {
             ammoSnapshot: clone(stack.ammoSnapshot ?? {}),
             overrides: clone(overrides),
             damage: overrides.enabled && overrides.damage ? overrides.damage : plan.damage,
+            damageCount: overrides.enabled && overrides.damage && !overrides.isPellet
+              ? stack.ammoSnapshot?.damageCount ?? 1 : plan.damageCount,
             damageCategory: overrides.enabled && overrides.damageCategory ? overrides.damageCategory : plan.damageCategory,
             piercing: overrides.enabled && overrides.piercing != null ? overrides.piercing : plan.piercing,
             jamming: overrides.enabled && overrides.jamming != null ? overrides.jamming : plan.jamming,
@@ -1925,14 +1928,17 @@ export class RangedWeaponTest extends WeaponTest {
       plan.ammoItemQuantity = Number(magazine.system.quantity ?? 0) - fired;
       plan.bulletsFired = fired;
       if (snapshot.isOverride) {
-        if (snapshot.overrideDamage) plan.damage = snapshot.damage;
+        if (snapshot.overrideDamage) {
+          plan.damage = snapshot.damage;
+          if (!snapshot.isPellet) plan.damageCount = snapshot.damageCount ?? 1;
+        }
         if (snapshot.overridePiercing) plan.piercing = snapshot.piercing;
         if (snapshot.overrideJamming) plan.jamming = snapshot.jamming;
         if (snapshot.overrideDamageCategory) plan.damageCategory = snapshot.damageCategory;
       }
       plan.bulletSequence = Array.from({ length: fired }, () => ({
         name: magazine.name, ammoId: magazine.id, ammoSnapshot: clone(snapshot),
-        damage: plan.damage, piercing: plan.piercing, jamming: plan.jamming,
+        damage: plan.damage, damageCount: plan.damageCount, piercing: plan.piercing, jamming: plan.jamming,
         damageCategory: plan.damageCategory, isPellet: snapshot.isPellet,
         pelletCount: snapshot.pelletCount, pelletRanges: snapshot.pelletRanges
       }));
@@ -1941,6 +1947,7 @@ export class RangedWeaponTest extends WeaponTest {
       plan.bulletSequence = Array.from({ length: requested }, () => ({
         name: weapon.name,
         damage: plan.damage,
+        damageCount: plan.damageCount,
         piercing: plan.piercing,
         jamming: plan.jamming,
         isPellet: false
@@ -1964,7 +1971,7 @@ export class RangedWeaponTest extends WeaponTest {
     if (this.context.edited || this.context.reroll) {
       const previous = this.context.previousResult;
       if (previous?.bulletSequence?.length) {
-        for (const key of ["bulletsFired", "bulletSequence", "damage", "piercing", "damageCategory",
+        for (const key of ["bulletsFired", "bulletSequence", "damage", "damageCount", "piercing", "damageCategory",
           "jammingThreshold", "magazineId", "ammoId", "ammunitionSourceType", "burstHitStep"]) {
           if (previous[key] !== undefined) this.result[key] = previous[key] === null ? null : clone(previous[key]);
         }
@@ -1990,6 +1997,7 @@ export class RangedWeaponTest extends WeaponTest {
       bulletsFired: plan.bulletsFired,
       bulletSequence: plan.bulletSequence,
       damage: plan.damage,
+      damageCount: plan.damageCount,
       piercing: plan.piercing,
       damageCategory: plan.damageCategory,
       jammingThreshold: Math.min(Number(this.item.system.jamming ?? 20), Number(plan.jamming ?? 20)),
