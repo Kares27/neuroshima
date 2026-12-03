@@ -42,7 +42,7 @@ import { normalizeLegacySuccessScriptData } from "../apps/neuroshima-script-engi
  *   4. Update normalizeAll() / normalizeActor() if applicable.
  */
 
-const CURRENT_SCHEMA_VERSION = "2.7";
+const CURRENT_SCHEMA_VERSION = "2.8";
 
 export function registerMigrationHook() {
     const migrateImported = async item => {
@@ -112,7 +112,7 @@ export function registerMigrationHook() {
             // refactor was being developed cannot retain weapon-type grenades.
             if (!_versionGte(stored, "2.0")) await _migrate_1_9_to_2_0();
             if (!_versionGte(stored, "2.1")) await _migrate_2_0_to_2_1();
-            if (!_versionGte(stored, "2.7")) await migrateCurrentWorld();
+            await migrateCurrentWorld();
 
             await game.settings.set("neuroshima", "schemaVersion", CURRENT_SCHEMA_VERSION);
             ui.notifications.info(game.i18n.localize("NEUROSHIMA.Migration.Done"));
@@ -940,12 +940,43 @@ export async function migrateCurrentWorld({ includeCompendia = true } = {}) {
 const migrating = new WeakSet();
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+function normalizeDamageCount(value) {
+    const count = typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
+    return Number.isInteger(count) && count >= 1 && count <= 10 ? count : 1;
+}
+
+/** Normalize item wound counts and keep the implicit single wound in legacy magazine stacks. */
+async function _migrateItemDamageCount(item, { persist }) {
+    const system = item._source?.system ?? item.toObject?.()?.system ?? {};
+    const options = { neuroshimaDocumentMigration: true };
+    if (item.type === "weapon" || item.type === "ammo") {
+        const count = normalizeDamageCount(system.damageCount);
+        if (persist || count !== system.damageCount) {
+            // Foundry may already have populated the default in memory.
+            await item.update({ "system.damageCount": count }, { ...options, diff: !persist });
+        }
+    } else if (item.type === "magazine" && Array.isArray(system.contents)) {
+        let changed = false;
+        const contents = system.contents.map(stack => {
+            if (!stack?.ammoSnapshot || !Object.hasOwn(stack.ammoSnapshot, "damageCount")) return stack;
+            const { damageCount, ...snapshot } = stack.ammoSnapshot;
+            const count = normalizeDamageCount(damageCount);
+            if (count > 1 && count === damageCount) return stack;
+            changed = true;
+            if (count > 1) snapshot.damageCount = count;
+            return { ...stack, ammoSnapshot: snapshot };
+        });
+        if (changed) await item.update({ "system.contents": contents }, options);
+    }
+}
+
 /** Normalize current compatibility fields without reading prepared Active Effect bonuses. */
 export async function migrateCurrentDocument(document, { persist = false } = {}) {
   if (!document || migrating.has(document)) return;
   migrating.add(document);
   try {
     if (document.documentName === "Item") {
+      await _migrateItemDamageCount(document, { persist });
       await migrateBeastItem(document);
       if (isBeastAbility(document)) {
         const source = document.toObject();

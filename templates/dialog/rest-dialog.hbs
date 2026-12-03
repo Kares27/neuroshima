@@ -1,23 +1,42 @@
 <div class="rest-dialog-content">
-    <p>{{localize "NEUROSHIMA.Rest.Description"}}</p>
-    
     <div class="rest-config-grid">
-        <label>{{localize "NEUROSHIMA.Rest.Days"}}</label>
-        <div class="input-with-unit">
-            <input type="number" name="days" value="1" min="1" step="1">
-            <span class="unit">d.</span>
-        </div>
-
-        <label>{{localize "NEUROSHIMA.Rest.RegularHealing"}}</label>
-        <div class="input-with-unit">
-            <input type="number" name="regularPenalty" value="5" min="1" step="1">
-            <span class="unit">%</span>
-        </div>
-
-        <label>{{localize "NEUROSHIMA.Rest.BruiseHealing"}}</label>
-        <div class="input-with-unit">
-            <input type="number" name="bruisePenalty" value="30" min="1" step="1">
-            <span class="unit">%</span>
-        </div>
+        <label>
+            <span>{{localize "NEUROSHIMA.Rest.Days"}}</span>
+            <span class="rest-input-with-unit">
+                <input type="number" name="days" value="1" min="1" step="1" required>
+                <span aria-hidden="true">d.</span>
+            </span>
+        </label>
+        <label>
+            <span>{{localize "NEUROSHIMA.Rest.RegularHealing"}}</span>
+            <span class="rest-input-with-unit">
+                <input type="number" name="regularPenalty" value="5" min="1" step="1" required>
+                <span aria-hidden="true">%</span>
+            </span>
+        </label>
+        <label>
+            <span>{{localize "NEUROSHIMA.Rest.BruiseHealing"}}</span>
+            <span class="rest-input-with-unit">
+                <input type="number" name="bruisePenalty" value="30" min="1" step="1" required>
+                <span aria-hidden="true">%</span>
+            </span>
+        </label>
+    </div>
+    <div class="rest-preview" aria-live="polite">
+        <p data-rest-status hidden></p>
+        <dl data-rest-summary>
+            <div class="rest-preview-row">
+                <dt>{{localize "NEUROSHIMA.Rest.WoundReduction"}}</dt>
+                <dd data-rest-reduction="regular"></dd>
+            </div>
+            <div class="rest-preview-row">
+                <dt>{{localize "NEUROSHIMA.Rest.BruiseReduction"}}</dt>
+                <dd data-rest-reduction="bruise"></dd>
+            </div>
+            <div class="rest-preview-row">
+                <dt>{{localize "NEUROSHIMA.Rest.HealedWounds"}}</dt>
+                <dd data-rest-healed></dd>
+            </div>
+        </dl>
     </div>
 </div>

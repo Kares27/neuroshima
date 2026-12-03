@@ -1925,6 +1925,30 @@ export class CombatHelper {
     return patientCardData;
   }
 
+  /** Calculate the remaining penalties for the actor's current wounds. */
+  static previewRest(actor, restData) {
+    const days = Number(restData.days);
+    const regularPenalty = Number(restData.regularPenalty);
+    const bruisePenalty = Number(restData.bruisePenalty);
+    if (![days, regularPenalty, bruisePenalty].every(value => Number.isSafeInteger(value) && value >= 1)) return null;
+
+    const totals = { regular: { before: 0, after: 0 }, bruise: { before: 0, after: 0 } };
+    const wounds = actor.items.filter(i => i.type === "wound").map(wound => {
+      const damageType = wound.system.damageType || "D";
+      const isBruise = damageType.startsWith("s");
+      const dailyRate = isBruise ? bruisePenalty : regularPenalty;
+      const old = wound.system.penalty || 0;
+      const remaining = Math.max(0, Math.round(old - days * dailyRate));
+      const total = isBruise ? totals.bruise : totals.regular;
+      total.before += old;
+      total.after += remaining;
+      const location = game.i18n.localize(NEUROSHIMA.bodyLocations[wound.system.location]?.label ?? "NEUROSHIMA.Location.Torso");
+      return { wound, detail: { name: wound.name, img: wound.img, location, damageType, old, new: remaining, removed: remaining === 0 } };
+    });
+    const healed = wounds.filter(({ detail }) => detail.removed).length;
+    return { days, regularPenalty, bruisePenalty, wounds, totals, healed };
+  }
+
   /**
    * Perform rest for an actor, reducing wound penalties.
    * @param {Actor} actor The actor resting.
@@ -1932,18 +1956,13 @@ export class CombatHelper {
    * @returns {Promise<void>}
    */
   static async rest(actor, restData) {
-    const days = parseInt(restData.days);
-    const regularPenalty = parseInt(restData.regularPenalty);
-    const bruisePenalty = parseInt(restData.bruisePenalty);
-
-    // Validate data
-    if (isNaN(days) || isNaN(regularPenalty) || isNaN(bruisePenalty)) {
+    const preview = this.previewRest(actor, restData);
+    if (!preview) {
         game.neuroshima.error("CombatHelper | rest | Invalid rest data:", restData);
         return;
     }
 
-    const wounds = actor.items.filter(i => i.type === "wound");
-    
+    const { days, regularPenalty, bruisePenalty, wounds } = preview;
     if (wounds.length === 0) return;
 
     game.neuroshima.group("CombatHelper | rest");
@@ -1962,47 +1981,22 @@ export class CombatHelper {
         deletions: []
     };
 
-    // Separate updates and deletions to avoid validation issues during sequential operations
-    for (const wound of wounds) {
-        const damageType = wound.system.damageType || "D";
-        const isBruise = damageType.startsWith('s');
-        const dailyRate = isBruise ? bruisePenalty : regularPenalty;
-        const totalReduction = days * dailyRate;
-        
-        const oldPenalty = wound.system.penalty || 0;
-        const newPenalty = Math.max(0, Math.round(oldPenalty - totalReduction));
-        
-        if (newPenalty === 0) {
+    for (const { wound, detail } of wounds) {
+        if (detail.removed) {
             idsToDelete.push(wound.id);
-            healingDetails.push({
-                name: wound.name,
-                location: game.i18n.localize(NEUROSHIMA.bodyLocations[wound.system.location]?.label || "NEUROSHIMA.Location.Torso"),
-                damageType: damageType,
-                img: wound.img,
-                old: oldPenalty,
-                new: 0,
-                removed: true
-            });
+            healingDetails.push(detail);
             // Store full item data to recreate it later if reversed
             restorationData.deletions.push(wound.toObject());
-        } else if (newPenalty !== oldPenalty) {
+        } else if (detail.new !== detail.old) {
             updates.push({
                 _id: wound.id,
-                "system.penalty": newPenalty
+                "system.penalty": detail.new
             });
-            healingDetails.push({
-                name: wound.name,
-                location: game.i18n.localize(NEUROSHIMA.bodyLocations[wound.system.location]?.label || "NEUROSHIMA.Location.Torso"),
-                damageType: damageType,
-                img: wound.img,
-                old: oldPenalty,
-                new: newPenalty,
-                removed: false
-            });
+            healingDetails.push(detail);
             // Store old penalty to restore it later if reversed
             restorationData.updates.push({
                 _id: wound.id,
-                "system.penalty": oldPenalty
+                "system.penalty": detail.old
             });
         }
     }

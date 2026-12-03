@@ -58,14 +58,14 @@
             {{/unless}}
             {{/unless}}
             {{#if (eq item.type "wound")}}
-            <div class="form-group checkbox row-group">
-                <label>{{localize "NEUROSHIMA.Items.Fields.IsActive"}}</label>
+            <label class="form-group checkbox row-group wound-header-toggle">
+                <span>{{localize "NEUROSHIMA.Items.Fields.IsActive"}}</span>
                 <input type="checkbox" name="system.isActive" {{checked system.isActive}}/>
-            </div>
-            <div class="form-group checkbox row-group">
-                <label>{{localize "NEUROSHIMA.Items.Fields.IsHealing"}}</label>
+            </label>
+            <label class="form-group checkbox row-group wound-header-toggle">
+                <span>{{localize "NEUROSHIMA.Items.Fields.IsHealing"}}</span>
                 <input type="checkbox" name="system.isHealing" {{checked system.isHealing}}/>
-            </div>
+            </label>
             {{/if}}
             {{#if (eq item.type "vehicle-damage")}}
             <div class="form-group checkbox row-group">

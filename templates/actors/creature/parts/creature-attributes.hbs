@@ -29,50 +29,7 @@
         </div>
     </div>
 
-    <div class="attributes-table creature-attributes-table">
-        <table>
-            <thead>
-                <tr>
-                    {{#each attributeList as |attr key|}}
-                    <th title="{{localize attr.label}}" class="attribute-header-cell clickable" data-action="rollAttribute" data-attribute="{{key}}">
-                        <div class="attribute-abbr">{{localize attr.abbr}}</div>
-                    </th>
-                    {{/each}}
-                </tr>
-            </thead>
-            <tbody>
-                <tr class="attribute-row">
-                    {{#each attributeList as |attr key|}}
-                    <td>
-                        <input type="number" name="system.attributes.{{key}}" value="{{lookup ../system.attributes key}}" min="0" max="40"/>
-                    </td>
-                    {{/each}}
-                </tr>
-                <tr class="attr-section-label-row">
-                    <td colspan="5"><strong>{{localize "NEUROSHIMA.Attributes.Modifier"}}</strong></td>
-                </tr>
-                <tr class="attribute-row">
-                    {{#each attributeList as |attr key|}}
-                    <td>
-                        <input type="number" name="system.modifiers.{{key}}" value="{{lookup ../system.modifiers key}}"/>
-                    </td>
-                    {{/each}}
-                </tr>
-                <tr class="attr-section-label-row">
-                    <td colspan="5"><strong>{{localize "NEUROSHIMA.Attributes.Total"}}</strong></td>
-                </tr>
-                <tr class="attribute-row attribute-total-row">
-                    {{#each attributeList as |attr key|}}
-                    <td>
-                        <input type="number" readonly
-                            value="{{lookup ../system.attributeTotals key}}"
-                            {{#if (lookup ../effectTooltips key)}}data-tooltip-html="{{lookup ../effectTooltips key}}" data-tooltip-class="ns-compact-stat-tooltip" data-tooltip-direction="UP"{{/if}}/>
-                    </td>
-                    {{/each}}
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    {{> "systems/neuroshima/templates/actors/parts/attribute-matrix.hbs" limitCreatureAttributes=true}}
 
     {{!-- Difficulty Thresholds (separate table) --}}
     <div class="difficulties-toggle-wrapper">

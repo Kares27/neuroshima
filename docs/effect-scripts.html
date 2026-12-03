@@ -2838,7 +2838,8 @@ args.fields.difficultyShift += <span class="num">1</span>;</code></pre>
     oznaczony <code>isBeastCombat</code>. Nie jest to rzeczywisty item jednej z akcji: profil ma <code>id</code> i <code>uuid</code> równe <code>null</code>.
     Nie używaj więc <code>args.weapon.id</code> do wskazania wybranej akcji i nie zakładaj, że wszystkie efekty itemów są automatycznie nakładane na przeciwnika.
     Starsze kontenery są rozdzielane przez migrację; zgodność dawnych odwołań czatu jest zachowana.
-    Krok schematu 2.7 utrwala aktualne dane zdolności i przypisania efektów, migruje starsze skrypty AE, progi wymaganych testów i formaty efektów właściwe dla uruchomionej wersji Foundry. Uzupełnia widoczność aur i przywraca emitowanie aury w rozpoznanych starszych kopiach Transferred Aura. Obejmuje dokumenty świata, niezależnych aktorów tokenów, migawki, konfigurację stanów oraz kompendia Actor/Item świata i systemu. Nieudany krok nie podnosi wersji schematu; blokady kompendiów są przywracane. Dokumenty importowane później przechodzą normalizację przy imporcie.
+    Krok schematu 2.7 utrwala aktualne dane zdolności i przypisania efektów, migruje starsze skrypty AE, progi wymaganych testów i formaty efektów właściwe dla uruchomionej wersji Foundry. Uzupełnia widoczność aur i przywraca emitowanie aury w rozpoznanych starszych kopiach Transferred Aura. Krok 2.8 zapisuje liczbę ran na trafienie w broni i amunicji oraz porządkuje tę wartość w migawkach magazynków. W starszych danych domyślną wartością jest jedna rana.
+    Migracja obejmuje dokumenty świata, niezależnych aktorów tokenów, migawki, konfigurację stanów oraz kompendia Actor/Item świata i systemu. W razie błędu wersja schematu zostaje na poprzedniej wartości, a blokady kompendiów są przywracane. Dokumenty importowane później przechodzą normalizację przy imporcie.
   </div>
 
   <h4 class="key-group">Cecha (<code>trait</code>)</h4>

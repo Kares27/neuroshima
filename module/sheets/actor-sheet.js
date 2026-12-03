@@ -115,7 +115,6 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
       unloadMagazine: this.prototype._onUnloadMagazine,
       showPatientCard: this.prototype._onShowPatientCard,
       requestHealing: this.prototype._onRequestHealing,
-      toggleCombatLayout: this.prototype._onToggleCombatLayout,
       rest: this.prototype._onRest,
       createEffect: this.prototype._onCreateEffect,
       editEffect: this.prototype._onEditEffect,
@@ -541,7 +540,6 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
       woundsByLocation: woundsByLocation,
       selectedWoundLocation: this._selectedWoundLocation,
       selectedLocationLabel: selectedLocationLabel,
-      woundsFirst: actor.getFlag("neuroshima", "woundsFirst") || false,
       activeMeleeEncounter: actor.getFlag("neuroshima", "activeMeleeEncounter"),
       meleePendings: (() => {
         if (game.neuroshima?.melee?.enabled?.()) {
@@ -3735,17 +3733,6 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
   }
 
   /**
-   * Toggle the layout of the combat tab (top-row vs wounds-section order).
-   */
-  async _onToggleCombatLayout(event, target) {
-    event.preventDefault();
-    const actor = this.document;
-    const current = actor.getFlag("neuroshima", "woundsFirst") || false;
-    await actor.setFlag("neuroshima", "woundsFirst", !current);
-    await this.render();
-  }
-
-  /**
    * Handle paper doll location selection in extended healing panel
    */
   _onPaperDollLocationSelect(event, hotspot) {
@@ -3770,7 +3757,7 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
    */
   async _onRest(event, target) {
     const actor = this.document;
-    const restData = await RestDialog.wait();
+    const restData = await RestDialog.wait(actor);
     
     // Check if restData is valid and has expected properties
     if (restData && typeof restData === 'object' && restData.days !== undefined) {

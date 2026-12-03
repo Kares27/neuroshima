@@ -71,30 +71,43 @@ export class AmmunitionLoadingDialog {
 }
 
 export class RestDialog {
-  static async wait() {
+  static async wait(actor) {
+    const { CombatHelper } = await import("../../helpers/combat-helper.js");
     const template = "systems/neuroshima/templates/dialog/rest-dialog.hbs";
     const content = await foundry.applications.handlebars.renderTemplate(template, {});
+    const read = form => ({
+      days: form.elements.days.valueAsNumber,
+      regularPenalty: form.elements.regularPenalty.valueAsNumber,
+      bruisePenalty: form.elements.bruisePenalty.valueAsNumber
+    });
 
     try {
       const result = await foundry.applications.api.DialogV2.wait({
         window: {
-          title: game.i18n.localize("NEUROSHIMA.Rest.Title"),
-          width: 320
+          title: game.i18n.localize("NEUROSHIMA.Rest.Title")
         },
+        position: { width: 460 },
         content: content,
+        render: (_event, dialog) => {
+          const root = dialog.element ?? dialog;
+          const form = root.matches("form") ? root : root.querySelector("form");
+          const refresh = () => {
+            const preview = CombatHelper.previewRest(actor, read(form));
+            const confirm = form.querySelector('button[data-action="rest"]');
+            if (confirm) confirm.disabled = !preview?.wounds.length;
+            this._renderPreview(form, preview);
+          };
+          form.querySelector(".rest-config-grid").oninput = refresh;
+          refresh();
+        },
         buttons: [
           {
             action: "rest",
             label: game.i18n.localize("NEUROSHIMA.Rest.Button"),
             default: true,
-            callback: (event, button, dialog) => {
-              const fd = new foundry.applications.ux.FormDataExtended(dialog.element.querySelector("form"));
-              const data = fd.object;
-              return {
-                days: Math.round(parseInt(data.days) || 1),
-                regularPenalty: Math.round(parseInt(data.regularPenalty) || 5),
-                bruisePenalty: Math.round(parseInt(data.bruisePenalty) || 30)
-              };
+            callback: (_event, button) => {
+              const data = read(button.form);
+              return CombatHelper.previewRest(actor, data)?.wounds.length ? data : null;
             }
           },
           {
@@ -110,6 +123,23 @@ export class RestDialog {
     } catch (e) {
       return null;
     }
+  }
+
+  /** Refresh the rest totals without replacing the input fields. */
+  static _renderPreview(form, preview) {
+    const summary = form.querySelector("[data-rest-summary]");
+    const status = form.querySelector("[data-rest-status]");
+    summary.hidden = !preview?.wounds.length;
+    status.hidden = !summary.hidden;
+    if (summary.hidden) {
+      status.textContent = game.i18n.localize(preview ? "NEUROSHIMA.Rest.NoWounds" : "NEUROSHIMA.Rest.InvalidValues");
+      return;
+    }
+
+    for (const [type, { before, after }] of Object.entries(preview.totals)) {
+      summary.querySelector(`[data-rest-reduction="${type}"]`).textContent = `${before}% → ${after}%`;
+    }
+    summary.querySelector("[data-rest-healed]").textContent = `${preview.healed}/${preview.wounds.length}`;
   }
 }
 

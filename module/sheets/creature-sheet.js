@@ -613,7 +613,7 @@ export class NeuroshimaCreatureSheet extends NeuroshimaBaseActorSheet {
 
       rest: async function() {
         const { CombatHelper } = await import("../helpers/combat-helper.js");
-        const restData = await RestDialog.wait();
+        const restData = await RestDialog.wait(this.document);
         if (restData && typeof restData === "object" && restData.days !== undefined) {
           await CombatHelper.rest(this.document, restData);
           this.render();

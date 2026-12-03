@@ -566,8 +566,8 @@
     color: red;
 }
 
-.neuroshima.sheet.actor .difficulties-table {
-    margin-top: 0;
+.neuroshima.sheet.actor .difficulties-table table {
+    margin: 2px 0;
 }
 
 .neuroshima.sheet.actor .attributes-table {
@@ -578,15 +578,14 @@
     margin-top: 0;
 }
 
-.neuroshima.sheet.actor .attr-section-label-row td {
-    background: var(--ns-bg-header);
-    padding: 3px 8px;
-    font-size: 0.8em;
-    font-weight: bold;
-    text-transform: uppercase;
-    text-align: center;
-    border-bottom: 1px solid var(--ns-border-main);
+.neuroshima.sheet.actor .attribute-matrix table {
+    table-layout: fixed;
+    margin: 4px 0 2px;
 }
+.neuroshima.sheet.actor .attribute-matrix :is(th, input) { font-family: 'SpecialElite', serif; }
+.neuroshima.sheet.actor .attribute-matrix .label-column { width: 8em; font-size: 0.85em; }
+.neuroshima.sheet.actor .attribute-matrix input { min-width: 0; }
+.neuroshima.sheet.actor .attribute-matrix .attribute-total-row th { background: var(--ns-bg-header); }
 
 .neuroshima.sheet.actor .attribute-total-row td input {
     background: var(--ns-bg-header);
@@ -1758,39 +1757,12 @@
 /* Combat Weapon Cards */
 .neuroshima.sheet.actor .combat {
     position: relative;
-    padding-top: 45px;
-}
-
-.combat-tab-actions {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 100;
-    display: flex;
-    gap: 8px;
-    padding: 8px;
-}
-
-.combat-tab-actions .item-control {
-    font-size: 1.2em;
-    color: var(--ns-text-light);
-    opacity: 0.6;
-    transition: opacity 0.2s;
-    cursor: pointer;
-}
-
-.combat-tab-actions .item-control:hover {
-    opacity: 1;
 }
 
 .combat-grid {
     display: flex;
     flex-direction: column;
     gap: 15px;
-}
-
-.combat-grid.wounds-first {
-    flex-direction: column-reverse;
 }
 
 .wounds-section-extended .section-header {
@@ -2282,26 +2254,36 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
   flex: 1;
 }
 
-.btn-add-wound {
+.neuroshima.sheet.actor .healing-panel-layout .location-wounds-header {
+  font-size: 1em;
   padding: 4px 8px;
-  min-width: 32px;
-  height: 28px;
+}
+
+.neuroshima.sheet.actor .healing-panel-layout .location-wounds-title {
+  padding-bottom: 0;
+}
+
+.btn-add-wound {
+  padding: 0;
+  min-width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(100, 150, 200, 0.2);
-  border: 1px solid rgba(100, 150, 200, 0.4);
-  color: rgba(100, 150, 200, 0.8);
-  border-radius: 3px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  opacity: 0.7;
   cursor: pointer;
   transition: all 0.2s;
   font-size: 0.9em;
 }
 
 .btn-add-wound:hover {
-  background: rgba(100, 150, 200, 0.3);
-  border-color: rgba(100, 150, 200, 0.6);
-  color: rgba(100, 150, 200, 1);
+  background: none;
+  box-shadow: none;
+  opacity: 1;
 }
 
 .wound-item-editable {
@@ -2749,6 +2731,16 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
   color: #4caf50;
 }
 
+.neuroshima.sheet.actor .healing-panel-layout .wound-item-inline {
+  padding: 3px 6px;
+}
+
+.neuroshima.sheet.actor .healing-panel-layout .wound-item-inline :is(.wound-type-select, .wound-penalty-input, .wound-inline-controls .item-control) {
+  height: 22px;
+  min-height: 0;
+  padding-block: 0;
+}
+
 .wound-item:last-child {
   border-bottom: none;
 }
@@ -3096,57 +3088,91 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 
 /* Rest Dialog Styles */
 .rest-dialog-content {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    padding: 10px;
-}
-
-.rest-dialog-content p {
-    margin: 0;
-    text-align: center;
-    font-size: 0.95em;
-    line-height: 1.4;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+    gap: 12px;
+    font-family: 'SpecialElite', serif;
+    color: var(--ns-text-main);
 }
 
 .rest-config-grid {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 12px 20px;
+    gap: 4px;
+    padding: 4px 8px;
 }
 
 .rest-config-grid label {
-    font-family: 'SpecialElite', serif;
-    font-weight: bold;
-    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+}
+
+.rest-input-with-unit {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 68px;
+    flex-shrink: 0;
+    color: var(--ns-text-light);
+}
+
+.rest-input-with-unit input {
+    width: 50px;
+    height: 30px;
+    background: var(--ns-bg-input);
+    border: 1px solid var(--ns-border-light);
+    color: var(--ns-text-main);
+    text-align: center;
+    font: inherit;
+}
+
+.rest-input-with-unit input:focus {
+    border-color: var(--ns-border-focus);
+}
+
+.rest-preview {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 8px;
+    background: var(--ns-bg-panel);
+    border: 1px solid var(--ns-border-light);
+    border-radius: 4px;
+}
+
+.rest-preview dl,
+.rest-preview p {
+    margin: 0;
+}
+
+.rest-preview dl:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 8px;
+}
+
+.rest-preview-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-height: 38px;
     font-size: 0.9em;
 }
 
-.input-with-unit {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    justify-content: flex-end;
+.rest-preview-row + .rest-preview-row {
+    border-top: 1px solid var(--ns-border-light);
 }
 
-.input-with-unit input {
-    width: 50px !important;
-    height: 30px;
-    text-align: center;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid var(--ns-border-main);
-    color: var(--ns-text-light);
-    font-family: 'SpecialElite', serif;
-}
-
-.input-with-unit .unit {
-    font-family: 'SpecialElite', serif;
+.rest-preview dd {
+    margin: 0;
+    color: var(--ns-text-header);
     font-weight: bold;
-    font-size: 1.1em;
-    width: 20px;
-    text-align: left;
-    opacity: 0.8;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: right;
 }
 
 /* Rest Report Chat Card Styles */
@@ -4819,15 +4845,6 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     padding: 8px;
 }
 
-.neuroshima.sheet.actor-creature .creature-attributes-table table {
-    width: 100%;
-}
-
-.neuroshima.sheet.actor-creature .creature-attributes-table .attribute-header-cell {
-    text-align: center;
-}
-
-
 .neuroshima.sheet.actor-creature .creature-skill-section {
     margin-bottom: 4px;
     border: 1px solid var(--ns-border-main);
@@ -5555,15 +5572,18 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     gap: 3px;
     font-size: var(--font-size-12, 12px);
 }
-.neuroshima .manual-penalties .disease-effect-delete {
+.neuroshima .effects-group-manual-penalties .effects-group-header-cols {
+    grid-template-columns: minmax(0, 1fr) 32px;
+}
+
+.neuroshima .effects-group-manual-penalties .effects-group-header-cols .col-controls-hdr {
     width: auto;
-    height: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
+    justify-content: flex-end;
+}
+
+.neuroshima .effects-group-manual-penalties .effect-controls {
+    flex: 0 0 32px;
+    justify-content: center;
 }
 
 .neuroshima .effects-group-disabled .effects-group-header {
@@ -5591,15 +5611,6 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 .neuroshima.sheet.item .effects-list-header,
 .neuroshima.sheet.item .effect-row {
     grid-template-columns: 36px 1fr 130px 60px 80px;
-}
-
-/* Passive effects — no duration column */
-.neuroshima .effects-group-passive .effects-list-header,
-.neuroshima .effects-group-passive .effect-row {
-    grid-template-columns: 36px 1fr 110px 80px;
-}
-.neuroshima .effects-group-passive .effects-group-header.effects-group-header-cols {
-    grid-template-columns: 1fr 110px 80px;
 }
 
 /* ── Manual Script Invocation Buttons ── */

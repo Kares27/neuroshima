@@ -260,6 +260,19 @@
     flex: 0 0 20px;
 }
 
+.neuroshima.sheet.item .item-header-stats .form-group.row-group.wound-header-toggle {
+    flex-direction: row;
+    justify-content: space-between;
+    font-size: 0.75em;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.neuroshima.sheet.item .item-header-stats .wound-header-toggle input[type="checkbox"] {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
 .neuroshima.sheet.item nav.tabs {
     flex: 0 0 32px;
     border-bottom: 1px solid var(--ns-border-main);

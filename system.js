@@ -1219,6 +1219,7 @@ Hooks.once('init', async function() {
         "systems/neuroshima/templates/actors/npc/parts/npc-header.hbs",
         "systems/neuroshima/templates/actors/actor/parts/actor-info.hbs",
         "systems/neuroshima/templates/actors/actor/parts/actor-attributes.hbs",
+        "systems/neuroshima/templates/actors/parts/attribute-matrix.hbs",
         "systems/neuroshima/templates/actors/actor/parts/actor-skills.hbs",
         "systems/neuroshima/templates/actors/actor/parts/actor-tricks.hbs",
         "systems/neuroshima/templates/actors/actor/parts/actor-combat.hbs",

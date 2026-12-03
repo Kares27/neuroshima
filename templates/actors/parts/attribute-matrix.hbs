@@ -1,0 +1,42 @@
+<div class="attributes-table attribute-matrix">
+    <table>
+        <thead>
+            <tr>
+                <th class="label-column"></th>
+                {{#each attributeList as |attr key|}}
+                <th scope="col" title="{{localize attr.label}}" class="attribute-header-cell clickable" data-action="rollAttribute" data-attribute="{{key}}">
+                    <div class="attribute-abbr">{{localize attr.abbr}}</div>
+                </th>
+                {{/each}}
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="attribute-row">
+                <th scope="row" class="label-column">{{localize "NEUROSHIMA.Attributes.Base"}}</th>
+                {{#each attributeList as |attr key|}}
+                <td>
+                    <input type="number" name="system.attributes.{{key}}" value="{{lookup ../system.attributes key}}"
+                           {{#if ../limitCreatureAttributes}}min="0" max="40"{{/if}}/>
+                </td>
+                {{/each}}
+            </tr>
+            <tr class="attribute-row">
+                <th scope="row" class="label-column" data-tooltip="{{localize 'NEUROSHIMA.Attributes.Modifier'}}">
+                    {{localize "NEUROSHIMA.Attributes.ModifierAbbr"}}
+                </th>
+                {{#each attributeList as |attr key|}}
+                <td><input type="number" name="system.modifiers.{{key}}" value="{{lookup ../system.modifiers key}}"/></td>
+                {{/each}}
+            </tr>
+            <tr class="attribute-row attribute-total-row">
+                <th scope="row" class="label-column">{{localize "NEUROSHIMA.Attributes.Total"}}</th>
+                {{#each attributeList as |attr key|}}
+                <td>
+                    <input type="number" readonly value="{{lookup ../system.attributeTotals key}}"
+                           {{#if (lookup ../effectTooltips key)}}data-tooltip-html="{{lookup ../effectTooltips key}}" data-tooltip-class="ns-compact-stat-tooltip" data-tooltip-direction="UP"{{/if}}/>
+                </td>
+                {{/each}}
+            </tr>
+        </tbody>
+    </table>
+</div>

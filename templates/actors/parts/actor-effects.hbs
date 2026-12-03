@@ -81,11 +81,9 @@
         <div class="active-effects-column">
 
             {{#if showManualPenalties}}
-            <div class="effects-group">
+            <div class="effects-group effects-group-manual-penalties">
                 <div class="effects-group-header effects-group-header-cols">
                     <span class="group-title">{{localize "NEUROSHIMA.ManualPenalties.Title"}}</span>
-                    <span class="col-source-hdr"></span>
-                    <span class="col-duration-hdr"></span>
                     <span class="col-controls-hdr">
                         {{#if canEditManualPenalties}}
                         <a class="item-control" data-action="addManualPenalty"
@@ -106,12 +104,14 @@
                                        aria-label="{{localize 'NEUROSHIMA.ManualPenalties.Value'}}" {{#unless @root.canEditManualPenalties}}readonly{{/unless}}>
                                 <span aria-hidden="true">%</span>
                             </div>
-                            {{#if @root.canEditManualPenalties}}
-                            <button type="button" class="item-control disease-effect-delete" data-action="removeManualPenalty" data-penalty-id="{{id}}"
-                                    data-tooltip="{{localize 'NEUROSHIMA.ManualPenalties.Remove'}}" aria-label="{{localize 'NEUROSHIMA.ManualPenalties.Remove'}}">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                            {{/if}}
+                            <div class="effect-controls">
+                                {{#if @root.canEditManualPenalties}}
+                                <a class="item-control" data-action="removeManualPenalty" data-penalty-id="{{id}}"
+                                   data-tooltip="{{localize 'NEUROSHIMA.ManualPenalties.Remove'}}" aria-label="{{localize 'NEUROSHIMA.ManualPenalties.Remove'}}">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                                {{/if}}
+                            </div>
                         </div>
                     </div>
                     {{/each}}
@@ -259,7 +259,14 @@
                 <div class="effects-group-header effects-group-header-cols">
                     <span class="group-title">{{localize "NEUROSHIMA.Effects.Passive"}}</span>
                     <span class="col-source-hdr">{{localize "NEUROSHIMA.Effects.Source"}}</span>
-                    <span class="col-controls-hdr"></span>
+                    <span class="col-duration-hdr"></span>
+                    <span class="col-controls-hdr">
+                        {{#if owner}}
+                        <a class="item-control" data-action="createEffect" title="{{localize 'NEUROSHIMA.Effects.Create'}}">
+                            <i class="fas fa-plus"></i>
+                        </a>
+                        {{/if}}
+                    </span>
                 </div>
 
                 {{#if effects.passive.length}}
@@ -276,6 +283,7 @@
                             <img src="{{this.sourceIcon}}" alt="{{this.sourceName}}" width="16" height="16" class="source-icon">
                             <span>{{this.sourceName}}</span>
                         </div>
+                        <div class="col-duration"></div>
                         <div class="col-controls effect-controls">
                             {{#if this.scriptControlled}}
                             <a class="item-control toggle-control script-lock {{#if this.suppressed}}suppressed{{else}}active{{/if}}" title="{{localize 'NEUROSHIMA.Effects.ScriptControlled'}}">
@@ -312,13 +320,7 @@
                     <span class="group-title">{{localize "NEUROSHIMA.Effects.Temporary"}}</span>
                     <span class="col-source-hdr">{{localize "NEUROSHIMA.Effects.Source"}}</span>
                     <span class="col-duration-hdr">{{localize "NEUROSHIMA.Effects.DurationHeader"}}</span>
-                    <span class="col-controls-hdr">
-                        {{#if owner}}
-                        <a class="item-control" data-action="createEffect" title="{{localize 'NEUROSHIMA.Effects.Create'}}">
-                            <i class="fas fa-plus"></i>
-                        </a>
-                        {{/if}}
-                    </span>
+                    <span class="col-controls-hdr"></span>
                 </div>
 
                 {{#if effects.temporary.length}}

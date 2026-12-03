@@ -1,11 +1,4 @@
 <section class="tab combat {{tabs.combat.cssClass}}" data-group="primary" data-tab="combat" data-application-part="combat">
-    {{!-- Swap Layout Action --}}
-    <div class="combat-tab-actions">
-        <a class="item-control" data-action="toggleCombatLayout" title="{{localize 'NEUROSHIMA.Actions.ToggleLayout'}}">
-            <i class="fas fa-arrows-alt-v"></i>
-        </a>
-    </div>
-
     {{#each combat.meleePendings as |pending|}}
         {{#if pending.isMeleeSession}}
         <div class="melee-pending-attacker-card clickable" data-action="openMeleeSession" data-session-id="{{pending.sessionId}}">
@@ -79,7 +72,7 @@
         {{/if}}
     {{/each}}
 
-    <div class="combat-grid {{#if combat.woundsFirst}}wounds-first{{/if}}">
+    <div class="combat-grid">
 
         {{!-- Weapons Section --}}
         <section class="combat-section weapons-section">
