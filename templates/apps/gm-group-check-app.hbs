@@ -55,8 +55,11 @@
         {{/each}}
     </div>
 
+    {{#unless selectedCount}}
+    <p class="hint">{{localize "NEUROSHIMA.GMToolkit.GroupCheck.PublicHint"}}</p>
+    {{/unless}}
     <footer class="gm-toolkit-footer">
-        <button type="button" data-action="postCheck" class="gm-apply-btn" {{#unless hasSelection}}disabled{{/unless}}>
+        <button type="button" data-action="postCheck" class="gm-apply-btn" {{#unless hasSkill}}disabled{{/unless}}>
             <i class="fas fa-users"></i> {{localize "NEUROSHIMA.GMToolkit.GroupCheck.Post"}}
         </button>
     </footer>

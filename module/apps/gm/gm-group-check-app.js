@@ -1,5 +1,4 @@
-import { applicationInstances } from "../../helpers/foundry-compat.js";
-import { NEUROSHIMA } from "../../config.js";
+import { applicationInstances, applyMessageMode } from "../../helpers/foundry-compat.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -93,7 +92,7 @@ export class GMGroupCheckApp extends HandlebarsApplicationMixin(ApplicationV2) {
             difficulty: this._difficulty,
             note: this._note,
             selectedCount: this._selectedActors.size,
-            hasSelection: this._selectedActors.size > 0 && this._skillKey !== ""
+            hasSkill: this._skillKey !== ""
         };
     }
 
@@ -105,6 +104,8 @@ export class GMGroupCheckApp extends HandlebarsApplicationMixin(ApplicationV2) {
             const option = e.target.selectedOptions[0];
             this._skillKey    = e.target.value;
             this._attributeKey = option?.dataset.attrKey ?? "dexterity";
+            const postButton = el.querySelector('[data-action="postCheck"]');
+            if (postButton) postButton.disabled = !this._skillKey;
         });
 
         el.querySelector(".group-difficulty-select")?.addEventListener("change", e => {
@@ -139,61 +140,58 @@ export class GMGroupCheckApp extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     static async _onPostCheck(event, target) {
-        if (this._selectedActors.size === 0 || !this._skillKey) {
-            ui.notifications.warn(game.i18n.localize("NEUROSHIMA.GMToolkit.GroupCheck.NoSelection"));
+        if (!game.user.isGM || this._posting) return;
+        if (!this._skillKey) {
+            ui.notifications.warn(game.i18n.localize("NEUROSHIMA.GMToolkit.GroupCheck.SelectSkill"));
             return;
         }
 
-        const NEUROSHIMA = game.neuroshima?.config ?? {};
-        const skillLabel = game.i18n.localize(`NEUROSHIMA.Skills.${this._skillKey}`);
-        const diffLabel  = game.i18n.localize(
-            NEUROSHIMA.difficulties?.[this._difficulty]?.label ?? this._difficulty
-        );
-
-        const gmUserIds = game.users.filter(u => u.isGM).map(u => u.id);
-        const speaker   = { alias: game.i18n.localize("NEUROSHIMA.GMToolkit.Title") };
-        let sent = 0;
-
-        for (const actorId of this._selectedActors) {
-            const actor = game.actors.get(actorId);
-            if (!actor) continue;
-
-            const playerIds = game.users
-                .filter(u => !u.isGM && actor.testUserPermission(u, "OWNER"))
-                .map(u => u.id);
-
-            const whisper = [...new Set([...playerIds, ...gmUserIds])];
-
+        this._posting = true;
+        try {
+            const isPublic = this._selectedActors.size === 0;
+            const selectedActors = [...this._selectedActors].map(id => game.actors.get(id)).filter(Boolean);
             const templateData = {
-                targetActorId: actor.id,
-                actorName:     actor.name,
-                skillKey:      this._skillKey,
-                attributeKey:  this._attributeKey,
-                difficulty:    this._difficulty,
-                modifier:      0,
-                isOpen:        false,
-                minAP:         0,
-                skillLabel,
-                diffLabel,
-                note:          this._note
+                skillKey: this._skillKey,
+                attributeKey: this._attributeKey,
+                difficulty: this._difficulty,
+                isOpen: false,
+                skillLabel: game.i18n.localize(`NEUROSHIMA.Skills.${this._skillKey}`),
+                diffLabel: game.i18n.localize(
+                    game.neuroshima?.config?.difficulties?.[this._difficulty]?.label ?? this._difficulty
+                ),
+                note: this._note
             };
+            const speaker = { alias: game.i18n.localize("NEUROSHIMA.GMToolkit.Title") };
+            const gmUserIds = game.users.filter(user => user.isGM).map(user => user.id);
+            const playerUserIds = isPublic ? [] : game.users
+                .filter(user => !user.isGM && selectedActors.some(actor => actor.testUserPermission(user, "OWNER")))
+                .map(user => user.id);
+            if (!isPublic && !playerUserIds.length) {
+                ui.notifications.warn(game.i18n.localize("NEUROSHIMA.GMToolkit.GroupCheck.NoRecipients"));
+                return;
+            }
 
             const content = await foundry.applications.handlebars.renderTemplate(
                 "systems/neuroshima/templates/apps/request-test-card.hbs",
                 templateData
             );
-
-            await ChatMessage.create({
+            const data = {
                 content,
                 speaker,
-                whisper,
-                flags: { neuroshima: { requestTest: true } }
-            });
-            sent++;
-        }
-
-        if (sent > 0) {
+                whisper: isPublic ? [] : [...playerUserIds, ...gmUserIds],
+                flags: {
+                    neuroshima: {
+                        requestTest: true,
+                        publicGroupCheck: isPublic,
+                        groupCheckActorIds: selectedActors.map(actor => actor.id)
+                    }
+                }
+            };
+            if (isPublic) applyMessageMode(data, "publicroll");
+            await ChatMessage.create(data);
             ui.notifications.info(game.i18n.localize("NEUROSHIMA.GMToolkit.GroupCheck.Posted"));
+        } finally {
+            this._posting = false;
         }
     }
 }
@@ -212,11 +210,25 @@ export function registerGroupCheckChatListeners() {
                 const modifier      = btn.dataset.modifier ? Number(btn.dataset.modifier) : 0;
                 const isOpen        = btn.dataset.isOpen === "true";
 
+                const groupActorIds = message.flags.neuroshima.groupCheckActorIds;
                 let actor;
                 if (targetActorId) {
                     actor = game.actors.get(targetActorId);
                     if (!actor) return;
                     if (!actor.isOwner) {
+                        ui.notifications.warn(game.i18n.localize("NEUROSHIMA.GMToolkit.GroupCheck.NotOwner"));
+                        return;
+                    }
+                } else if (groupActorIds?.length) {
+                    const ownedActors = groupActorIds.map(id => game.actors.get(id))
+                        .filter(candidate => candidate?.isOwner);
+                    const preferredIds = [
+                        ...Array.from(canvas.tokens?.controlled ?? [], token => token.actor?.id),
+                        game.user.character?.id
+                    ];
+                    actor = preferredIds.map(id => ownedActors.find(candidate => candidate.id === id))
+                        .find(Boolean) ?? ownedActors[0];
+                    if (!actor) {
                         ui.notifications.warn(game.i18n.localize("NEUROSHIMA.GMToolkit.GroupCheck.NotOwner"));
                         return;
                     }
@@ -241,6 +253,7 @@ export function registerGroupCheckChatListeners() {
                 const label      = btn.dataset.label || game.i18n.localize(`NEUROSHIMA.Skills.${skillKey}`);
 
                 const lastRollBase = { ...actor.system.lastRoll, isOpen };
+                if (message.flags.neuroshima.publicGroupCheck) lastRollBase.rollMode = "publicroll";
                 if (difficulty) lastRollBase.baseDifficulty = difficulty;
                 if (modifier)   lastRollBase.modifier = modifier;
 
