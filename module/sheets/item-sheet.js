@@ -1,5 +1,5 @@
 import { effectDurationLabel, isTemporaryEffect } from "../helpers/foundry-compat.js";
-import { clampArmor, normalizeGearType, installMod, attachMod, detachMod, removeMod, buildInstalledMap, buildModDeltaSummary, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveWeight, getEffectiveCost, buildItemPreviewTooltip, collectTraitSnapshots, createTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
+import { clampArmor, normalizeGearType, installMod, attachMod, detachMod, removeMod, buildInstalledMap, hasMountedDamageOverride, buildModDeltaSummary, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveWeight, getEffectiveCost, buildItemPreviewTooltip, collectTraitSnapshots, createTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
 import { NEUROSHIMA } from "../config.js";
 import { TraitBrowserApp } from "../apps/trait-browser.js";
 import { openTraitSnapshotItemSheet } from "../apps/trait-snapshot-item-editor.js";
@@ -712,6 +712,7 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
       const modsRaw = item.system.mods ?? {};
       context.isModded = !!(modsRaw.__modded);
       const installedMap = buildInstalledMap(item);
+      context.hasMountedDamageOverride = item.type === "weapon" && hasMountedDamageOverride(installedMap);
       context.installedMods = Object.entries(installedMap)
         .filter(([k]) => !k.startsWith("__"))
         .map(([id, snap]) => ({

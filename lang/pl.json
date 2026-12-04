@@ -598,6 +598,7 @@
             },
             "CombatConfig": {
                 "Title": "Ustawienia Walki",
+                "GeneralTitle": "Zasady ogólne",
                 "Label": "Skonfiguruj Walkę",
                 "Hint": "Otwiera menu konfiguracji mechanik walki i widoczności interfejsu.",
                 "Saved": "Ustawienia walki zostały zapisane.",

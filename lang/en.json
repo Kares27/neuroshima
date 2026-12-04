@@ -595,6 +595,7 @@
             },
             "CombatConfig": {
                 "Title": "Combat Settings",
+                "GeneralTitle": "General Rules",
                 "Label": "Configure Combat",
                 "Hint": "Opens the configuration menu for combat mechanics and interface visibility.",
                 "Saved": "Combat settings saved.",

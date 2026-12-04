@@ -949,7 +949,7 @@ function normalizeDamageCount(value) {
 async function _migrateItemDamageCount(item, { persist }) {
     const system = item._source?.system ?? item.toObject?.()?.system ?? {};
     const options = { neuroshimaDocumentMigration: true };
-    if (item.type === "weapon" || item.type === "ammo") {
+    if (["weapon", "ammo", "weapon-mod"].includes(item.type)) {
         const count = normalizeDamageCount(system.damageCount);
         if (persist || count !== system.damageCount) {
             // Foundry may already have populated the default in memory.

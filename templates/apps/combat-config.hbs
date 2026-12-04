@@ -1,38 +1,38 @@
 <section class="neuroshima-config">
     <div class="config-body">
-    <div class="config-section">
-        <h3>{{localize "NEUROSHIMA.Settings.CombatConfig.Title"}}</h3>
-        <label class="combat-toggle">
+    <fieldset class="config-section">
+        <legend>{{localize "NEUROSHIMA.Settings.CombatConfig.GeneralTitle"}}</legend>
+        <label class="config-toggle">
             <span>{{localize "NEUROSHIMA.Settings.FireCorrection.Name"}}</span>
             <input type="checkbox" name="fireCorrection" {{checked config.fireCorrection}}>
             <span class="notes">{{localize "NEUROSHIMA.Settings.FireCorrection.Hint"}}</span>
         </label>
-        <label class="combat-toggle">
+        <label class="config-toggle">
             <span>{{localize "NEUROSHIMA.Settings.MultipleWoundsPerHit.Name"}}</span>
             <input type="checkbox" name="multipleWoundsPerHit" {{checked config.multipleWoundsPerHit}}>
             <span class="notes">{{localize "NEUROSHIMA.Settings.MultipleWoundsPerHit.Hint"}}</span>
         </label>
-        <label class="combat-toggle">
+        <label class="config-toggle">
             <span>{{localize "NEUROSHIMA.Settings.UsePelletCountLimit.Name"}}</span>
             <input type="checkbox" name="usePelletCountLimit" {{checked config.usePelletCountLimit}}>
             <span class="notes">{{localize "NEUROSHIMA.Settings.UsePelletCountLimit.Hint"}}</span>
         </label>
-        <label class="combat-toggle">
+        <label class="config-toggle">
             <span>{{localize "NEUROSHIMA.Settings.AllowCombatShift.Name"}}</span>
             <input type="checkbox" name="allowCombatShift" {{checked config.allowCombatShift}}>
             <span class="notes">{{localize "NEUROSHIMA.Settings.AllowCombatShift.Hint"}}</span>
         </label>
-        <label class="combat-toggle">
+        <label class="config-toggle">
             <span>{{localize "NEUROSHIMA.Settings.AllowPainResistanceShift.Name"}}</span>
             <input type="checkbox" name="allowPainResistanceShift" {{checked config.allowPainResistanceShift}}>
             <span class="notes">{{localize "NEUROSHIMA.Settings.AllowPainResistanceShift.Hint"}}</span>
         </label>
-    </div>
+    </fieldset>
 
-    <div class="config-section">
-        <h3>{{localize "NEUROSHIMA.MeleeOpposed.Title"}}</h3>
+    <fieldset class="config-section">
+        <legend>{{localize "NEUROSHIMA.MeleeOpposed.Title"}}</legend>
 
-        <div class="form-group combat-select">
+        <div class="form-group config-select">
             <label for="combat-config-meleeCombatType">{{localize "NEUROSHIMA.Settings.MeleeCombatType.Name"}}</label>
             <p class="notes">{{localize "NEUROSHIMA.Settings.MeleeCombatType.Hint"}}</p>
             <div class="form-fields">
@@ -44,13 +44,13 @@
             </div>
         </div>
 
-        <label class="combat-toggle">
+        <label class="config-toggle">
             <span>{{localize "NEUROSHIMA.Settings.DoubleSkillAction.Name"}}</span>
             <input type="checkbox" name="doubleSkillAction" {{checked config.doubleSkillAction}}>
             <span class="notes">{{localize "NEUROSHIMA.Settings.DoubleSkillAction.Hint"}}</span>
         </label>
 
-        <div class="form-group combat-select">
+        <div class="form-group config-select">
             <label for="combat-config-meleeBonusMode">{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Name"}}</label>
             <p class="notes">{{localize "NEUROSHIMA.Settings.MeleeBonusMode.Hint"}}</p>
             <div class="form-fields">
@@ -62,8 +62,8 @@
             </div>
         </div>
 
-        <div class="unarmed-damage-config">
-            <h4>{{localize "NEUROSHIMA.Settings.UnarmedDamage.Title"}}</h4>
+        <fieldset class="config-section unarmed-damage-config">
+            <legend>{{localize "NEUROSHIMA.Settings.UnarmedDamage.Title"}}</legend>
             <div class="unarmed-damage-actions">
                 <button type="button" data-action="addUnarmedThreshold"><i class="fas fa-plus"></i> {{localize "NEUROSHIMA.Settings.UnarmedDamage.Add"}}</button>
                 <button type="button" data-action="resetUnarmedThresholds"><i class="fas fa-rotate-left"></i> {{localize "NEUROSHIMA.Settings.UnarmedDamage.Reset"}}</button>
@@ -90,13 +90,13 @@
                     {{/each}}
                 </tbody>
             </table>
-        </div>
-    </div>
+        </fieldset>
+    </fieldset>
 
-    <div class="config-section">
-        <h3>{{localize "NEUROSHIMA.Settings.CombatConfig.VisibilityTitle"}}</h3>
+    <fieldset class="config-section">
+        <legend>{{localize "NEUROSHIMA.Settings.CombatConfig.VisibilityTitle"}}</legend>
 
-        <div class="form-group combat-select">
+        <div class="form-group config-select">
             <label for="combat-config-damageApplicationMinRole">{{localize "NEUROSHIMA.Settings.DamageApplicationMinRole.Name"}}</label>
             <p class="notes">{{localize "NEUROSHIMA.Settings.DamageApplicationMinRole.Hint"}}</p>
             <div class="form-fields">
@@ -108,7 +108,7 @@
             </div>
         </div>
 
-        <div class="form-group combat-select">
+        <div class="form-group config-select">
             <label for="combat-config-painResistanceMinRole">{{localize "NEUROSHIMA.Settings.PainResistanceMinRole.Name"}}</label>
             <p class="notes">{{localize "NEUROSHIMA.Settings.PainResistanceMinRole.Hint"}}</p>
             <div class="form-fields">
@@ -120,7 +120,7 @@
             </div>
         </div>
 
-        <div class="form-group combat-select">
+        <div class="form-group config-select">
             <label for="combat-config-combatActionsMinRole">{{localize "NEUROSHIMA.Settings.CombatActionsMinRole.Name"}}</label>
             <p class="notes">{{localize "NEUROSHIMA.Settings.CombatActionsMinRole.Hint"}}</p>
             <div class="form-fields">
@@ -132,7 +132,7 @@
             </div>
         </div>
 
-        <div class="form-group combat-select">
+        <div class="form-group config-select">
             <label for="combat-config-unjamMinRole">{{localize "NEUROSHIMA.Settings.UnjamMinRole.Name"}}</label>
             <p class="notes">{{localize "NEUROSHIMA.Settings.UnjamMinRole.Hint"}}</p>
             <div class="form-fields">
@@ -143,13 +143,12 @@
                 </select>
             </div>
         </div>
-    </div>
-    <div class="config-section">
-        <h3>{{localize "NEUROSHIMA.ArmorLimit.Name"}}</h3>
-        <label class="combat-toggle">
-            <span>{{localize "NEUROSHIMA.ArmorLimit.Name"}}</span>
-            <input type="checkbox" name="armorLimitEnabled" {{checked config.armorLimitEnabled}}>
+    </fieldset>
+    <fieldset class="config-section">
+        <legend>{{localize "NEUROSHIMA.ArmorLimit.Name"}}</legend>
+        <label class="config-toggle">
             <span class="notes">{{localize "NEUROSHIMA.ArmorLimit.Hint"}}</span>
+            <input type="checkbox" name="armorLimitEnabled" aria-label="{{localize 'NEUROSHIMA.ArmorLimit.Name'}}" {{checked config.armorLimitEnabled}}>
         </label>
         <div class="armor-limit-config" data-armor-limit-table {{#unless config.armorLimitEnabled}}hidden{{/unless}}>
             <table>
@@ -170,9 +169,9 @@
             </table>
         </div>
 
-    </div>
-    <div class="config-section armor-durability-config">
-        <h3>{{localize "NEUROSHIMA.Settings.ArmorDurability.Title"}}</h3>
+    </fieldset>
+    <fieldset class="config-section armor-durability-config">
+        <legend>{{localize "NEUROSHIMA.Settings.ArmorDurability.Title"}}</legend>
         <div class="armor-durability-options">
             <div class="armor-durability-column">
                 <label class="armor-durability-toggle">
@@ -196,7 +195,7 @@
             </div>
         </div>
         <p class="notes">{{localize "NEUROSHIMA.Settings.ArmorDurability.Hint"}}</p>
-    </div>
+    </fieldset>
     {{> "systems/neuroshima/templates/apps/damage-category-config.hbs"}}
     </div>
 

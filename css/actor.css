@@ -7011,22 +7011,6 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 
 /* ───────────────────── Reputation Settings Form ───────────────────── */
 
-.reputation-settings-form {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    padding: 0;
-}
-
-.reputation-settings-form h3.rep-settings-header {
-    margin: 4px 0 2px;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--ns-border-main);
-    font-size: var(--font-size-14, 14px);
-    color: var(--ns-text-main);
-}
-
 .rep-settings-minmax {
     display: flex;
     gap: 12px;
@@ -7047,39 +7031,12 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     flex: 1;
 }
 
-.rep-relation-add-top {
-    margin-bottom: 6px;
-}
-
-.rep-relation-add-top .item-control {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.85em;
-    cursor: pointer;
-    opacity: 0.8;
-}
-
-.rep-relation-add-top .item-control:hover {
-    opacity: 1;
-}
-
 .rep-relation-scroll {
     display: flex;
     flex-direction: column;
     gap: 3px;
     padding-right: 4px;
     max-height: 400px;
-}
-
-.rep-settings-scroll {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow-y: auto;
-    flex: 1;
-    min-height: 0;
-    padding: 6px 8px;
 }
 
 .rep-default-items-scroll {

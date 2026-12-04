@@ -118,9 +118,15 @@
                     <div class="damage-input-row">
                         <input type="checkbox" name="system.overrideDamage" {{#if system.overrideDamage}}checked{{/if}} title="{{localize 'NEUROSHIMA.Mods.OverrideDamage'}}"/>
                         <span class="ns-divider"></span>
-                        <select name="system.damage" {{#unless system.overrideDamage}}disabled{{/unless}}>
-                            {{selectOptions damageTypes selected=system.damage localize=true}}
-                        </select>
+                        <div class="damage-controls">
+                            {{#if multipleWoundsPerHit}}
+                                <input type="number" class="damage-count" name="system.damageCount" value="{{system.damageCount}}" min="1" max="10" step="1" required
+                                       data-tooltip="{{localize 'NEUROSHIMA.Items.Fields.DamageCount'}}" aria-label="{{localize 'NEUROSHIMA.Items.Fields.DamageCount'}}" {{#unless system.overrideDamage}}disabled{{/unless}}/>
+                            {{/if}}
+                            <select name="system.damage" {{#unless system.overrideDamage}}disabled{{/unless}}>
+                                {{selectOptions damageTypes selected=system.damage localize=true}}
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <div class="form-group bazowe-inline">

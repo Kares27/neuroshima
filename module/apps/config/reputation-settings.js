@@ -37,7 +37,7 @@ export class ReputationSettingsApp extends HandlebarsApplicationMixin(Applicatio
     static PARTS = {
         form: {
             template: "systems/neuroshima/templates/apps/reputation-settings.hbs",
-            scrollable: [".rep-settings-scroll"]
+            scrollable: [".config-body"]
         }
     };
 

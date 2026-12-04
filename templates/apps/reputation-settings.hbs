@@ -1,136 +1,131 @@
-<div class="reputation-settings-form">
+<section class="neuroshima-config">
+    <div class="config-body">
+        <fieldset class="config-section">
+            <legend>{{localize "NEUROSHIMA.Settings.ReputationConfig.Title"}}</legend>
 
-    <div class="rep-settings-scroll">
+            <div class="form-group config-select">
+                <label for="rep-config-testMode">{{localize "NEUROSHIMA.Settings.ReputationTestMode.Name"}}</label>
+                <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationTestMode.Hint"}}</p>
+                <select id="rep-config-testMode" name="testMode">
+                    {{#each testModeChoices}}
+                    <option value="{{@key}}" {{#if (eq @key ../config.testMode)}}selected{{/if}}>{{this}}</option>
+                    {{/each}}
+                </select>
+            </div>
 
-        <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Settings.ReputationTestMode.Name"}}</h3>
-        <div class="form-group">
-            <select name="testMode">
-                {{#each testModeChoices}}
-                <option value="{{@key}}" {{#if (eq @key ../config.testMode)}}selected{{/if}}>{{this}}</option>
+            <div class="rep-settings-minmax">
+                <div class="rep-settings-minmax-block">
+                    <label for="rep-config-repMin">{{localize "NEUROSHIMA.Settings.ReputationMin.Name"}}</label>
+                    <input type="number" name="repMin" id="rep-config-repMin" value="{{config.repMin}}" data-dtype="Number"/>
+                </div>
+                <div class="rep-settings-minmax-block">
+                    <label for="rep-config-repMax">{{localize "NEUROSHIMA.Settings.ReputationMax.Name"}}</label>
+                    <input type="number" name="repMax" id="rep-config-repMax" value="{{config.repMax}}" data-dtype="Number"/>
+                </div>
+            </div>
+
+            <div class="form-group config-select">
+                <label for="rep-config-xpCost">{{localize "NEUROSHIMA.Settings.ReputationXpCost.Name"}}</label>
+                <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationXpCost.Hint"}}</p>
+                <input id="rep-config-xpCost" type="number" name="xpCost" value="{{config.xpCost}}" data-dtype="Number" min="0" step="1"/>
+            </div>
+
+            <div class="rep-settings-minmax">
+                <div class="rep-settings-minmax-block">
+                    <label for="rep-config-fameThreshold">{{localize "NEUROSHIMA.Settings.ReputationFameThreshold.Name"}}</label>
+                    <input type="number" name="fameThreshold" id="rep-config-fameThreshold" value="{{config.fameThreshold}}" data-dtype="Number" min="0"/>
+                    <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationFameThreshold.Hint"}}</p>
+                </div>
+                <div class="rep-settings-minmax-block">
+                    <label for="rep-config-famePoints">{{localize "NEUROSHIMA.Settings.ReputationFamePoints.Name"}}</label>
+                    <input type="number" name="famePoints" id="rep-config-famePoints" value="{{config.famePoints}}" data-dtype="Number" min="0"/>
+                    <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationFamePoints.Hint"}}</p>
+                </div>
+            </div>
+
+            <label class="config-toggle">
+                <span>{{localize "NEUROSHIMA.Settings.ReputationUseColors.Name"}}</span>
+                <input type="checkbox" name="useColors" {{checked config.useColors}}>
+                <span class="notes">{{localize "NEUROSHIMA.Settings.ReputationUseColors.Hint"}}</span>
+            </label>
+
+            <label class="config-toggle">
+                <span>{{localize "NEUROSHIMA.Settings.ReputationColorNames.Name"}}</span>
+                <input type="checkbox" name="colorNames" {{checked config.colorNames}}>
+                <span class="notes">{{localize "NEUROSHIMA.Settings.ReputationColorNames.Hint"}}</span>
+            </label>
+
+            <label class="config-toggle">
+                <span>{{localize "NEUROSHIMA.Settings.ReputationShowAsProgressBar.Name"}}</span>
+                <input type="checkbox" name="showAsProgressBar" {{checked config.showAsProgressBar}}>
+                <span class="notes">{{localize "NEUROSHIMA.Settings.ReputationShowAsProgressBar.Hint"}}</span>
+            </label>
+        </fieldset>
+
+        <fieldset class="config-section">
+            <legend>{{localize "NEUROSHIMA.Settings.DefaultReputationItems.Name"}}</legend>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.DefaultReputationItems.Hint"}}</p>
+
+            <div class="config-actions">
+                <button type="button" data-action="addDefaultRepItem">
+                    <i class="fas fa-plus"></i> {{localize "NEUROSHIMA.Settings.DefaultReputationItems.Add"}}
+                </button>
+            </div>
+
+            <div class="rep-default-items-scroll">
+                {{#if config.hasDefaultRepItems}}
+                <div class="rep-default-items-header">
+                    <span></span>
+                    <span>{{localize "NEUROSHIMA.Settings.DefaultReputationItems.ColName"}}</span>
+                    <span></span>
+                </div>
+                {{/if}}
+                {{#each config.defaultRepItems}}
+                <div class="rep-default-item-row">
+                    <img class="rep-default-item-preview" src="{{imgDisplay}}" alt="" data-index="{{@index}}" data-action="browseRepItemImg" title="{{localize 'NEUROSHIMA.Actions.Browse'}}">
+                    <input type="hidden" name="defaultRepItems.{{@index}}.img" value="{{img}}"/>
+                    <input type="text" name="defaultRepItems.{{@index}}.name" value="{{name}}" placeholder="{{localize 'NEUROSHIMA.Settings.DefaultReputationItems.NamePlaceholder'}}"/>
+                    <a class="item-control" data-action="deleteDefaultRepItem" data-index="{{@index}}" title="{{localize 'Delete'}}"><i class="fas fa-trash"></i></a>
+                </div>
                 {{/each}}
-            </select>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationTestMode.Hint"}}</p>
-        </div>
-
-        <div class="rep-settings-minmax">
-            <div class="rep-settings-minmax-block">
-                <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Settings.ReputationMin.Name"}}</h3>
-                <input type="number" name="repMin" value="{{config.repMin}}" data-dtype="Number"/>
             </div>
-            <div class="rep-settings-minmax-block">
-                <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Settings.ReputationMax.Name"}}</h3>
-                <input type="number" name="repMax" value="{{config.repMax}}" data-dtype="Number"/>
+        </fieldset>
+
+        <fieldset class="config-section">
+            <legend>{{localize "NEUROSHIMA.Reputation.GlobalRelationTable"}}</legend>
+
+            <div class="config-actions">
+                <button type="button" data-action="addGlobalRelationRow">
+                    <i class="fas fa-plus"></i> {{localize "NEUROSHIMA.Reputation.AddRelation"}}
+                </button>
             </div>
-        </div>
 
-        <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Settings.ReputationXpCost.Name"}}</h3>
-        <div class="form-group">
-            <input type="number" name="xpCost" value="{{config.xpCost}}" data-dtype="Number" min="0" step="1"/>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationXpCost.Hint"}}</p>
-        </div>
-
-        <div class="rep-settings-minmax">
-            <div class="rep-settings-minmax-block">
-                <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Settings.ReputationFameThreshold.Name"}}</h3>
-                <input type="number" name="fameThreshold" value="{{config.fameThreshold}}" data-dtype="Number" min="0"/>
-                <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationFameThreshold.Hint"}}</p>
+            <div class="rep-relation-scroll">
+                <div class="rep-relation-header">
+                    <span>{{localize "NEUROSHIMA.Reputation.RelationMin"}}</span>
+                    <span>{{localize "NEUROSHIMA.Reputation.RelationMax"}}</span>
+                    <span>{{localize "NEUROSHIMA.Reputation.RelationName"}}</span>
+                    <span>{{localize "NEUROSHIMA.Reputation.RelationColor"}}</span>
+                    <span></span>
+                </div>
+                {{#each config.relationTable}}
+                <div class="rep-relation-row">
+                    <input type="number" name="relationTable.{{@index}}.minVal" value="{{minVal}}" data-dtype="Number"/>
+                    <input type="number" name="relationTable.{{@index}}.maxVal" value="{{maxVal}}" data-dtype="Number"/>
+                    <input type="text" name="relationTable.{{@index}}.name" value="{{name}}"/>
+                    <input type="color" class="rep-color-input" name="relationTable.{{@index}}.color" value="{{#if color}}{{color}}{{else}}#888888{{/if}}">
+                    <a class="item-control" data-action="deleteGlobalRelationRow" data-index="{{@index}}" title="{{localize 'Delete'}}"><i class="fas fa-trash"></i></a>
+                </div>
+                {{/each}}
             </div>
-            <div class="rep-settings-minmax-block">
-                <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Settings.ReputationFamePoints.Name"}}</h3>
-                <input type="number" name="famePoints" value="{{config.famePoints}}" data-dtype="Number" min="0"/>
-                <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationFamePoints.Hint"}}</p>
-            </div>
-        </div>
-
-        <div class="form-group">
-            <div class="checkbox-wrapper">
-                <input type="checkbox" name="useColors" {{checked config.useColors}}/>
-                <label>{{localize "NEUROSHIMA.Settings.ReputationUseColors.Name"}}</label>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationUseColors.Hint"}}</p>
-        </div>
-
-        <div class="form-group">
-            <div class="checkbox-wrapper">
-                <input type="checkbox" name="colorNames" {{checked config.colorNames}}/>
-                <label>{{localize "NEUROSHIMA.Settings.ReputationColorNames.Name"}}</label>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationColorNames.Hint"}}</p>
-        </div>
-
-        <div class="form-group">
-            <div class="checkbox-wrapper">
-                <input type="checkbox" name="showAsProgressBar" {{checked config.showAsProgressBar}}/>
-                <label>{{localize "NEUROSHIMA.Settings.ReputationShowAsProgressBar.Name"}}</label>
-            </div>
-            <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationShowAsProgressBar.Hint"}}</p>
-        </div>
-
-        <hr/>
-
-        <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Settings.DefaultReputationItems.Name"}}</h3>
-        <p class="notes">{{localize "NEUROSHIMA.Settings.DefaultReputationItems.Hint"}}</p>
-
-        <div class="rep-relation-add-top">
-            <a class="item-control" data-action="addDefaultRepItem">
-                <i class="fas fa-plus"></i> {{localize "NEUROSHIMA.Settings.DefaultReputationItems.Add"}}
-            </a>
-        </div>
-
-        <div class="rep-default-items-scroll">
-            {{#if config.hasDefaultRepItems}}
-            <div class="rep-default-items-header">
-                <span></span>
-                <span>{{localize "NEUROSHIMA.Settings.DefaultReputationItems.ColName"}}</span>
-                <span></span>
-            </div>
-            {{/if}}
-            {{#each config.defaultRepItems}}
-            <div class="rep-default-item-row">
-                <img class="rep-default-item-preview" src="{{imgDisplay}}" alt="" data-index="{{@index}}" data-action="browseRepItemImg" title="{{localize 'NEUROSHIMA.Actions.Browse'}}">
-                <input type="hidden" name="defaultRepItems.{{@index}}.img" value="{{img}}"/>
-                <input type="text" name="defaultRepItems.{{@index}}.name" value="{{name}}" placeholder="{{localize 'NEUROSHIMA.Settings.DefaultReputationItems.NamePlaceholder'}}"/>
-                <a class="item-control" data-action="deleteDefaultRepItem" data-index="{{@index}}" title="{{localize 'Delete'}}"><i class="fas fa-trash"></i></a>
-            </div>
-            {{/each}}
-        </div>
-
-        <hr/>
-
-        <h3 class="rep-settings-header">{{localize "NEUROSHIMA.Reputation.GlobalRelationTable"}}</h3>
-
-        <div class="rep-relation-add-top">
-            <a class="item-control" data-action="addGlobalRelationRow">
-                <i class="fas fa-plus"></i> {{localize "NEUROSHIMA.Reputation.AddRelation"}}
-            </a>
-        </div>
-
-        <div class="rep-relation-scroll">
-            <div class="rep-relation-header">
-                <span>{{localize "NEUROSHIMA.Reputation.RelationMin"}}</span>
-                <span>{{localize "NEUROSHIMA.Reputation.RelationMax"}}</span>
-                <span>{{localize "NEUROSHIMA.Reputation.RelationName"}}</span>
-                <span>{{localize "NEUROSHIMA.Reputation.RelationColor"}}</span>
-                <span></span>
-            </div>
-            {{#each config.relationTable}}
-            <div class="rep-relation-row">
-                <input type="number" name="relationTable.{{@index}}.minVal" value="{{minVal}}" data-dtype="Number"/>
-                <input type="number" name="relationTable.{{@index}}.maxVal" value="{{maxVal}}" data-dtype="Number"/>
-                <input type="text" name="relationTable.{{@index}}.name" value="{{name}}"/>
-                <input type="color" class="rep-color-input" name="relationTable.{{@index}}.color" value="{{#if color}}{{color}}{{else}}#888888{{/if}}">
-                <a class="item-control" data-action="deleteGlobalRelationRow" data-index="{{@index}}" title="{{localize 'Delete'}}"><i class="fas fa-trash"></i></a>
-            </div>
-            {{/each}}
-        </div>
-
+        </fieldset>
     </div>
 
-    <footer class="form-footer">
+    <footer class="sheet-footer flexrow">
         <button type="submit">
             <i class="fas fa-save"></i>
             <span>{{localize "NEUROSHIMA.Actions.Save"}}</span>
         </button>
     </footer>
 
-</div>
+</section>

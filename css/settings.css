@@ -1,4 +1,155 @@
-/* Layout additions use the existing settings colors and controls from base.css. */
+/* Shared presentation for the system settings menus. */
+.neuroshima.neuroshima-settings {
+    font-family: 'SpecialElite', "Signika", sans-serif;
+}
+
+.neuroshima.neuroshima-settings .neuroshima-config {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 5px;
+    color: var(--ns-text-main);
+    font-family: 'SpecialElite', "Signika", sans-serif;
+}
+
+.neuroshima.neuroshima-settings .config-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.neuroshima.neuroshima-settings fieldset.config-section {
+    min-inline-size: 0;
+    margin: 0 0 12px;
+    padding: 4px 10px 10px;
+    border: 1px solid var(--ns-border-main);
+    border-radius: 4px;
+}
+
+.neuroshima.neuroshima-settings .config-section > legend {
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0 6px;
+    border: 0;
+    color: var(--ns-text-accent);
+    font-family: inherit;
+    font-size: 1.1em;
+    font-weight: bold;
+    letter-spacing: inherit;
+}
+
+.neuroshima.neuroshima-settings .unarmed-damage-config {
+    margin: 12px 0 0;
+    border-color: var(--ns-border-light);
+}
+
+.neuroshima.neuroshima-settings .unarmed-damage-config > legend {
+    font-size: 1em;
+}
+
+.neuroshima.neuroshima-settings .notes {
+    margin: 0 0 6px;
+    color: var(--ns-text-light);
+    opacity: 1;
+    font-size: 0.8em;
+    font-style: normal;
+    line-height: 1.25;
+}
+
+.neuroshima.neuroshima-settings .neuroshima-config :is(input, select, textarea, button, label) {
+    font-family: inherit;
+}
+
+.neuroshima.neuroshima-settings .config-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.neuroshima.neuroshima-settings .config-actions button {
+    width: auto;
+}
+
+.neuroshima.neuroshima-settings :is(.condition-add-btn, .condition-reset-btn) {
+    color: inherit;
+    background: var(--ns-bg-input);
+    border: 1px solid var(--ns-border-main);
+}
+
+.neuroshima.neuroshima-settings :is(.condition-add-btn, .condition-reset-btn):hover {
+    background: var(--ns-bg-hover);
+    border-color: var(--ns-border-focus);
+}
+
+.neuroshima.neuroshima-settings :is(.sheet-footer, .form-footer) {
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--ns-border-light);
+}
+
+.neuroshima.neuroshima-settings :is(table, .conditions-list) {
+    border: 1px solid var(--ns-border-light);
+}
+
+.neuroshima.neuroshima-settings :is(thead, .conditions-list-header, .cgc-header, .grenade-tiers-header, .rep-default-items-header, .rep-relation-header) {
+    color: var(--ns-text-header);
+    background: var(--ns-bg-header);
+    border-bottom: 1px solid var(--ns-border-main);
+    text-shadow: none;
+    opacity: 1;
+}
+
+.neuroshima.neuroshima-settings :is(th, .conditions-list-header, .cgc-header, .grenade-tiers-header, .rep-default-items-header, .rep-relation-header) {
+    padding-block: 4px;
+    font-size: 0.85em;
+    font-weight: bold;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.neuroshima.neuroshima-settings :is(.distance-table tr, .distance-col-header, .distance-col-cell, .condition-row) {
+    border-color: var(--ns-border-light);
+}
+
+.neuroshima.neuroshima-settings .config-toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ns-border-light);
+    cursor: pointer;
+    align-items: center;
+}
+
+.neuroshima.neuroshima-settings .config-toggle:last-child {
+    border-bottom: 0;
+}
+
+.neuroshima.neuroshima-settings .config-toggle > .notes {
+    grid-column: 1;
+    margin: 0;
+}
+
+.neuroshima.neuroshima-settings .config-toggle > input[type="checkbox"] {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+}
+
+.neuroshima.neuroshima-settings .config-select {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
+.neuroshima.neuroshima-settings .config-select > .notes {
+    margin: 0;
+}
+
 .neuroshima.combat-config .armor-durability-options {
     position: relative;
     display: grid;
@@ -66,34 +217,3 @@
 .neuroshima.settings-transfer-config .settings-transfer-preview summary { cursor: pointer; }
 .neuroshima.settings-transfer-config .settings-transfer-preview ul { max-height: 240px; overflow-y: auto; overflow-wrap: anywhere; }
 .neuroshima.settings-transfer-config .settings-transfer-preview small { color: var(--ns-text-light); }
-
-.neuroshima.combat-config .combat-toggle {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 5px 16px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--ns-border-main);
-    cursor: pointer;
-    align-items: center;
-}
-
-.neuroshima.combat-config .combat-toggle > .notes {
-    grid-column: 1;
-    margin: 0;
-}
-
-.neuroshima.combat-config .combat-toggle > input[type="checkbox"] {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    margin: 0;
-}
-
-.neuroshima.combat-config .combat-select {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-}
-
-.neuroshima.combat-config .combat-select > .notes {
-    margin: 0;
-}

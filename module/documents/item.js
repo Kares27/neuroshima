@@ -1,6 +1,6 @@
 import { normalizeEmbeddedEffects, isV14, effectHasExpired } from "../helpers/foundry-compat.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
-import { isGearTypeEquippable, normalizeGearType } from "../helpers/item-helper.js";
+import { buildMountedWeaponUpdate, isGearTypeEquippable, normalizeGearType } from "../helpers/item-helper.js";
 
 /**
  * Extended Item document class for Neuroshima 1.5.
@@ -591,17 +591,10 @@ export class NeuroshimaItem extends Item {
       const parentWeapon = parentId ? actor.items.get(parentId) : null;
       const modState = parentWeapon?.system?.mods?.[this.id];
       if (parentWeapon?.type === "weapon" && modState?.attached) {
-        const {
-          buildInstalledMap,
-          computeWeaponEffective,
-          buildWeaponWriteback
-        } = await import("../helpers/item-helper.js");
         const modsRaw = foundry.utils.deepClone(parentWeapon.system.mods ?? {});
-        const base = modsRaw.__baseStats;
-        if (base) {
-          const effective = computeWeaponEffective(base, buildInstalledMap(parentWeapon, modsRaw));
+        if (modsRaw.__baseStats) {
           await parentWeapon.update(
-            buildWeaponWriteback(effective),
+            buildMountedWeaponUpdate(parentWeapon, modsRaw),
             { neuroshimaModRecompute: true }
           );
         }

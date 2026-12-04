@@ -198,7 +198,7 @@ export class CurrencyGearConfig extends HandlebarsApplicationMixin(ApplicationV2
 
     _saveScrolls() {
         const scrolls = {};
-        for (const sel of [".cgc-scroll:not(.cgc-geartypes-scroll)", ".cgc-geartypes-scroll"]) {
+        for (const sel of [".config-body", ".cgc-scroll:not(.cgc-geartypes-scroll)", ".cgc-geartypes-scroll"]) {
             const el = this.element?.querySelector(sel);
             if (el) scrolls[sel] = el.scrollTop;
         }

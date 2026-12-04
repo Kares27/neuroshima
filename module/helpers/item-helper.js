@@ -357,6 +357,7 @@ export function buildWeaponModSnapshot(mod) {
     overrideRequiredBuild: s.overrideRequiredBuild ?? false,
     overrideDamage:           s.overrideDamage ?? false,
     damage:                   s.damage ?? "L",
+    damageCount:              s.damageCount ?? 1,
     overrideDamageCategory:   s.overrideDamageCategory ?? false,
     damageCategory:           s.damageCategory ?? "physical",
     overrideCaliber:          s.overrideCaliber ?? false,
@@ -420,6 +421,7 @@ export function snapshotWeaponBaseStats(weapon) {
     weight:       s.weight ?? 0,
     cost:         s.cost ?? 0,
     damage:       s.damage ?? "L",
+    damageCount:  weapon._source?.system?.damageCount ?? s.damageCount ?? 1,
     damageCategory: s.damageCategory ?? "physical",
     damageMelee1: s.damageMelee1 ?? "D",
     damageMelee2: s.damageMelee2 ?? "L",
@@ -474,7 +476,10 @@ export function computeWeaponEffective(baseStats, installedMap) {
     else                          eff.piercing     += (mod.deltaPiercing     ?? 0);
     if (mod.overrideRequiredBuild) eff.requiredBuild = mod.deltaRequiredBuild;
     else                           eff.requiredBuild += (mod.deltaRequiredBuild ?? 0);
-    if (mod.overrideDamage)           eff.damage         = mod.damage;
+    if (mod.overrideDamage) {
+      eff.damage = mod.damage;
+      eff.damageCount = mod.damageCount ?? 1;
+    }
     if (mod.overrideDamageCategory)   eff.damageCategory = mod.damageCategory;
     if (mod.overrideCaliber)          eff.caliber        = mod.modCaliber;
     if (mod.overrideFireRate)     eff.fireRate   = mod.deltaFireRate;
@@ -553,7 +558,23 @@ export function buildWeaponWriteback(effective) {
   // legacy mod is detached; every newly attached mod captures both correctly.
   if (effective.caliber != null) update["system.caliber"] = effective.caliber;
   if (effective.damageCategory != null) update["system.damageCategory"] = effective.damageCategory;
+  if (effective.damageCount != null) update["system.damageCount"] = effective.damageCount;
   return update;
+}
+
+/** Recalculate mounted weapon stats and preserve the base count in legacy snapshots. */
+export function buildMountedWeaponUpdate(weapon, modsRaw) {
+  const base = modsRaw.__baseStats ??= snapshotWeaponBaseStats(weapon);
+  base.damageCount ??= weapon._source?.system?.damageCount ?? weapon.system.damageCount ?? 1;
+  const installedMap = buildInstalledMap(weapon, modsRaw);
+  const effective = computeWeaponEffective(base, installedMap);
+  if (!hasMountedDamageOverride(installedMap)) base.damageCount = null;
+  return { "system.mods": modsRaw, ...buildWeaponWriteback(effective) };
+}
+
+/** Check whether a mounted modification supplies the weapon's damage profile. */
+export function hasMountedDamageOverride(installedMap) {
+  return Object.values(installedMap).some(mod => mod.attached && mod.overrideDamage);
 }
 
 /**
@@ -697,58 +718,10 @@ export function buildInstalledMap(item, overrideMods = null) {
     if (actor && !modState.name) {
       const modDoc = actor.items.get(modId);
       if (!modDoc) continue;
-      const s = modDoc.system;
-      map[modId] = {
-        id:                   modId,
-        uuid:                 modDoc.uuid,
-        name:                 modDoc.name,
-        img:                  modDoc.img,
-        modType:              s.modType              ?? "",
-        category:             s.category             ?? "modification",
-        attached:             modState.attached      ?? false,
-        effectText:           s.effectText           ?? "",
-        deltaWeight:          s.deltaWeight          ?? 0,
-        deltaCost:            s.deltaCost            ?? 0,
-        deltaModifiesCost:    s.deltaModifiesCost    ?? true,
-        deltaAttackBonus:     s.deltaAttackBonus     ?? 0,
-        overrideAttackBonus:  s.overrideAttackBonus  ?? false,
-        deltaDefenseBonus:    s.deltaDefenseBonus    ?? 0,
-        overrideDefenseBonus: s.overrideDefenseBonus ?? false,
-        deltaPiercing:        s.deltaPiercing        ?? 0,
-        overridePiercing:     s.overridePiercing     ?? false,
-        deltaRequiredBuild:   s.deltaRequiredBuild   ?? 0,
-        overrideRequiredBuild: s.overrideRequiredBuild ?? false,
-        overrideDamage:        s.overrideDamage       ?? false,
-        damage:                s.damage               ?? "L",
-        overrideDamageCategory: s.overrideDamageCategory ?? false,
-        damageCategory:        s.damageCategory       ?? "physical",
-        overrideCaliber:       s.overrideCaliber      ?? false,
-        modCaliber:            s.modCaliber           ?? "",
-        deltaFireRate:         s.deltaFireRate        ?? 0,
-        overrideFireRate:      s.overrideFireRate     ?? false,
-        deltaCapacity:         s.deltaCapacity        ?? 0,
-        overrideCapacity:      s.overrideCapacity     ?? false,
-        deltaJamming:          s.deltaJamming         ?? 0,
-        overrideJamming:       s.overrideJamming      ?? false,
-        overrideDamageMelee1:  s.overrideDamageMelee1 ?? false,
-        damageMelee1:          s.damageMelee1         ?? "D",
-        overrideDamageMelee2:  s.overrideDamageMelee2 ?? false,
-        damageMelee2:          s.damageMelee2         ?? "L",
-        overrideDamageMelee3:  s.overrideDamageMelee3 ?? false,
-        damageMelee3:          s.damageMelee3         ?? "C",
-        deltaWeaponModifier:   s.deltaWeaponModifier  ?? 0,
-        deltaHead:             s.deltaHead            ?? 0,
-        deltaTorso:            s.deltaTorso           ?? 0,
-        deltaLeftArm:          s.deltaLeftArm         ?? 0,
-        deltaRightArm:         s.deltaRightArm        ?? 0,
-        deltaLeftLeg:          s.deltaLeftLeg         ?? 0,
-        deltaRightLeg:         s.deltaRightLeg        ?? 0,
-        deltaDurability:          s.deltaDurability          ?? 0,
-        deltaPenalty:             s.deltaPenalty             ?? 0,
-        deltaRadiationProtection: s.deltaRadiationProtection ?? 0,
-        resistanceDeltas:         s.resistanceDeltas         ?? [],
-        resources:                (s.resources ?? []).filter(r => r.showInSummary)
-      };
+      const snapshot = item.type === "weapon"
+        ? buildWeaponModSnapshot(modDoc)
+        : buildArmorModSnapshot(modDoc);
+      map[modId] = { ...snapshot, attached: modState.attached ?? false };
     } else {
       map[modId] = modState;
     }
@@ -849,9 +822,7 @@ export async function attachMod(item, modId) {
 
   const updateData = { "system.mods": modsRaw };
   if (isWeapon) {
-    const installedMap = buildInstalledMap(item, modsRaw);
-    const effective = computeWeaponEffective(modsRaw.__baseStats, installedMap);
-    Object.assign(updateData, buildWeaponWriteback(effective));
+    Object.assign(updateData, buildMountedWeaponUpdate(item, modsRaw));
   } else {
     const installedMap = buildInstalledMap(item, modsRaw);
     const effective = computeArmorEffective(modsRaw.__baseStats, installedMap);
@@ -885,10 +856,7 @@ export async function detachMod(item, modId) {
 
   const updateData = { "system.mods": modsRaw };
   if (isWeapon) {
-    const base = modsRaw.__baseStats ?? snapshotWeaponBaseStats(item);
-    const installedMap = buildInstalledMap(item, modsRaw);
-    const effective = computeWeaponEffective(base, installedMap);
-    Object.assign(updateData, buildWeaponWriteback(effective));
+    Object.assign(updateData, buildMountedWeaponUpdate(item, modsRaw));
   } else {
     const base = modsRaw.__baseStats ?? snapshotArmorBaseStats(item);
     const installedMap = buildInstalledMap(item, modsRaw);

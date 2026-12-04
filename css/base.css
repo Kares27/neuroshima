@@ -3005,16 +3005,6 @@ li.chat-message.message.flexcol > .message-content {
 
 .neuroshima.encumbrance-config .form-group .notes {
     flex: 0 0 100%;
-    margin: 4px 0 0 0;
-    font-size: 0.9em;
-    font-style: italic;
-    color: var(--ns-text-main);
-}
-
-.neuroshima.encumbrance-config footer {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 2px solid #7a7971;
 }
 
 /* Roll Dialog Window Overrides */
@@ -5444,38 +5434,7 @@ li.chat-message.message.flexcol > .message-content {
 .theme-dark .chat-message:has(.neuroshima.roll-card.blindroll) { border-color: #b66a6a !important; }
 .theme-dark .chat-message:has(.neuroshima.roll-card.selfroll) { border-color: #6ab66a !important; }
 
-/* Neuroshima Config Apps (Compact Mode) */
-.neuroshima-config {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 5px;
-}
-
-.neuroshima-config .config-body {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow-y: auto;
-    padding-right: 4px;
-}
-
-.neuroshima-config .config-section {
-    border-bottom: 1px solid var(--ns-border-light);
-    margin-bottom: 10px;
-    padding-bottom: 5px;
-}
-
-.neuroshima-config .config-section:last-of-type {
-    border-bottom: none;
-}
-
-.neuroshima-config h3 {
-    margin: 5px 0 10px 0;
-    font-size: 1.1em;
-    border-bottom: 1px solid var(--ns-border-main);
-    color: var(--ns-text-accent);
-}
-
+/* Neuroshima Settings */
 .neuroshima-config .form-group {
     margin-bottom: 8px;
     align-items: center;
@@ -5489,11 +5448,6 @@ li.chat-message.message.flexcol > .message-content {
 .neuroshima-config .form-group .form-fields {
     flex: 1;
     justify-content: flex-end;
-}
-
-.neuroshima-config .unarmed-damage-config h4 {
-    margin: 10px 0 6px;
-    color: var(--ns-text-accent);
 }
 
 .neuroshima-config .armor-limit-config table,
@@ -5534,31 +5488,6 @@ li.chat-message.message.flexcol > .message-content {
     margin-top: 8px;
 }
 
-.neuroshima-config .notes,
-.neuroshima.reputation-settings .notes,
-.neuroshima.condition-config .notes {
-    font-size: 0.75em;
-    margin-top: -2px;
-    opacity: 0.8;
-    line-height: 1.1;
-}
-
-.grenade-config-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 6px;
-}
-
-.grenade-config-header-row h3 {
-    margin: 0;
-}
-
-.grenade-add-tier-btn {
-    flex: 0 0 auto;
-    padding: 3px 8px;
-    font-size: 0.85em;
-}
 
 .grenade-tiers-scroll {
     max-height: 200px;
@@ -5567,42 +5496,6 @@ li.chat-message.message.flexcol > .message-content {
     padding-right: 4px;
 }
 
-.neuroshima.grenade-config .grenade-cleanup-option {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin: 0;
-    padding: 8px 10px;
-    border: 1px solid var(--ns-border-light);
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.neuroshima.grenade-config .grenade-cleanup-option + .grenade-cleanup-option {
-    margin-top: 8px;
-}
-
-.neuroshima.grenade-config .grenade-cleanup-option input[type="checkbox"] {
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
-    margin: 0;
-}
-
-.neuroshima.grenade-config .grenade-cleanup-option > span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.neuroshima.grenade-config .grenade-cleanup-option small {
-    color: var(--ns-text-secondary, #aaa);
-    font-weight: normal;
-    line-height: 1.25;
-}
-
-/* Damage Category Config */
 /* Roll Tags */
 .neuroshima.roll-card .roll-header .reroll-tag {
     color: #f57c00;
@@ -7955,15 +7848,6 @@ li.chat-message.message.flexcol > .message-content {
 }
 
 /* ===== Condition Config ===== */
-.condition-config {
-    padding: 8px;
-}
-
-.condition-config h2 {
-    margin: 0 0 4px;
-    font-size: 1.1em;
-}
-
 .condition-config .hint {
     font-size: 0.85em;
     color: var(--ns-text-muted, #888);
@@ -7988,22 +7872,6 @@ li.chat-message.message.flexcol > .message-content {
     border-radius: 4px;
     cursor: pointer;
     font-size: 0.85em;
-}
-
-.condition-add-btn {
-    background: var(--ns-accent, #8b0000);
-}
-
-.condition-add-btn:hover {
-    background: var(--ns-accent-hover, #a00000);
-}
-
-.condition-reset-btn {
-    background: #555;
-}
-
-.condition-reset-btn:hover {
-    background: #444;
 }
 
 .conditions-list {
@@ -8631,52 +8499,6 @@ li.chat-message.message.flexcol > .message-content {
 
 /* ── Currency & Gear Subtype Config ─────────────────────────────────────── */
 
-.neuroshima.currency-gear-config .cgc-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    padding: 8px 12px 0;
-    height: 100%;
-    overflow: hidden;
-}
-
-.neuroshima.currency-gear-config .cgc-section-title {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 8px 0 2px;
-    padding-bottom: 5px;
-    border-bottom: 1px solid var(--ns-border-main);
-    font-size: var(--font-size-14, 14px);
-    font-weight: bold;
-    color: var(--ns-text-accent);
-}
-
-.neuroshima.currency-gear-config .cgc-hint {
-    font-size: 0.82em;
-    opacity: 0.7;
-    margin: 0 0 6px;
-    font-style: italic;
-    color: var(--ns-text-light);
-}
-
-.neuroshima.currency-gear-config .cgc-add-bar {
-    margin-bottom: 4px;
-}
-
-.neuroshima.currency-gear-config .cgc-add-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.85em;
-    cursor: pointer;
-    opacity: 0.8;
-    color: var(--ns-text-clickable);
-}
-
-.neuroshima.currency-gear-config .cgc-add-btn:hover {
-    opacity: 1;
-}
 
 .neuroshima.currency-gear-config .cgc-scroll {
     display: flex;
@@ -8778,19 +8600,6 @@ li.chat-message.message.flexcol > .message-content {
     font-style: italic;
     text-align: center;
     padding: 6px 0;
-}
-
-.neuroshima.currency-gear-config .cgc-divider {
-    border: none;
-    border-top: 2px solid var(--ns-border-main);
-    margin: 8px 0 4px;
-}
-
-.neuroshima.currency-gear-config .form-footer {
-    margin-top: auto;
-    padding-top: 8px;
-    border-top: 1px solid var(--ns-border-light);
-    padding-bottom: 6px;
 }
 
 /* CGC: currency labels row */
