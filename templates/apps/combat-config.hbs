@@ -18,6 +18,16 @@
             <span class="notes">{{localize "NEUROSHIMA.Settings.UsePelletCountLimit.Hint"}}</span>
         </label>
         <label class="config-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.ReduceRangedLimbDamage.Name"}}</span>
+            <input type="checkbox" name="reduceRangedLimbDamage" {{checked config.reduceRangedLimbDamage}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.ReduceRangedLimbDamage.Hint"}}</span>
+        </label>
+        <label class="config-toggle">
+            <span>{{localize "NEUROSHIMA.Settings.RangedLimbDamageMinimum.Name"}}</span>
+            <input type="checkbox" name="rangedLimbDamageMinimum" {{checked config.rangedLimbDamageMinimum}} {{#unless config.reduceRangedLimbDamage}}disabled{{/unless}}>
+            <span class="notes">{{localize "NEUROSHIMA.Settings.RangedLimbDamageMinimum.Hint"}}</span>
+        </label>
+        <label class="config-toggle">
             <span>{{localize "NEUROSHIMA.Settings.AllowCombatShift.Name"}}</span>
             <input type="checkbox" name="allowCombatShift" {{checked config.allowCombatShift}}>
             <span class="notes">{{localize "NEUROSHIMA.Settings.AllowCombatShift.Hint"}}</span>

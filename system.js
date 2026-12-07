@@ -849,6 +849,20 @@ Hooks.once('init', async function() {
         default: false
     });
 
+    game.settings.register("neuroshima", "reduceRangedLimbDamage", {
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: false
+    });
+
+    game.settings.register("neuroshima", "rangedLimbDamageMinimum", {
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: false
+    });
+
     game.settings.register("neuroshima", "unarmedDamageTable", {
         scope: "world",
         config: false,

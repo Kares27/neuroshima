@@ -209,6 +209,7 @@
             "PainPenalty": "Pain Penalty",
             "AutomaticSuccess": "Automatic Success",
             "DamageNegated": "Damage Negated",
+            "LimbDamageNegated": "Remaining damage negated by the limb hit rule",
             "InitiativeSection": "Initiative",
             "GrenadeSection": "Grenade",
             "PercentileSection": "Percentile Test",
@@ -691,6 +692,14 @@
             "MultipleWoundsPerHit": {
                 "Name": "Multiple Wounds per Hit",
                 "Hint": "Allows ranged and thrown weapons and ammunition with a damage override to inflict 1 to 10 wounds per hit."
+            },
+            "ReduceRangedLimbDamage": {
+                "Name": "Reduce ranged damage to limbs",
+                "Hint": "After armor, reduce the wound from a ranged hit to a character or NPC's arm or leg by one category. A Graze or its bruise equivalent can be negated entirely."
+            },
+            "RangedLimbDamageMinimum": {
+                "Name": "Limb hits always cause at least a Graze",
+                "Hint": "Applies when ranged limb damage reduction is enabled. The hit still causes a D wound or sD bruise even if armor absorbs all damage."
             },
             "MeleeCombatType": {
                 "Name": "Melee Combat System",

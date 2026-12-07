@@ -232,8 +232,8 @@ export class CombatHelper {
       && game.settings.get("neuroshima", "multipleWoundsPerHit") === true ? count : 1;
   }
   /**
-   * Increase a wound type along its regular or bruising track.
-   * Unknown/custom damage types are left untouched and both tracks cap at K.
+   * Shift a wound type along its regular or bruising track.
+   * Custom types stay unchanged and shifts stop at either end of the track.
    */
   static shiftDamageType(type, steps = 1) {
     if (!steps) return type;
@@ -390,18 +390,15 @@ export class CombatHelper {
       damageType = opposedDamageArgs.damageType ?? damageType;
     }
 
-    // Neuroshima location rule: a hit to the head increases damage by one
-    // category. Apply it after selecting the melee tier, but before attacker
-    // applyDamage scripts and armor. The damage track itself clamps at K/sK.
-    if (location === "head" && attackData.headDamageApplied !== true) {
-        const beforeHeadShift = damageType;
-        damageType = this.shiftDamageType(damageType, 1);
-        game.neuroshima.log("Head hit: damage increased by one category", {
-            before: beforeHeadShift,
-            after: damageType,
-            isMelee
-        });
-    }
+    const weaponType = attackData.weaponType ?? attackerWeapon?.system?.weaponType;
+    const reduceLimbDamage = !isMelee && !attackData.isGrenade
+        && ["ranged", "thrown", "launcher"].includes(weaponType)
+        && ["character", "npc"].includes(actor.type)
+        && ["leftArm", "rightArm", "leftLeg", "rightLeg"].includes(location)
+        && game.settings.get("neuroshima", "reduceRangedLimbDamage") === true;
+    const minimumLimbDamage = reduceLimbDamage && game.settings.get("neuroshima", "rangedLimbDamageMinimum") === true;
+    const headDamageShift = location === "head" && attackData.headDamageApplied !== true ? 1 : 0;
+    damageType = this.shiftDamageType(damageType, headDamageShift);
 
     // Store the selected pre-mitigation type in the shared attack context.
     // The final applyDamage trigger runs later, after armour calculation.
@@ -472,7 +469,6 @@ export class CombatHelper {
         }
     } else {
         const hitBulletsData = attackData.hitBulletsData || [{
-            damage: damageType,
             damageCount: attackData.damageCount,
             piercing: piercing,
             successPoints: attackData.successPoints || 1
@@ -483,23 +479,30 @@ export class CombatHelper {
             const woundsPerHit = this.woundsPerHit(bullet.damageCount);
             for (let i = 0; i < count; i++) {
                 totalProjectiles++;
-                // Ranged/pellet hits use their own ammunition damage rather than
-                // the aggregate damageType, so apply the same head rule here.
-                const bulletDamage = location === "head" && attackData.headDamageApplied !== true
-                    ? this.shiftDamageType(bullet.damage || initialDamageType, 1)
-                    : (bullet.damage || damageType);
+                // Ammunition profiles start from their own unshifted damage.
+                const bulletDamage = bullet.damage
+                    ? this.shiftDamageType(bullet.damage, headDamageShift) : damageType;
                 const reductionData = this.reduceArmorDamageWithDetails(actor, location, bulletDamage, bullet.piercing ?? piercing, attackContext, damageCategory, durabilityBatch);
                 await wear(bulletDamage, reductionData);
                 if (reductionData.pendingResourceUpdates?.length) allPendingResourceUpdates.push(...reductionData.pendingResourceUpdates);
                 if (reductionData.pendingChatRolls?.length) allPendingChatRolls.push(...reductionData.pendingChatRolls);
-                if (reductionData.reducedDamageType) {
-                    const woundType = reductionData.reducedDamageType;
+                let woundType = reductionData.reducedDamageType;
+                if (reduceLimbDamage) {
+                    if (woundType && woundType !== "D" && woundType !== "sD") {
+                        woundType = this.shiftDamageType(woundType, -1);
+                    } else {
+                        const hitWound = NEUROSHIMA.woundConfiguration[reductionData.originalDamage ?? bulletDamage];
+                        woundType = minimumLimbDamage && hitWound ? (hitWound.isBruise ? "sD" : "D") : null;
+                    }
+                }
+                if (woundType) {
                     const name = game.i18n.localize(NEUROSHIMA.woundConfiguration[woundType]?.fullLabel || "NEUROSHIMA.Items.Type.Wound");
                     for (let wound = 0; wound < woundsPerHit; wound++) {
                         rawWounds.push({ name, damageType: woundType, damageCategory });
                     }
                 } else {
                     reducedProjectiles++;
+                    if (reduceLimbDamage && reductionData.reducedDamageType) reductionData.limbDamageNegated = true;
                     reductionData.fullName = game.i18n.localize(NEUROSHIMA.woundConfiguration[bulletDamage]?.fullLabel || bulletDamage);
                     reducedDetails.push(reductionData);
                 }

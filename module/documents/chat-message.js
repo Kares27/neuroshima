@@ -1703,7 +1703,8 @@ export class NeuroshimaChatMessage extends ChatMessage {
           kind: "threshold",
           rows: [{
             label: "NEUROSHIMA.Tooltip.Consequence",
-            value: game.i18n.localize("NEUROSHIMA.Tooltip.DamageNegated"),
+            value: game.i18n.localize(detail.limbDamageNegated
+              ? "NEUROSHIMA.Tooltip.LimbDamageNegated" : "NEUROSHIMA.Tooltip.DamageNegated"),
             emphasis: true,
             state: "success"
           }]

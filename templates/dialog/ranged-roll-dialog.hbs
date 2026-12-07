@@ -70,25 +70,25 @@
             {{#if crowdingDexPenalty}}
             <div class="form-group">
                 <label>{{localize "NEUROSHIMA.Roll.CrowdingPenalty"}}</label>
-                <input type="number" value="-{{crowdingDexPenalty}}" disabled style="color:#ef9a9a; flex: 0 0 62px; height: 22px;"/>
+                <input type="number" value="-{{crowdingDexPenalty}}" disabled class="ranged-roll-penalty" style="color:var(--ns-ranged-penalty-color, #ef9a9a); flex: 0 0 62px; height: 22px;"/>
             </div>
             {{/if}}
             {{#if chargeDexPenalty}}
             <div class="form-group">
                 <label>{{localize "NEUROSHIMA.Roll.ChargePenalty"}}</label>
-                <input type="number" value="-{{chargeDexPenalty}}" disabled style="color:#ef9a9a; flex: 0 0 62px; height: 22px;"/>
+                <input type="number" value="-{{chargeDexPenalty}}" disabled class="ranged-roll-penalty" style="color:var(--ns-ranged-penalty-color, #ef9a9a); flex: 0 0 62px; height: 22px;"/>
             </div>
             {{/if}}
             {{#if shooterMovedPenalty}}
             <div class="form-group">
                 <label>{{localize "NEUROSHIMA.Roll.ShooterMovedPenalty"}}</label>
-                <input type="number" value="+{{shooterMovedPenalty}}" disabled style="color:#ef9a9a; flex: 0 0 62px; height: 22px;"/>
+                <input type="number" value="+{{shooterMovedPenalty}}" disabled class="ranged-roll-penalty" style="color:var(--ns-ranged-penalty-color, #ef9a9a); flex: 0 0 62px; height: 22px;"/>
             </div>
             {{/if}}
             {{#if targetMovedPenalty}}
             <div class="form-group">
                 <label>{{localize "NEUROSHIMA.Roll.TargetMovedPenalty"}}</label>
-                <input type="number" value="+{{targetMovedPenalty}}" disabled style="color:#ef9a9a; flex: 0 0 62px; height: 22px;"/>
+                <input type="number" value="+{{targetMovedPenalty}}" disabled class="ranged-roll-penalty" style="color:var(--ns-ranged-penalty-color, #ef9a9a); flex: 0 0 62px; height: 22px;"/>
             </div>
             {{/if}}
         </div>

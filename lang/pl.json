@@ -212,6 +212,7 @@
             "PainPenalty": "Kara za ból",
             "AutomaticSuccess": "Automatyczny sukces",
             "DamageNegated": "Obrażenia zatrzymane",
+            "LimbDamageNegated": "Pozostałe obrażenia zneutralizowane przez regułę trafienia w kończynę",
             "InitiativeSection": "Inicjatywa",
             "GrenadeSection": "Granat",
             "PercentileSection": "Test procentowy",
@@ -694,6 +695,14 @@
             "MultipleWoundsPerHit": {
                 "Name": "Wiele ran na trafienie",
                 "Hint": "Pozwala ustawić od 1 do 10 ran na trafienie dla broni dystansowej, miotanej i amunicji nadpisującej obrażenia."
+            },
+            "ReduceRangedLimbDamage": {
+                "Name": "Mniejsze obrażenia dystansowe w kończyny",
+                "Hint": "Po uwzględnieniu pancerza rana od trafienia dystansowego w rękę lub nogę postaci albo BN-a spada o jeden poziom. D i sD mogą zostać całkiem wyeliminowane."
+            },
+            "RangedLimbDamageMinimum": {
+                "Name": "Trafienie w kończynę zawsze zadaje co najmniej draśnięcie",
+                "Hint": "Działa po włączeniu redukcji obrażeń dystansowych w kończyny. Trafienie zadaje co najmniej D lub sD także wtedy, gdy pancerz pochłonie całe obrażenie."
             },
             "MeleeCombatType": {
                 "Name": "System Walki Wręcz",

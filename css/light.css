@@ -1,0 +1,539 @@
+/* Paper palette for Foundry's global and per-window Light themes. */
+@scope (.theme-light) to (.theme-dark, .theme-fantasy, .theme-scifi) {
+    :scope {
+        --ns-paper: #d8cebc;
+        --ns-paper-panel: #cabeaa;
+        --ns-paper-control: #e1d7c5;
+        --ns-paper-hover: #c1ad90;
+        --ns-paper-ink: #28221c;
+        --ns-paper-muted: #504439;
+        --ns-paper-border: #74644f;
+        --ns-paper-rule: #a3937d;
+        --ns-paper-red: #792923;
+        --ns-paper-green: #275433;
+        --ns-paper-gold: #654614;
+        --ns-paper-blue: #264d6a;
+        --ns-paper-die: #c8bba6;
+        --ns-paper-success: #c7d3bd;
+        --ns-paper-failure: #d9bfb7;
+        --ns-paper-highlight: #d9c59e;
+    }
+
+    :where(:scope, :scope *).application.neuroshima,
+    :where(:scope, :scope *).app.neuroshima,
+    .melee-shell,
+    :where(:scope, :scope *).neuroshima.roll-card,
+    :where(:scope, :scope *).neuroshima.request-test-card,
+    .melee-view-root {
+        --ns-bg-sheet: var(--ns-paper);
+        --ns-bg-panel: var(--ns-paper-panel);
+        --ns-bg-input: var(--ns-paper-control);
+        --ns-bg-header: var(--ns-paper-panel);
+        --ns-bg-hover: var(--ns-paper-hover);
+        --ns-bg-armor: var(--ns-paper-panel);
+        --ns-bg-secondary: var(--ns-paper-panel);
+        --ns-border-main: var(--ns-paper-border);
+        --ns-border-light: var(--ns-paper-rule);
+        --ns-border-focus: var(--ns-paper-red);
+        --ns-text-main: var(--ns-paper-ink);
+        --ns-text-header: var(--ns-paper-ink);
+        --ns-text-light: var(--ns-paper-muted);
+        --ns-text-muted: var(--ns-paper-muted);
+        --ns-text-dim: var(--ns-paper-muted);
+        --ns-text-secondary: var(--ns-paper-muted);
+        --ns-text-primary: var(--ns-paper-ink);
+        --ns-text-accent: var(--ns-paper-red);
+        --ns-text-attribute: var(--ns-paper-red);
+        --ns-text-clickable: var(--ns-paper-gold);
+        --ns-text-woundpenalty: var(--ns-paper-red);
+        --ns-dice-text: var(--ns-paper-ink);
+        --ns-color-gold: var(--ns-paper-gold);
+        --ns-accent-green: var(--ns-paper-green);
+        --ns-accent-blue: var(--ns-paper-blue);
+        --ns-warning: var(--ns-paper-gold);
+        --ns-error: var(--ns-paper-red);
+    }
+
+    :where(:scope, :scope *).application.neuroshima,
+    :where(:scope, :scope *).application.neuroshima .window-content,
+    :where(:scope, :scope *).app.neuroshima .window-content {
+        background: var(--ns-paper);
+        color: var(--ns-paper-ink);
+    }
+
+    :where(:scope, :scope *).application.neuroshima .window-header,
+    :where(:scope, :scope *).app.neuroshima .window-header {
+        background: var(--ns-paper-panel);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+    }
+
+    :where(:scope, :scope *).neuroshima :is(select, input, textarea, .damage-input-row) {
+        --ns-select-bg: var(--ns-paper-control);
+        --ns-select-border: var(--ns-paper-border);
+        --ns-select-text: var(--ns-paper-ink);
+        --ns-select-disabled-text: var(--ns-paper-muted);
+    }
+
+    :where(:scope, :scope *).neuroshima select,
+    :where(:scope, :scope *).neuroshima.edit-roll-dialog .ns-roll-editor__row :is(select, input[type="number"]) {
+        color-scheme: light;
+    }
+
+    :where(:scope, :scope *).neuroshima :is(option, optgroup) {
+        background-color: var(--ns-select-bg);
+        color: var(--ns-select-text);
+    }
+
+    :where(:scope, :scope *).neuroshima.neuroshima-settings :is(
+        input:not([type="checkbox"], [type="radio"], [type="color"], [type="hidden"]),
+        textarea,
+        button
+    ) {
+        background-color: var(--ns-paper-control);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+    }
+
+    :where(:scope, :scope *).neuroshima.neuroshima-settings button:hover:not(:disabled) {
+        background-color: var(--ns-paper-hover);
+        border-color: var(--ns-paper-red);
+    }
+
+    :where(:scope, :scope *).neuroshima.neuroshima-settings input:is([type="checkbox"], [type="radio"]) {
+        --checkbox-checked-color: var(--ns-paper-red);
+        --checkbox-checkmark-color: var(--ns-paper-control);
+        accent-color: var(--ns-paper-red);
+        color-scheme: light;
+    }
+
+    /* Chat chrome and roll visibility. */
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message,
+    li.chat-message.message.flexcol {
+        --ns-chat-bg: var(--ns-paper);
+        --ns-chat-panel: var(--ns-paper-control);
+        --ns-chat-border-dark: var(--ns-paper-rule);
+        --ns-chat-text: var(--ns-paper-ink);
+        --ns-chat-muted: var(--ns-paper-muted);
+        --ns-message-bg-bottom: var(--ns-paper);
+        --ns-message-accent: var(--ns-paper-gold);
+        background: var(--ns-message-bg-bottom) !important;
+        border-color: var(--ns-paper-border) !important;
+        color: var(--ns-chat-text) !important;
+        box-shadow: 0 2px 6px #402d1b26;
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) li.chat-message.message.flexcol {
+        border-left-color: var(--ns-message-accent) !important;
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message:is(.whisper, .private, .gmroll, [data-roll-mode="gmroll"], :has(.gmroll)) {
+        --ns-message-bg-bottom: #cfc2d6;
+        --ns-chat-panel: #e2d8e7;
+        --ns-message-accent: #644583;
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message:is(.self, .selfroll, [data-roll-mode="selfroll"], :has(.selfroll)) {
+        --ns-message-bg-bottom: #c5cebd;
+        --ns-chat-panel: #dbe1d4;
+        --ns-message-accent: var(--ns-paper-green);
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message:is(.blind, .blindroll, [data-roll-mode="blindroll"], :has(.blindroll)) {
+        --ns-message-bg-bottom: #d6bfb8;
+        --ns-chat-panel: #e9d8d1;
+        --ns-message-accent: var(--ns-paper-red);
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message :is(.message-header, .message-sender, .message-content) {
+        color: var(--ns-chat-text) !important;
+    }
+
+    .chat-message .message-header {
+        border-bottom-color: var(--ns-paper-rule) !important;
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message .message-header :is(.message-metadata, .message-metadata a, .message-delete) {
+        color: var(--ns-chat-muted) !important;
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message .message-content a {
+        color: var(--ns-paper-gold);
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message .message-content :is(button, input, select) {
+        background-color: var(--ns-chat-panel);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-chat-text);
+        color-scheme: light;
+    }
+
+    :where(:scope, :scope *):is(#chat-log, .chat-log, .chat-popout) .chat-message .message-content button:hover:not(:disabled) {
+        background-color: var(--ns-paper-hover);
+    }
+
+    .chat-message:has(.dice-roll) {
+        --ns-text-main: var(--ns-paper-ink);
+        --ns-text-light: var(--ns-paper-muted);
+        --ns-dice-text: var(--ns-paper-ink);
+    }
+
+    .chat-message:has(.dice-roll) .dice-roll :is(.dice-formula, .dice-total, .dice-tooltip, .part-total) {
+        background: var(--ns-chat-panel, var(--ns-paper-panel));
+        border-color: var(--ns-paper-border);
+        box-shadow: none;
+        text-shadow: none;
+    }
+
+    .chat-message .dice-roll :is(.dice-formula, .part-header, .part-flavor) {
+        color: var(--ns-paper-muted);
+    }
+
+    .chat-message .dice-roll :is(.dice-total, .part-total) { color: var(--ns-paper-ink); }
+    .chat-message .dice-roll .dice-total.success { color: var(--ns-paper-green); }
+    .chat-message .dice-roll .dice-total.failure { color: var(--ns-paper-red); }
+
+    .chat-message:has(.dice-roll) .dice-roll .dice-rolls .roll {
+        background: var(--ns-paper-die);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+        box-shadow: none;
+        text-shadow: none;
+        filter: none;
+    }
+
+    .chat-message:has(.dice-roll) .dice-roll .dice-rolls .roll.success {
+        background: var(--ns-paper-success);
+        border-color: var(--ns-paper-green);
+        color: var(--ns-paper-green);
+    }
+
+    .chat-message:has(.dice-roll) .dice-roll .dice-rolls .roll.failure {
+        background: var(--ns-paper-failure);
+        border-color: var(--ns-paper-red);
+        color: var(--ns-paper-red);
+    }
+
+    .chat-message:has(.dice-roll) .dice-roll .dice-rolls li.roll.min:not(.discarded),
+    .chat-message:has(.dice-roll) .dice-roll .dice-rolls li.roll.min {
+        background: var(--ns-paper-highlight) !important;
+        border-color: var(--ns-paper-gold) !important;
+        color: var(--ns-paper-gold) !important;
+        box-shadow: none !important;
+    }
+
+    .chat-message:has(.dice-roll) .dice-roll .dice-rolls li.roll.max:not(.discarded),
+    .chat-message:has(.dice-roll) .dice-roll .dice-rolls li.roll.max {
+        background: var(--ns-paper-failure) !important;
+        border-color: var(--ns-paper-red) !important;
+        color: var(--ns-paper-red) !important;
+        box-shadow: none !important;
+    }
+
+    .chat-message .dice-roll .dice-rolls li.roll:is(.discarded, .rerolled) {
+        opacity: 1;
+        color: var(--ns-paper-muted);
+        text-decoration: line-through;
+    }
+
+    .chat-message .neuroshima:is(.roll-card, .required-test-card) .roll-header {
+        color: var(--ns-paper-ink);
+        border-color: var(--ns-paper-border);
+    }
+
+    .chat-message .neuroshima.roll-card .roll-outcome {
+        background: var(--ns-chat-panel, var(--ns-paper-panel));
+        color: var(--ns-paper-ink);
+    }
+
+    .chat-message .neuroshima.roll-card .die-result.ignored {
+        opacity: 1;
+        color: var(--ns-paper-muted);
+    }
+
+    .chat-message .neuroshima.roll-card .die-result.ignored .die-square.original:not(.nat-1, .nat-20) {
+        color: var(--ns-paper-muted);
+    }
+
+    .chat-message .neuroshima.roll-card .outcome-success { color: var(--ns-paper-green); }
+    .chat-message .neuroshima.roll-card .outcome-failure { color: var(--ns-paper-red); }
+
+    :where(:scope, :scope *).neuroshima.roll-card .roll-outcome.success .success-points { color: var(--ns-paper-green); }
+    :where(:scope, :scope *).neuroshima.roll-card .roll-outcome.failure .success-points { color: var(--ns-paper-red); }
+    :where(:scope, :scope *).neuroshima.request-test-card .rt-badge-diff { background: #d7c5a1; color: var(--ns-paper-gold); }
+    :where(:scope, :scope *).neuroshima.request-test-card .rt-badge-type { background: #c5d2d7; color: var(--ns-paper-blue); }
+    :where(:scope, :scope *).neuroshima.request-test-card .rt-header { border-color: var(--ns-paper-rule); }
+
+    /* Dialogs and tooltips. */
+    :where(:scope, :scope *).neuroshima.edit-roll-dialog .ns-roll-editor {
+        --ns-edit-accent: var(--ns-paper-red);
+        --ns-edit-border: var(--ns-paper-rule);
+        --ns-edit-panel: var(--ns-paper-control);
+    }
+
+    :where(:scope, :scope *).neuroshima.edit-roll-dialog :is(.ns-roll-editor__intro, .ns-roll-editor__section h3) {
+        background: var(--ns-paper-panel);
+    }
+
+    :where(:scope, :scope *).neuroshima.edit-roll-dialog :is(.ns-roll-editor__section h4, .ns-roll-editor__row--stacked label) {
+        color: var(--ns-paper-muted);
+    }
+
+    :where(:scope, :scope *).neuroshima.edit-roll-dialog .ns-roll-editor__row + .ns-roll-editor__row {
+        border-color: var(--ns-paper-rule);
+    }
+
+    #tooltip:has(.ns-roll-tooltip),
+    #tooltip:has(.ns-item-preview),
+    .ns-interactive-item-tooltip,
+    .trait-choice-tooltip,
+    .ns-item-preview,
+    .ns-item-ctx-menu .context-items {
+        background: var(--ns-paper-control);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+        box-shadow: 0 4px 16px #402d1b33;
+        text-shadow: none;
+    }
+
+    #tooltip:has(.ns-roll-tooltip) {
+        border-left-color: var(--ns-paper-red);
+        scrollbar-color: var(--ns-paper-border) var(--ns-paper-panel);
+    }
+
+    #tooltip:has(.ns-roll-tooltip)::-webkit-scrollbar-track {
+        background: var(--ns-paper-panel);
+    }
+
+    #tooltip:has(.ns-roll-tooltip)::-webkit-scrollbar-thumb {
+        background: var(--ns-paper-border);
+        border-color: var(--ns-paper-panel);
+    }
+
+    .ns-roll-tooltip {
+        --ns-roll-tooltip-text: var(--ns-paper-ink);
+        --ns-roll-tooltip-muted: var(--ns-paper-muted);
+        --ns-roll-tooltip-red: var(--ns-paper-red);
+        --ns-roll-tooltip-gold: var(--ns-paper-gold);
+        --ns-roll-tooltip-green: var(--ns-paper-green);
+        --ns-roll-tooltip-failure: var(--ns-paper-red);
+    }
+
+    .ns-roll-tooltip__row:nth-child(odd) { background: #e7d8c04d; }
+
+    .ns-roll-tooltip__row.is-emphasized .ns-roll-tooltip__label,
+    .ns-roll-tooltip__row.is-emphasized .ns-roll-tooltip__value,
+    .ns-item-preview :is(.ns-item-preview-name, .ns-item-preview-description, .ns-tip-stat),
+    .trait-choice-tooltip .trait-choice-tooltip-description,
+    .ns-item-ctx-menu .context-item {
+        color: var(--ns-paper-ink);
+    }
+
+    .ns-roll-tooltip__row.is-bonus .ns-roll-tooltip__value { color: var(--ns-paper-gold); }
+    .ns-item-ctx-menu .context-item:hover { background: var(--ns-paper-hover); }
+
+    :where(:scope, :scope *).neuroshima.list-choice-dialog :is(.list-choice-search i, .list-choice-empty),
+    :where(:scope, :scope *).neuroshima .trait-source-label { color: var(--ns-paper-muted); }
+    :where(:scope, :scope *).neuroshima.list-choice-dialog .list-choice-search input { color: var(--ns-paper-ink); }
+    :where(:scope, :scope *).neuroshima.weapon-roll-dialog-content .ranged-roll-penalty { --ns-ranged-penalty-color: var(--ns-paper-red); }
+
+    /* Actor and item sheets. */
+    :where(:scope, :scope *).neuroshima.sheet:is(.actor-creature, .actor-vehicle, .actor-home-base) :is(
+        .creature-attr-block .attr-label, .creature-attr-block .attr-mod-label,
+        .vehicle-stat-block label, .vehicle-notes label, .vehicle-header-details .header-field label,
+        .vehicle-header-stat label, .crew-empty, .nat-armor-col-headers span, .action-cost,
+        .item-list-empty, .armor-column-headers, .empty-list,
+        .vehicle-damage-section .wound-stats-total, .home-base-subtype-field input,
+        .residents-qty-field label, .residents-sep, .toggle-is-built
+    ) {
+        color: var(--ns-paper-muted);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet:is(.actor-vehicle, .actor-home-base) .occupant-buttons .button,
+    :where(:scope, :scope *).neuroshima.sheet.actor-vehicle .occupant-exposed .button {
+        color: var(--ns-paper-muted);
+        border-color: var(--ns-paper-border);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.actor .location-header {
+        background: var(--ns-paper-panel);
+        color: var(--ns-paper-ink);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.actor .wounds-table input {
+        background: var(--ns-paper-control);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.item .fire-mode-checkbox .fire-mode-label {
+        background: var(--ns-paper-panel);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.item .fire-mode-checkbox:not(:has(input:disabled)):hover .fire-mode-label {
+        background: var(--ns-paper-hover);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.item .fire-mode-checkbox:has(input:checked) .fire-mode-label {
+        background: #d3b88e;
+        border-color: var(--ns-paper-gold);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.item :is(.beast-activities-empty, .beast-activities-header .section-label, .beast-act-name-label, .beast-act-name-label em),
+    :where(:scope, :scope *).neuroshima :is(.grenade-roll-card, .grenade-blast-result) .grenade-blast-table th {
+        color: var(--ns-paper-muted);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.actor :is(.armor-header-explosive, .armor-explosive-value, .armor-protection-type) {
+        --armor-display-color: color-mix(in srgb, var(--armor-type-color, var(--ns-paper-gold)) 49%, var(--ns-paper-ink));
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.actor :is(.armor-header-explosive, .armor-explosive-value:not(.is-damaged)),
+    :where(:scope, :scope *).neuroshima.sheet.actor .armor-protection-type :is(.armor-protection-row strong, .armor-resistance-value:not(.is-damaged)) {
+        color: var(--armor-display-color);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.actor .armor-protection-type .armor-protection-row {
+        border-bottom-color: var(--armor-display-color);
+    }
+
+    :where(:scope, :scope *).neuroshima.sheet.actor :is(.armor-header-rad, .armor-rad-value.has-rad) { color: var(--ns-paper-green); }
+
+    /* Dice, legacy melee cards and the V2 melee editor. */
+    .chat-message .neuroshima:is(.roll-card, .melee-opposed-card, .melee-opposed-result, .melee-skill-allocation) .die-square,
+    :where(:scope, :scope *).neuroshima.roll-card.tooltip-inline .die-square,
+    .duel-die-chip,
+    .die-chip-mvc,
+    .die-chip--sm,
+    .die-chip,
+    .melee-v2-die {
+        background: var(--ns-paper-die);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+        text-shadow: none;
+        box-shadow: none;
+    }
+
+    .chat-message .neuroshima:is(.roll-card, .melee-opposed-card, .melee-opposed-result, .melee-skill-allocation) .die-square.success,
+    :where(:scope, :scope *).neuroshima.roll-card.tooltip-inline .die-square.modified.success,
+    :is(.duel-die-chip, .die-chip-mvc, .die-chip--sm, .die-chip, .melee-v2-die).is-success {
+        background: var(--ns-paper-success);
+        border-color: var(--ns-paper-green);
+        color: var(--ns-paper-green);
+    }
+
+    .chat-message .neuroshima:is(.roll-card, .melee-opposed-card, .melee-opposed-result, .melee-skill-allocation) .die-square:is(.nat-20, .failure),
+    :where(:scope, :scope *).neuroshima.roll-card.tooltip-inline .die-square:is(.nat-20, .modified.failure),
+    :is(.duel-die-chip, .die-chip-mvc, .die-chip--sm, .die-chip, .melee-v2-die):is(.is-failure, .is-nat20) {
+        background: var(--ns-paper-failure);
+        border-color: var(--ns-paper-red);
+        color: var(--ns-paper-red);
+    }
+
+    .chat-message .neuroshima:is(.roll-card, .melee-opposed-card, .melee-opposed-result, .melee-skill-allocation) .die-square.nat-1,
+    :where(:scope, :scope *).neuroshima.roll-card.tooltip-inline .die-square.nat-1,
+    :is(.duel-die-chip, .die-chip-mvc, .die-chip--sm, .die-chip).is-selected {
+        background: var(--ns-paper-highlight);
+        border-color: var(--ns-paper-gold);
+        color: var(--ns-paper-gold);
+    }
+
+    .melee-v2-card,
+    .melee-activity-editor__body {
+        background: var(--ns-paper);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+    }
+
+    .melee-v2-card :is(.melee-v2-phase, .melee-v2-participant, .melee-v2-segment.is-resolved, .melee-v2-outcome, .melee-v2-waiting),
+    .melee-v2-loading,
+    .melee-v2-error,
+    .melee-activity-editor__intro {
+        background: var(--ns-paper-panel);
+        color: var(--ns-paper-muted);
+    }
+
+    .melee-v2-card :is(small, .melee-v2-complete, .melee-v2-segment.is-active, .melee-v2-waiting.can-act),
+    .melee-activity-editor__intro p {
+        color: var(--ns-paper-muted);
+    }
+
+    .melee-v2-card .melee-v2-cancel,
+    .melee-v2-command-row select,
+    :where(:scope, :scope *).melee-activity-editor :is(textarea, input, select, option) {
+        background: var(--ns-paper-control);
+        border-color: var(--ns-paper-border);
+        color: var(--ns-paper-ink);
+        color-scheme: light;
+    }
+
+    :is(.melee-shell, .melee-view-root, .mvc-card, .melee-duel-card, .melee-hail-card, .mtc-panel) {
+        --color-text-light-heading: var(--ns-paper-ink);
+        --color-text-light-secondary: var(--ns-paper-muted);
+        color: var(--ns-paper-ink);
+    }
+
+    :is(.melee-shell, .melee-view-root, .mvc-card, .melee-duel-card, .melee-hail-card) :is(
+        .top-bar__phase, .seg-dot--pending, .fighter-card__sub, .fighter-card__target,
+        .fighter-card__weapon-label, .dice-empty-state, .skill-budget-row, .arena-vs,
+        .action-label, .action-waiting, .log-ts, .log-msg, .log-empty, .mtc-fighter-sub,
+        .mtc-fighter-weapon, .mtc-hint, .melee-chat-hint, .melee-seg-label, .melee-seg-badge,
+        .melee-expand-icon, .mvc-waiting, .mvc-fighter-sub, .mvc-fighter-weapon,
+        .mvc-participant-sub, .mvc-attack-hint, .mvc-waiting-label, .mvc-defense-counter,
+        .mvc-turn-mini, .mvc-result-text, .mvc-damage-label, .mdc-hint, .mhc-defend-hint,
+        .mdc-dialog-mod-label, .hit-arrow, .hit-source, .hit-target
+    ) {
+        color: var(--ns-paper-muted);
+    }
+
+    .melee-duel-card :is(.mdc-action-btn, .mdc-beast-pick-btn, .mdc-trick-pick-btn),
+    .melee-duel-card :is(.mdc-action-choice, .mdc-beast-pick-btn, .mdc-trick-pick-btn) :is(.mac-label, .mac-hint, .mac-counter) {
+        color: var(--ns-paper-ink);
+    }
+
+    .melee-duel-card :is(.mdc-action-btn, .mdc-beast-pick-btn, .mdc-trick-pick-btn):hover {
+        background-color: var(--ns-paper-hover);
+    }
+
+    :is(.seg-dot--pending, .melee-duel-card .mdc-action-btn, .melee-duel-card .mdc-beast-pick-btn, .melee-duel-card .mdc-trick-pick-btn) {
+        border-color: var(--ns-paper-rule);
+    }
+
+    .seg-dot--done { color: var(--ns-paper-green); }
+    .seg-dot--active { color: var(--ns-paper-gold); }
+    .top-bar__mode-badge { color: var(--ns-paper-red); }
+    .fight-name--a { color: var(--ns-paper-blue); }
+    .fight-name--b { color: var(--ns-paper-red); }
+
+    :is(.arena-result--hit, .mvc-result-label--hit, .log-line--hit .log-msg) { color: var(--ns-paper-red); }
+    :is(.arena-result--block, .mvc-result-label--block, .log-line--block .log-msg) { color: var(--ns-paper-green); }
+    :is(.arena-result--takeover, .mvc-result-label--takeover, .log-line--takeover .log-msg) { color: var(--ns-paper-gold); }
+
+    :is(.item-piles-app, .item-piles-config):is(:scope.theme-light, :scope *) {
+        --item-piles-app-background: var(--ns-paper) !important;
+        --item-piles-app-color: var(--ns-paper-ink) !important;
+        --item-piles-app-header-background: var(--ns-paper-panel) !important;
+        --item-piles-app-header-color: var(--ns-paper-ink) !important;
+        --item-piles-input-background: var(--ns-paper-control) !important;
+        --item-piles-input-text-color: var(--ns-paper-ink) !important;
+        --item-piles-input-placeholder-color: var(--ns-paper-muted) !important;
+        --item-piles-button-background-color: var(--ns-paper-control) !important;
+        --item-piles-text-important: var(--ns-paper-red) !important;
+    }
+}
+
+/* Foundry can keep a dark sidebar while application windows use Light. */
+@scope (body.theme-light) to (:scope .theme-light) {
+    :is(#chat-log, .chat-log, .chat-popout):is(.theme-dark, .theme-dark *) {
+        --ns-text-main: #e0e0d0;
+        --ns-text-light: #bcb4a7;
+        --ns-dice-text: #e0e0d0;
+    }
+
+    :is(#chat-log, .chat-log, .chat-popout):is(.theme-dark, .theme-dark *)
+    .dice-roll :is(.dice-formula, .dice-total, .dice-tooltip, .part-total) {
+        background: #232027;
+        border-color: #655e68;
+        box-shadow: none;
+    }
+}

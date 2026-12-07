@@ -22,7 +22,8 @@
         "css/items.css",
         "css/melee.css",
         "css/item-piles.css",
-        "css/settings.css"
+        "css/settings.css",
+        "css/light.css"
     ],
     "packs": [
         {
@@ -33,7 +34,7 @@
         "type": "Item",
         "flags": {},
         "ownership": {
-            "PLAYER": "OBSERVER",
+            "PLAYER": "OWNER",
             "ASSISTANT": "OWNER"
       }
     },

@@ -88,7 +88,9 @@ export class CombatConfig extends HandlebarsApplicationMixin(ApplicationV2) {
                 combatActionsMinRole: game.settings.get("neuroshima", "combatActionsMinRole"),
                 unjamMinRole: game.settings.get("neuroshima", "unjamMinRole"),
                 fireCorrection: game.settings.get("neuroshima", "fireCorrection"),
-                multipleWoundsPerHit: game.settings.get("neuroshima", "multipleWoundsPerHit")
+                multipleWoundsPerHit: game.settings.get("neuroshima", "multipleWoundsPerHit"),
+                reduceRangedLimbDamage: game.settings.get("neuroshima", "reduceRangedLimbDamage"),
+                rangedLimbDamageMinimum: game.settings.get("neuroshima", "rangedLimbDamageMinimum")
             };
 
         config.armorDurabilityMelee = game.settings.get("neuroshima", "armorDurabilityMelee") !== false;
@@ -117,6 +119,11 @@ export class CombatConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     async _onChangeForm(formConfig, event) {
+        if (event.target?.name === "reduceRangedLimbDamage") {
+            const minimum = this.element?.querySelector('[name="rangedLimbDamageMinimum"]');
+            if (minimum) minimum.disabled = !event.target.checked;
+            return;
+        }
         if (event.target?.name === "armorDurabilityMelee") {
             const bruises = this.element?.querySelector('[name="armorDurabilityMeleeBruises"]');
             if (bruises) bruises.disabled = !event.target.checked;
@@ -168,7 +175,9 @@ export class CombatConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             combatActionsMinRole: Number(value("combatActionsMinRole")?.value),
             unjamMinRole: Number(value("unjamMinRole")?.value),
             fireCorrection: value("fireCorrection")?.checked === true,
-            multipleWoundsPerHit: value("multipleWoundsPerHit")?.checked === true
+            multipleWoundsPerHit: value("multipleWoundsPerHit")?.checked === true,
+            reduceRangedLimbDamage: value("reduceRangedLimbDamage")?.checked === true,
+            rangedLimbDamageMinimum: value("rangedLimbDamageMinimum")?.checked === true
         };
     }
 
@@ -279,6 +288,10 @@ export class CombatConfig extends HandlebarsApplicationMixin(ApplicationV2) {
                 game.settings.set("neuroshima", "unjamMinRole", Number(data.unjamMinRole)),
                 game.settings.set("neuroshima", "fireCorrection", !!data.fireCorrection),
                 game.settings.set("neuroshima", "multipleWoundsPerHit", !!data.multipleWoundsPerHit),
+                game.settings.set("neuroshima", "reduceRangedLimbDamage", !!data.reduceRangedLimbDamage),
+                game.settings.set("neuroshima", "rangedLimbDamageMinimum", data.rangedLimbDamageMinimum
+                    ?? this.element?.querySelector('[name="rangedLimbDamageMinimum"]')?.checked
+                    ?? game.settings.get("neuroshima", "rangedLimbDamageMinimum")),
                 game.settings.set("neuroshima", "unarmedDamageTable", this._readUnarmedDamageTable())
             ];
             
