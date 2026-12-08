@@ -1,5 +1,10 @@
-/* Paper palette for Foundry's global and per-window Light themes. */
-@scope (.theme-light) to (.theme-dark, .theme-fantasy, .theme-scifi) {
+/* Foundry gives chat logs and message popouts a Light class independently of the Interface setting. */
+@scope (
+    .theme-light:not(:root:has(#interface.theme-dark) :is(.chat-log, .chat-popout))
+) to (
+    .theme-dark, .theme-fantasy, .theme-scifi,
+    :is(.chat-log, .chat-popout):is(:root:has(#interface.theme-dark) *)
+) {
     :scope {
         --ns-paper: #d8cebc;
         --ns-paper-panel: #cabeaa;
@@ -522,18 +527,59 @@
     }
 }
 
-/* Foundry can keep a dark sidebar while application windows use Light. */
-@scope (body.theme-light) to (:scope .theme-light) {
-    :is(#chat-log, .chat-log, .chat-popout):is(.theme-dark, .theme-dark *) {
-        --ns-text-main: #e0e0d0;
-        --ns-text-light: #bcb4a7;
-        --ns-dice-text: #e0e0d0;
+/* Dark chat remains readable when Foundry's application windows use Light. */
+:root:has(#interface.theme-dark) :is(#chat-log, .chat-log, .chat-popout) {
+    --ns-text-main: #e0e0d0;
+    --ns-text-light: #bcb4a7;
+    --ns-dice-text: #e0e0d0;
+    color-scheme: dark;
+}
+
+:root:has(#interface.theme-dark) :is(body.theme-light :is(#chat-log, .chat-log), .chat-popout)
+.dice-roll :is(.dice-formula, .dice-total, .dice-tooltip, .part-total) {
+    background: #232027;
+    border-color: #655e68;
+    box-shadow: none;
+}
+
+/* Message popouts live outside the sidebar and have no Dark ancestor in mixed mode. */
+@scope (:root:has(#interface.theme-dark) body.theme-light .chat-popout) {
+    :scope {
+        --ns-bg-sheet: #17151c;
+        --ns-bg-panel: #232027;
+        --ns-bg-input: #232027;
+        --ns-bg-header: #232027;
+        --ns-border-main: #655e68;
+        --ns-border-light: #47434c;
+        --ns-text-header: #e0e0d0;
+        color: var(--ns-text-main);
     }
 
-    :is(#chat-log, .chat-log, .chat-popout):is(.theme-dark, .theme-dark *)
-    .dice-roll :is(.dice-formula, .dice-total, .dice-tooltip, .part-total) {
-        background: #232027;
-        border-color: #655e68;
-        box-shadow: none;
+    .dice-roll .dice-rolls li.roll,
+    .neuroshima:is(.roll-card, .melee-opposed-card, .melee-opposed-result, .melee-skill-allocation) .die-square {
+        background: var(--ns-bg-panel);
+        border-color: var(--ns-border-main);
+        color: var(--ns-dice-text);
+        text-shadow: none;
+    }
+
+    .dice-roll .dice-rolls li.roll.min:not(.discarded),
+    .neuroshima .die-square.nat-1 {
+        background: #332b00 !important;
+        border-color: #b7993b !important;
+        color: #f0d483 !important;
+    }
+
+    .dice-roll .dice-rolls li.roll.max:not(.discarded),
+    .neuroshima .die-square:is(.nat-20, .failure) {
+        background: #3d1c1c !important;
+        border-color: #b36969 !important;
+        color: #efaaaa !important;
+    }
+
+    .neuroshima .die-square.success:not(.nat-1, .nat-20) {
+        background: #233624;
+        border-color: #6d9a70;
+        color: #b4dbb5;
     }
 }
