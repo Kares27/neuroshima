@@ -4045,87 +4045,123 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     border-radius: 5px;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-attr-grid {
+.neuroshima.sheet.actor-vehicle .vehicle-overview {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5px;
-    margin: 8px 0 0 0;
+    grid-template-columns: minmax(324px, 2fr) minmax(0, 3fr);
+    flex: 0 0 auto;
+    gap: 12px;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-attr-grid--tab {
-    margin: 0 0 12px;
-    padding: 8px;
-    background: var(--ns-bg-panel);
-    border: 1px solid var(--ns-border-main);
-    border-radius: 4px;
-}
-
-.neuroshima.sheet.actor-vehicle .vehicle-attr-card {
-    display: flex;
-    flex-direction: row;
-    border: 2px solid var(--ns-border-main);
-    border-radius: 4px;
-    overflow: hidden;
+.neuroshima.sheet.actor-vehicle .vehicle-overview > .inventory-section {
+    min-width: 0;
+    margin: 0;
     background: var(--ns-bg-panel);
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-attr-name {
-    flex: 0 0 42%;
-    background: var(--ns-border-main);
-    color: #fff;
-    font-size: 0.82em;
-    font-family: 'SpecialElite', serif;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 3px 5px;
-    word-break: break-word;
-    line-height: 1.2;
+.neuroshima.sheet.actor-vehicle .vehicle-overview .inv-section-header {
+    min-height: 28px;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-attr-inputs {
-    display: flex;
-    flex-direction: row;
-    flex: 1;
-}
-
-.neuroshima.sheet.actor-vehicle .vehicle-attr-input-box {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-}
-
-.neuroshima.sheet.actor-vehicle .vehicle-attr-input-box:first-child {
-    border-right: 1px solid var(--ns-border-main);
-}
-
-.neuroshima.sheet.actor-vehicle .vehicle-attr-input-box label {
-    background: var(--ns-border-main);
-    color: #fff;
-    font-size: 0.60em;
-    font-weight: bold;
-    text-align: center;
-    padding: 2px 2px;
-    line-height: 1.3;
-}
-
-.neuroshima.sheet.actor-vehicle .vehicle-attr-input-box input {
-    flex: 1;
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table {
+    table-layout: fixed;
     width: 100%;
-    text-align: center;
-    font-weight: bold;
-    font-size: 1.0em;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    background: var(--ns-bg-panel);
+    color: var(--ns-text-main);
     font-family: 'SpecialElite', serif;
-    background: var(--ns-bg-input);
-    border: none;
-    padding: 0;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-attr-input-box input:focus {
-    background: rgba(255,255,255,0.15);
-    outline: none;
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-value {
+    width: 68px;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-total {
+    width: 52px;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-result {
+    background: var(--ns-bg-header);
+    font-weight: bold;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table :is(th, td) {
+    padding: 3px 4px;
+    border-bottom: 1px solid var(--ns-border-light);
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table tbody :is(th, td) {
+    padding-block: 7px;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table thead {
+    color: var(--ns-text-header);
+    background: var(--ns-bg-header);
+    text-shadow: none;
+    font-size: 0.8em;
+    text-align: center;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table thead th {
+    height: 28px;
+    border-bottom-color: var(--ns-border-main);
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table .vehicle-attribute-heading {
+    padding-inline-start: 5px;
+    border-inline-end: 1px solid var(--ns-border-main);
+    text-align: start;
+    text-transform: uppercase;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table th[scope="row"] {
+    padding-inline-start: 7px;
+    font-size: 0.9em;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table input {
+    width: 100%;
+    min-width: 0;
+    height: 24px;
+    padding-inline: 3px;
+    border: 1px solid var(--ns-border-light);
+    background: var(--ns-bg-input);
+    color: var(--ns-text-main);
+    text-align: center;
+    appearance: textfield;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table input::-webkit-inner-spin-button {
+    appearance: none;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-roll {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ns-text-main);
+    font: inherit;
+    line-height: inherit;
+    text-align: start;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-roll:hover {
+    text-decoration: underline;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-attribute-table :is(input, button):focus-visible {
+    outline: 1px solid var(--ns-border-focus);
+    outline-offset: 1px;
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-header-stats-row {
@@ -4169,13 +4205,19 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 }
 
 .neuroshima.sheet.actor-vehicle [data-application-part="crew"].active,
-.neuroshima.sheet.actor-vehicle [data-application-part="mods"].active,
 .neuroshima.sheet.actor-vehicle [data-application-part="combat"].active,
 .neuroshima.sheet.actor-vehicle [data-application-part="equipment"].active,
 .neuroshima.sheet.actor-vehicle [data-application-part="effects"].active {
     display: block !important;
     flex: 1;
     overflow-y: auto;
+}
+
+.neuroshima.sheet.actor-vehicle [data-application-part="mods"].active {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
 }
 
 .neuroshima.sheet.actor-vehicle [data-application-part="notes"].active {
@@ -5236,11 +5278,23 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 }
 
 /* === Vehicle Modifications Tab === */
-.neuroshima.sheet.actor-vehicle .vehicle-mods-list {
+.neuroshima.sheet.actor-vehicle .vehicle-modifications {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    min-height: 0;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-modifications > .inv-section-header {
+    flex: 0 0 auto;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-mods-list {
+    flex: 1 1 0;
+    min-height: 0;
     margin-top: 4px;
+    contain: size;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-mod-row {
@@ -5254,31 +5308,25 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     min-height: 36px;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-mod-row .mod-icon img {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-    border-radius: 2px;
-}
-
-.neuroshima.sheet.actor-vehicle .vehicle-mod-row .mod-info {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
+.neuroshima.sheet.actor-vehicle .vehicle-mod-row :is(.item-name, .vehicle-mod-details) {
     min-width: 0;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-mod-row .mod-name {
-    font-size: 0.9em;
-    font-weight: bold;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    cursor: pointer;
+.neuroshima.sheet.actor-vehicle .vehicle-mod-row .item-image {
+    flex-basis: 32px;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-mod-row .mod-name:hover {
-    color: var(--ns-accent, #c9aa71);
+.neuroshima.sheet.actor-vehicle .vehicle-mod-row .vehicle-mod-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-mod-row .vehicle-mod-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-mod-row .mod-category {
@@ -5287,10 +5335,8 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-mod-row .mod-difficulty {
-    flex: 0 0 auto;
-    font-size: 0.8em;
-    color: var(--ns-text-muted, #999);
-    padding: 0 4px;
+    font-size: 0.75em;
+    color: var(--ns-text-light);
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-mod-row .item-controls {

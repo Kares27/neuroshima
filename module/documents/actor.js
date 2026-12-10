@@ -513,13 +513,12 @@ export class NeuroshimaActor extends Actor {
   }
 
   /**
-   * Return the actor's attribute total (base + modifier), as computed in prepareDerivedData.
-   * Falls back to `getAttribute(key)` if attributeTotals is not yet populated.
+   * Return the actor's current attribute including modifiers and effects.
    * @param {string} key
    * @returns {number}
    */
   getAttributeTotal(key) {
-    return this.system.attributeTotals?.[key] ?? this.getAttribute(key);
+    return this.system.attributeTotals?.[key] ?? this.system.getAttributeTotal?.(key) ?? this.getAttribute(key);
   }
 
   // ── Effect helpers ─────────────────────────────────────────────────────────

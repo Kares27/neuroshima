@@ -1,4 +1,4 @@
-import { collectArmorEffectSources, buildBreakdownTooltip } from "../helpers/rolls.js";
+import { collectArmorEffectSources, collectAttributeEffectSources, buildBreakdownTooltip } from "../helpers/rolls.js";
 import { effectDurationLabel, isTemporaryEffect, effectChanges } from "../helpers/foundry-compat.js";
 import { clampArmor, createLoadedMagazineFromWeapon, crewMemberData, crewMemberMatches, resolveCrewActor } from "../helpers/item-helper.js";
 import { NEUROSHIMA } from "../config.js";
@@ -85,8 +85,7 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
       },
       rollDurability: async function(event, target) {
         const vehicle = this.document;
-        const system  = vehicle.system;
-        const durStat = (system.attributes?.durability ?? 0) + (system.attributeBonuses?.durability ?? 0) + (system.modifiers?.durability ?? 0) + (system.bonuses?.durability ?? 0);
+        const durStat = vehicle.getAttributeTotal("durability");
         const label   = game.i18n.localize(NEUROSHIMA.vehicleAttributes.durability.label);
         return NeuroshimaVehicleSheet._showRollDialog({ stat: durStat, skill: 0, label, actor: vehicle, isSkill: false });
       },
@@ -259,7 +258,7 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
     header:    { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-header.hbs" },
     tabs:      { template: "templates/generic/tab-navigation.hbs" },
     crew:      { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-crew.hbs", scrollable: [""] },
-    mods:      { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-mods.hbs", scrollable: [""] },
+    mods:      { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-mods.hbs", scrollable: ["", ".vehicle-mods-list"] },
     combat:    { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-combat.hbs", scrollable: [""] },
     equipment: { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-equipment.hbs", scrollable: [""] },
     effects:   { template: "systems/neuroshima/templates/actors/parts/actor-effects.hbs", scrollable: [""] },
@@ -285,7 +284,22 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
     context.isGM     = game.user.isGM;
     this._applyPermissionRestrictions(context);
 
-    context.vehicleAttributeList  = NEUROSHIMA.vehicleAttributes;
+    const source = actor._source.system;
+    const vehicleAttributes = NEUROSHIMA.vehicleAttributes;
+    const effectsByAttribute = collectAttributeEffectSources(actor, Object.keys(vehicleAttributes));
+    const effectOperators = { multiply: "×", override: "=", downgrade: "≤", upgrade: "≥" };
+    context.vehicleAttributes = Object.entries(vehicleAttributes).map(([key, { label }]) => {
+      const base = source.attributes?.[key] ?? 0;
+      const modifier = source.modifiers?.[key] ?? 0;
+      const total = actor.getAttributeTotal(key);
+      const effects = effectsByAttribute[key].map(effect => {
+        const operator = effectOperators[effect.mode];
+        return operator ? { ...effect, value: `${operator} ${effect.value}` } : effect;
+      });
+      if (modifier !== 0) effects.unshift({ label: "NEUROSHIMA.Attributes.Modifier", value: modifier });
+      const tooltip = buildBreakdownTooltip({ title: label, baseValue: base, sources: effects, totalValue: total });
+      return { key, label, base, modifier, total, tooltip };
+    });
     context.vehicleMovementTypes  = NEUROSHIMA.vehicleMovementTypes;
     context.vehicleCrewPositions  = NEUROSHIMA.vehicleCrewPositions;
     context.vehicleDamageTypes    = NEUROSHIMA.vehicleDamageTypes;
@@ -433,8 +447,7 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
     context.modDifficultyLabels = modDifficultyLabels;
 
     const damageItems = items.filter(i => i.type === "vehicle-damage");
-    /** maxHP = efficiency (Sprawnosc) attribute + modifier */
-    const maxHP = (system.attributes?.efficiency ?? 0) + (system.attributeBonuses?.efficiency ?? 0) + (system.modifiers?.efficiency ?? 0) + (system.bonuses?.efficiency ?? 0);
+    const maxHP = actor.getAttributeTotal("efficiency");
     /** totalDamagePoints = sum of Sprawnosc reductions across all damage items */
     const totalDamagePoints = damageItems.reduce((sum, w) => sum + (w.system.penalty || 0), 0);
     /** totalAgilityPenalty = sum of Zwrotnosc penalties across all damage items */

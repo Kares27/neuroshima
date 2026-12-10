@@ -669,7 +669,7 @@ export class CombatHelper {
     const location    = VEHICLE_LOCS.includes(rawLocation) ? rawLocation : "front";
     const isWeakPoint = actor.system.armor?.[location]?.weakPoint ?? false;
     const VEHICLE_DMG_MAP = isWeakPoint ? VEHICLE_DMG_MAP_WEAKPOINT : VEHICLE_DMG_MAP_BASE;
-    const durBase     = (actor.system.attributes?.durability ?? 0) + (actor.system.modifiers?.durability ?? 0);
+    const durBase     = actor.getAttributeTotal("durability");
     const sourceLabel = attackData.label || game.i18n.localize("NEUROSHIMA.Items.Fields.None");
     const { attacker: attackerActor, weapon: attackerWeapon } = await this._resolveDamageSource(attackData);
 

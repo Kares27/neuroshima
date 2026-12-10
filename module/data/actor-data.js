@@ -492,7 +492,7 @@ export class NeuroshimaVehicleData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const fields = foundry.data.fields;
 
-    const attrField = () => new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 40 });
+    const attrField = () => new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     const modField  = () => new fields.NumberField({ required: true, integer: true, initial: 0 });
 
     return {
@@ -580,6 +580,14 @@ export class NeuroshimaVehicleData extends foundry.abstract.TypeDataModel {
         bottom:    new fields.SchemaField({ reduction: new fields.NumberField({ initial: 0, min: 0, step: 0.5 }), hitPenalty: new fields.NumberField({ integer: true, initial: 0, min: 0 }), weakPoint: new fields.BooleanField({ initial: false }) })
       })
     };
+  }
+
+  /** Return the current value after modifiers and effect preparation. */
+  getAttributeTotal(key) {
+    return (this.attributes?.[key] ?? 0)
+      + (this.modifiers?.[key] ?? 0)
+      + (this.attributeBonuses?.[key] ?? 0)
+      + (this.bonuses?.[key] ?? 0);
   }
 
   /** @override */
