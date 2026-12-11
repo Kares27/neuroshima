@@ -57,6 +57,12 @@
             </div>
             {{/unless}}
             {{/unless}}
+            {{#if (eq item.type "vehicle-mod")}}
+            <label class="form-group checkbox row-group vehicle-mod-mount-control">
+                <span>{{localize "NEUROSHIMA.VehicleMod.Mounted"}}</span>
+                <input type="checkbox" name="system.equipped" {{checked system.equipped}} {{#unless editable}}disabled{{/unless}}/>
+            </label>
+            {{/if}}
             {{#if (eq item.type "wound")}}
             <label class="form-group checkbox row-group wound-header-toggle">
                 <span>{{localize "NEUROSHIMA.Items.Fields.IsActive"}}</span>

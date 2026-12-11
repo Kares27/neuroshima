@@ -4932,12 +4932,14 @@ args.actor.system.attributes.dexterity += Math.floor(<span class="var">con</span
   <h4>Atrybuty Pojazdu</h4>
   <table>
     <tbody><tr><th>Klucz</th><th>Opis</th></tr>
+    <tr><td>system.attributes.class</td><td>Klasa bazowa</td></tr>
+    <tr><td>system.attributeBonuses.class</td><td>Modyfikator Klasy z efektu</td></tr>
     <tr><td>system.attributes.agility</td><td>Zwrotność</td></tr>
     <tr><td>system.attributes.topSpeed</td><td>Prędkość Maksymalna</td></tr>
     <tr><td>system.attributes.acceleration</td><td>Przyspieszenie</td></tr>
     <tr><td>system.attributes.brakes</td><td>Hamulce</td></tr>
-    <tr><td>system.attributes.durability</td><td>Sprawność (max HP)</td></tr>
-    <tr><td>system.attributes.efficiency</td><td>Wydajność</td></tr>
+    <tr><td>system.attributes.durability</td><td>Wytrzymałość</td></tr>
+    <tr><td>system.attributes.efficiency</td><td>Sprawność (PŻ pojazdu)</td></tr>
   </tbody></table>
 
   <h4>Pancerz Pojazdu</h4>
@@ -6751,7 +6753,8 @@ console.<span class="fn">log</span>(<span class="var">diceRoll</span>.total);
   <pre><code><span class="kw">const</span> <span class="var">sys</span> = <span class="kw">this</span>.actor.system;
 
 <span class="cmt">// ── Atrybuty pojazdu ───────────────────────────────────</span>
-<span class="var">sys</span>.attributes.agility       <span class="cmt">// Zwinność</span>
+<span class="var">sys</span>.attributes.class         <span class="cmt">// Klasa bazowa</span>
+<span class="var">sys</span>.attributes.agility       <span class="cmt">// Zwrotność</span>
 <span class="var">sys</span>.attributes.topSpeed      <span class="cmt">// Prędkość maks.</span>
 <span class="var">sys</span>.attributes.acceleration  <span class="cmt">// Przyspieszenie</span>
 <span class="var">sys</span>.attributes.brakes        <span class="cmt">// Hamulce</span>
@@ -6759,7 +6762,8 @@ console.<span class="fn">log</span>(<span class="var">diceRoll</span>.total);
 <span class="var">sys</span>.attributes.efficiency    <span class="cmt">// Sprawność (PŻ pojazdu)</span>
 
 <span class="cmt">// Modyfikatory (analogicznie)</span>
-<span class="var">sys</span>.modifiers.agility        <span class="cmt">// Mod. Zwinności</span>
+<span class="var">sys</span>.modifiers.class          <span class="cmt">// Ręczny modyfikator Klasy</span>
+<span class="kw">this</span>.actor.getAttributeTotal(<span class="str">"class"</span>) <span class="cmt">// Suma z efektami i zamontowanymi modyfikacjami</span>
 <span class="cmt">// ... wszystkie inne modifiers.* analogicznie</span>
 
 <span class="cmt">// ── Pancerz pojazdu ────────────────────────────────────</span>

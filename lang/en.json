@@ -405,7 +405,10 @@
             "ShowLess": "Hide difficulty thresholds"
         },
         "VehicleMod": {
+            "Mounted": "Mounted",
+            "Unmounted": "Unmounted",
             "Category": "Category",
+            "StatModifiers": "Stat Modifiers",
             "InstallDifficulty": "Installation Difficulty",
             "Rules": "Rules / Description",
             "Categories": {
@@ -601,6 +604,19 @@
                 "Hint": "Opens the configuration menu for combat mechanics and interface visibility.",
                 "Saved": "Combat settings saved.",
                 "VisibilityTitle": "Permissions & Visibility"
+            },
+            "VehicleConfig": {
+                "Title": "Vehicle Settings",
+                "Hint": "Configure how vehicles receive damage.",
+                "UnifiedDamage": "Use the character damage scale",
+                "UnifiedDamageHint": "Vehicles can suffer Grazes, Light, Heavy and Critical damage. The armor on the location reduces the hit without an innate vehicle reduction.",
+                "DurabilityOrder": "Enter the penalties for each test outcome as positive values. Enter 0 for no penalty.",
+                "LegacyScale": "Vehicle Damage Scale",
+                "UnifiedScale": "Character Damage Scale",
+                "AgilityPenalty": "Agility Penalty (%)",
+                "EfficiencyLoss": "Efficiency Loss",
+                "TestPassed": "Passed",
+                "TestFailed": "Failed"
             },
             "UnarmedDamage": {
                 "Title": "Unarmed Damage",
@@ -2011,7 +2027,9 @@
             "Crew": "Crew",
             "Passengers": "Passengers",
             "FuelType": "Fuel Type",
-            "FuelCapacity": "Fuel Capacity",
+            "FuelCurrent": "Current Fuel",
+            "FuelMax": "Fuel Capacity",
+            "FuelCapacity": "Fuel Remaining",
             "Movement": {
                 "Label":      "Propulsion",
                 "Wheeled":    "Wheeled",
@@ -2030,6 +2048,7 @@
             "NoCrewInVehicle": "No crew members in vehicle. Add an actor to the crew first.",
             "Mounted": "Mounted",
             "MountedWeapons": "Vehicle Weapons",
+            "ArmorResistances": "Resistances",
             "Damage": "Damage",
             "DamageLocation": "Location",
             "NoDamage": "No damage",
@@ -2052,7 +2071,9 @@
             "ArmorLocations": {
                 "Front":     "Front",
                 "RightSide": "Right Side",
+                "RightSideAbbr": "R. Side",
                 "LeftSide":  "Left Side",
+                "LeftSideAbbr": "L. Side",
                 "Rear":      "Rear",
                 "Bottom":    "Bottom"
             },
@@ -2067,6 +2088,7 @@
                 "Passenger": "Passenger"
             },
             "Attributes": {
+                "Class":        "Class",
                 "Agility":      "Agility",
                 "TopSpeed":     "Max Speed",
                 "Acceleration": "Acceleration",
@@ -2074,6 +2096,7 @@
                 "Durability":   "Durability",
                 "Efficiency":   "Efficiency",
                 "Abbr": {
+                    "Class":        "Cls",
                     "Agility":      "Agi",
                     "TopSpeed":     "Spd",
                     "Acceleration": "Acc",

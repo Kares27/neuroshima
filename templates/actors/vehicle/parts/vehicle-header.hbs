@@ -7,37 +7,41 @@
             </h1>
 
             <div class="vehicle-header-details">
-                <div class="header-field">
-                    <label>{{localize "NEUROSHIMA.Vehicle.Type"}}</label>
+                <label class="header-field">
+                    <span class="header-field-label">{{localize "NEUROSHIMA.Vehicle.Type"}}</span>
                     <input type="text" name="system.vehicleType" value="{{system.vehicleType}}"/>
-                </div>
-                <div class="header-field">
-                    <label>{{localize "NEUROSHIMA.Vehicle.Cost"}}</label>
+                </label>
+                <label class="header-field">
+                    <span class="header-field-label">{{localize "NEUROSHIMA.Vehicle.Cost"}}</span>
                     <input type="number" name="system.cost" value="{{system.cost}}" min="0"/>
-                </div>
-                <div class="header-field">
-                    <label>{{localize "NEUROSHIMA.Vehicle.Movement.Label"}}</label>
+                </label>
+                <label class="header-field">
+                    <span class="header-field-label">{{localize "NEUROSHIMA.Vehicle.Movement.Label"}}</span>
                     <select name="system.movement">
                         {{#each vehicleMovementTypes as |label key|}}
                         <option value="{{key}}" {{#if (eq ../system.movement key)}}selected{{/if}}>{{localize label}}</option>
                         {{/each}}
                     </select>
-                </div>
-                <div class="header-field">
-                    <label>{{localize "NEUROSHIMA.Vehicle.FuelType"}}</label>
+                </label>
+                <label class="header-field">
+                    <span class="header-field-label">{{localize "NEUROSHIMA.Vehicle.FuelType"}}</span>
                     <input type="text" name="system.fuelType" value="{{system.fuelType}}"/>
-                </div>
-                <div class="header-field vehicle-fuel-cap">
-                    <div class="fuel-cap-header">
-                        <label>{{localize "NEUROSHIMA.Vehicle.FuelCapacity"}}</label>
-                        <div class="fuel-inputs">
-                            <input type="number" name="system.fuel.value" value="{{system.fuel.value}}" min="0" max="{{system.fuel.max}}"/>
-                            <span>/</span>
-                            <input type="number" name="system.fuel.max" value="{{system.fuel.max}}" min="0"/>
-                        </div>
+                </label>
+                <div class="header-field">
+                    <span class="header-field-label">{{localize "NEUROSHIMA.Vehicle.Fuel"}}</span>
+                    <div class="fuel-inputs">
+                        <input type="number" name="system.fuel.value" value="{{system.fuel.value}}" min="0" max="{{vehicleFuel.max}}"
+                               aria-label="{{localize 'NEUROSHIMA.Vehicle.FuelCurrent'}}" data-tooltip="{{localize 'NEUROSHIMA.Vehicle.FuelCurrent'}}"/>
+                        <span aria-hidden="true">/</span>
+                        <input type="number" name="system.fuel.max" value="{{vehicleFuel.baseMax}}" min="0"
+                               aria-label="{{localize 'NEUROSHIMA.Vehicle.FuelMax'}}" data-tooltip="{{localize 'NEUROSHIMA.Vehicle.FuelMax'}}"/>
                     </div>
-                    <progress class="fuel-gauge" value="{{system.fuel.value}}" max="{{system.fuel.max}}"></progress>
                 </div>
+                <label class="header-field">
+                    <span class="header-field-label">{{localize "NEUROSHIMA.Vehicle.FuelCapacity"}}</span>
+                    <progress class="fuel-gauge" value="{{vehicleFuel.value}}" max="{{vehicleFuel.max}}"
+                              data-tooltip="{{system.fuel.value}} / {{vehicleFuel.max}}"></progress>
+                </label>
             </div>
         </div>
     </div>

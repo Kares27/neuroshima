@@ -3973,56 +3973,52 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 
 .neuroshima.sheet.actor-vehicle .vehicle-header-details {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px 10px;
+    grid-template-columns: minmax(0, 1fr) minmax(90px, 0.75fr) minmax(112px, 1fr);
+    gap: 4px 8px;
     margin-top: 4px;
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-header-details .header-field {
-    display: flex;
-    flex-direction: column;
+    min-width: 0;
     gap: 2px;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-header-details .header-field label {
+.neuroshima.sheet.actor-vehicle .vehicle-header-details .header-field-label {
     font-size: 0.72em;
+    font-weight: bold;
     color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
     white-space: nowrap;
+    border-bottom: 1px solid var(--ns-border-main);
+    margin-bottom: 2px;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-header-details .header-field input,
-.neuroshima.sheet.actor-vehicle .vehicle-header-details .header-field select {
+.neuroshima.sheet.actor-vehicle .vehicle-header-details :is(input, select) {
     width: 100%;
+    min-width: 0;
     font-family: 'SpecialElite', serif;
     font-size: 0.85em;
 }
 
-.neuroshima.sheet.actor-vehicle .vehicle-fuel-cap {
-    grid-column: 1 / -1;
-}
-
-.neuroshima.sheet.actor-vehicle .fuel-cap-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 3px;
+.neuroshima.sheet.actor-vehicle .vehicle-header-details select {
+    height: 24px;
 }
 
 .neuroshima.sheet.actor-vehicle .fuel-inputs {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 4px;
 }
 
 .neuroshima.sheet.actor-vehicle .fuel-inputs input {
-    width: 50px !important;
     text-align: center;
 }
 
 .neuroshima.sheet.actor-vehicle .fuel-gauge {
     width: 100%;
     height: 10px;
+    margin-block: auto;
     appearance: none;
     -webkit-appearance: none;
     border-radius: 5px;
@@ -4908,7 +4904,7 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 
 .neuroshima.sheet.actor-vehicle .vehicle-combat-columns {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: 14px;
 }
 
@@ -4916,6 +4912,7 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-combat-col .section-header {
@@ -4923,7 +4920,7 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     align-items: center;
     gap: 6px;
     border-bottom: 1px solid rgba(255,255,255,0.15);
-    padding-bottom: 4px;
+    padding: 4px 10px;
     margin-bottom: 4px;
     font-size: 0.85em;
     color: var(--ns-accent, #c9aa71);
@@ -4939,15 +4936,105 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     gap: 4px;
 }
 
-/* Vehicle armor grid — same as creature nat-armor but 5 slots */
-.neuroshima.sheet.actor-vehicle .vehicle-armor-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4px;
+.neuroshima.sheet.actor-vehicle .vehicle-armor-table-scroll {
+    overflow-x: auto;
 }
 
-/* "Spód" (bottom) is the 5th item — span full width */
-.neuroshima.sheet.actor-vehicle .vehicle-armor-grid .armor-vehicle-bottom {
-    grid-column: 1 / -1;
+.neuroshima.sheet.actor-vehicle :is(.vehicle-armor-table, .vehicle-resistance-table) {
+    width: 100%;
+    margin: 0;
+    background: var(--ns-bg-panel);
+    color: var(--ns-text-main);
+    font: 0.85em 'SpecialElite', serif;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-armor-table {
+    border: 1px solid var(--ns-border-light);
+    border-collapse: collapse;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-armor-table :is(th, td) {
+    padding: 2px 5px;
+    border-bottom: 1px solid var(--ns-border-light);
+    text-align: center;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-armor-table tbody :is(th, td) {
+    padding-block: 1px;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-armor-table tbody input {
+    margin-block: 0;
+    vertical-align: middle;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-armor-table th:first-child {
+    text-align: start;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-armor-table thead {
+    background: var(--ns-bg-header);
+    color: var(--ns-text-header);
+    text-shadow: none;
+}
+
+.neuroshima.sheet.actor-vehicle :is(.vehicle-armor-table, .vehicle-resistance-table) input[type="number"] {
+    width: 42px;
+    height: 22px;
+    padding-inline: 2px;
+    text-align: center;
+    appearance: textfield;
+    background: var(--ns-bg-input);
+    color: var(--ns-text-main);
+}
+
+.neuroshima.sheet.actor-vehicle :is(.vehicle-armor-table, .vehicle-resistance-table) input::-webkit-inner-spin-button {
+    appearance: none;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-resistance-list {
+    --vehicle-resistance-row-height: 28px;
+    max-height: calc(4 * var(--vehicle-resistance-row-height));
+    overflow: auto;
+    scrollbar-gutter: stable;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-resistance-table {
+    table-layout: fixed;
+    overflow: visible;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-resistance-table :is(th, td) {
+    box-sizing: border-box;
+    height: var(--vehicle-resistance-row-height);
+    padding: 1px 2px;
+    border-bottom: 1px solid var(--ns-border-light);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-resistance-table th:first-child {
+    width: 26%;
+    text-align: start;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-resistance-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: linear-gradient(var(--ns-bg-header), var(--ns-bg-header)), var(--ns-bg-sheet);
+    color: var(--ns-text-header);
+    text-shadow: none;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-resistance-table input[type="number"] {
+    width: 100%;
+    min-width: 0;
 }
 
 .neuroshima.sheet.actor-vehicle .armor-location-box {
@@ -5343,6 +5430,26 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     display: flex;
     gap: 4px;
     flex: 0 0 auto;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-mod-row .vehicle-mod-mount {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #777;
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-mod-row .vehicle-mod-mount[aria-pressed="true"] {
+    color: var(--ns-accent-green, #63b96a);
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-mod-row .vehicle-mod-mount:hover:not(:disabled) {
+    background: var(--ns-bg-header);
 }
 
 /* ============================================================

@@ -37,4 +37,71 @@
     </div>
 </div>
 
+<fieldset class="vehicle-mod-deltas">
+    <legend>{{localize "NEUROSHIMA.VehicleMod.StatModifiers"}}</legend>
+    <div class="grid grid-2col">
+        {{#each config.vehicleAttributes as |attribute key|}}
+        <label class="vehicle-mod-delta">
+            <span>{{localize attribute.label}}</span>
+            <input type="number" name="system.attributeDeltas.{{key}}" value="{{lookup ../system.attributeDeltas key}}" data-dtype="Number" step="1"/>
+        </label>
+        {{/each}}
+        <label class="vehicle-mod-delta">
+            <span>{{localize "NEUROSHIMA.Vehicle.FuelMax"}}</span>
+            <input type="number" name="system.fuelCapacityDelta" value="{{system.fuelCapacityDelta}}" data-dtype="Number" step="1"/>
+        </label>
+        <label class="vehicle-mod-delta">
+            <span>{{localize "NEUROSHIMA.Vehicle.MaxLoad"}}</span>
+            <input type="number" name="system.maxLoadDelta" value="{{system.maxLoadDelta}}" data-dtype="Number" step="any"/>
+        </label>
+    </div>
+</fieldset>
 
+<fieldset class="vehicle-mod-deltas">
+    <legend>{{localize "NEUROSHIMA.Vehicle.Armor"}}</legend>
+    <div class="grid grid-2col">
+        {{#each vehicleModLocations as |location|}}
+        <label class="vehicle-mod-delta">
+            <span>{{localize location.label}}</span>
+            <input type="number" name="system.armorDeltas.{{location.key}}" value="{{lookup ../system.armorDeltas location.key}}" data-dtype="Number" step="0.5"/>
+        </label>
+        {{/each}}
+    </div>
+</fieldset>
+
+<fieldset class="armor-resistances-section vehicle-mod-resistances">
+    <legend>{{localize "NEUROSHIMA.Vehicle.ArmorResistances"}}</legend>
+    <div class="resistance-table">
+        <div class="resistance-table-header">
+            <span class="resistance-col-label" data-tooltip="{{localize 'NEUROSHIMA.Items.Fields.DamageCategory'}}">{{localize "NEUROSHIMA.Items.Fields.DamageCategoryAbbr"}}</span>
+            {{#each vehicleModLocations as |location|}}
+            <span class="resistance-col-loc" data-tooltip="{{localize location.label}}">{{localize location.shortLabel}}</span>
+            {{/each}}
+            <button type="button" class="item-control resistance-col-action" data-action="addResistanceDeltaRow"
+                    aria-label="{{localize 'NEUROSHIMA.Items.Fields.AddResistance'}}" data-tooltip="{{localize 'NEUROSHIMA.Items.Fields.AddResistance'}}">
+                <i class="fas fa-plus" aria-hidden="true"></i>
+            </button>
+        </div>
+        {{#each system.resistanceDeltas as |row idx|}}
+        <div class="resistance-row">
+            <select class="resistance-col-label" name="system.resistanceDeltas.{{idx}}.category"
+                    aria-label="{{localize 'NEUROSHIMA.Items.Fields.DamageCategory'}}">
+                {{#unless (lookup ../resistanceCategories row.category)}}
+                <option value="{{row.category}}" selected>{{row.category}}</option>
+                {{/unless}}
+                {{#each ../resistanceCategories as |category key|}}
+                <option value="{{key}}" {{#if (eq row.category key)}}selected{{/if}}>{{localize category.label}}</option>
+                {{/each}}
+            </select>
+            {{#each ../vehicleModLocations as |location|}}
+            <input class="resistance-col-loc" type="number" name="system.resistanceDeltas.{{idx}}.{{location.key}}"
+                   value="{{lookup row location.key}}" data-dtype="Number" step="0.5" aria-label="{{localize location.label}}"/>
+            {{/each}}
+            <button type="button" class="item-control resistance-col-action" data-action="removeResistanceDeltaRow" data-resistance-index="{{idx}}"
+                    aria-label="{{localize 'NEUROSHIMA.Items.Fields.RemoveResistance'}}" data-tooltip="{{localize 'NEUROSHIMA.Items.Fields.RemoveResistance'}}">
+                <i class="fas fa-trash" aria-hidden="true"></i>
+            </button>
+        </div>
+        {{/each}}
+    </div>
+</fieldset>

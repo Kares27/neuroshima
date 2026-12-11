@@ -1,7 +1,7 @@
 /** Combat, beast abilities, required tests and damage. */
 import { getArmorRating, armorLocationProtects, applyArmorDurabilityWear, reverseArmorDurabilityWear, collectArmorDurabilityWear, ArmorDurabilityBatch, clampArmor, getEffectiveArmorResistances } from "./item-helper.js";
 import { applyMessageMode } from "./foundry-compat.js";
-import { NEUROSHIMA } from "../config.js";
+import { NEUROSHIMA, VEHICLE_DAMAGE_PROFILES, normalizeVehicleDurabilityResults } from "../config.js";
 import { NeuroshimaChatMessage } from "../documents/chat-message.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { AttributeTest, RangedWeaponTest, SkillTest } from "../tests.mjs";
@@ -645,30 +645,13 @@ export class CombatHelper {
     return null;
   }
 
-  /**
-   * Apply damage to a vehicle actor according to Neuroshima 1.5 vehicle damage rules.
-   * Character damage types are shifted down one step for vehicles:
-   *   D/sD/L/sL → negated (vehicle ignores these)
-   *   C/sC      → VL (Light damage)
-   *   K/sK      → VC (Heavy damage)
-   *   beyond K  → VK (Critical damage)
-   * Then a durability test (3d20, no skill, ≥2 successes) halves the penalties if passed.
-   */
+  /** Apply vehicle damage and resolve each hit with a durability test. */
   static async applyDamageToVehicle(actor, attackData, options = {}) {
     game.neuroshima.group(`CombatHelper | applyDamageToVehicle: ${actor.name}`);
 
-    const VEHICLE_LOCS = ["front", "rightSide", "leftSide", "rear", "bottom"];
-    const LOC_I18N     = { front: "Front", rightSide: "RightSide", leftSide: "LeftSide", rear: "Rear", bottom: "Bottom" };
-
-    // Base damage mapping: D always negated. L negated unless weakPoint location.
-    // When location is a weakPoint, L/sL go through as VL (D/sD still negated).
-    const VEHICLE_DMG_MAP_BASE      = { D: null, sD: null, L: null,  sL: null,  C: "VL", sC: "VL", K: "VC", sK: "VC" };
-    const VEHICLE_DMG_MAP_WEAKPOINT = { D: null, sD: null, L: "VL",  sL: "VL",  C: "VL", sC: "VL", K: "VC", sK: "VC" };
-
     const rawLocation = options.location || attackData.finalLocation || "front";
-    const location    = VEHICLE_LOCS.includes(rawLocation) ? rawLocation : "front";
-    const isWeakPoint = actor.system.armor?.[location]?.weakPoint ?? false;
-    const VEHICLE_DMG_MAP = isWeakPoint ? VEHICLE_DMG_MAP_WEAKPOINT : VEHICLE_DMG_MAP_BASE;
+    const location = NEUROSHIMA.vehicleArmorKeys.includes(rawLocation) ? rawLocation : "front";
+    const unifiedDamage = game.settings.get("neuroshima", "unifiedVehicleDamage") === true;
     const durBase     = actor.getAttributeTotal("durability");
     const sourceLabel = attackData.label || game.i18n.localize("NEUROSHIMA.Items.Fields.None");
     const { attacker: attackerActor, weapon: attackerWeapon } = await this._resolveDamageSource(attackData);
@@ -712,7 +695,7 @@ export class CombatHelper {
         bullets = hitBullets.flatMap(bullet => {
           const hits = bullet.isPellet ? (bullet.successPoints || 1) : 1;
           const count = hits * this.woundsPerHit(bullet.damageCount);
-          return Array.from({ length: count }, () => ({ damage: bullet.damage }));
+          return Array.from({ length: count }, () => bullet);
         });
       } else {
         bullets = Array.from({ length: this.woundsPerHit(attackData.damageCount) }, () => ({ damage: attackData.damage || "L" }));
@@ -723,60 +706,27 @@ export class CombatHelper {
     const negatedItems = [];
     const itemsToCreate = [];
 
+    const baseDamageCategory = attackData.damageCategory ?? attackerWeapon?.system?.damageCategory ?? "physical";
+    const scale = unifiedDamage ? "unified" : "legacy";
+    const damageConfig = VEHICLE_DAMAGE_PROFILES[scale];
+    const durabilityResults = normalizeVehicleDurabilityResults(game.settings.get("neuroshima", "vehicleDurabilityResults"))[scale];
     const basePiercing = attackData.piercing || 0;
 
     for (const bullet of bullets) {
       const charDamageType = bullet.damage || "L";
       const piercing = bullet.piercing ?? basePiercing;
+      const damageCategory = bullet.damageCategory ?? baseDamageCategory;
 
-      // Map → vehicle damage type
-      const vehicleDmgType = VEHICLE_DMG_MAP.hasOwnProperty(charDamageType)
-        ? VEHICLE_DMG_MAP[charDamageType]
-        : "VK";
-
-      if (!vehicleDmgType) {
-        negatedItems.push({ charDamageType });
-        continue;
-      }
-
-      // Vehicle armor: unified via getArmorRating (built-in plate + equipped items)
-      const { uncappedSP: rawSP, weakPoint: vWeakPoint } = this.getArmorRating(actor, location);
-
-      let vehicleDmgTypeFinal = vehicleDmgType;
-      if (vWeakPoint) {
-        const vTiers = ["VL", "VC", "VK"];
-        const vIdx = vTiers.indexOf(vehicleDmgTypeFinal);
-        if (vIdx !== -1 && vIdx < vTiers.length - 1) vehicleDmgTypeFinal = vTiers[vIdx + 1];
-      }
-
-      const vPreArmorArgs = { actor, location, damageType: vehicleDmgTypeFinal, piercing };
-      NeuroshimaScriptRunner.executeEventSync("preAPCalc", vPreArmorArgs, {
-        metadata: { role: "target", damage: vPreArmorArgs }
-      });
-      vehicleDmgTypeFinal = vPreArmorArgs.damageType ?? vehicleDmgTypeFinal;
-      const vArmorArgs = { actor, location, damageType: vehicleDmgTypeFinal, sp: rawSP, piercing: vPreArmorArgs.piercing ?? piercing, bonusSP: 0 };
-      NeuroshimaScriptRunner.executeEventSync("APCalc", vArmorArgs, {
-        metadata: { role: "target", damage: vArmorArgs }
-      });
-      const armorSP = clampArmor(actor, Number(vArmorArgs.sp ?? rawSP) + Number(vArmorArgs.bonusSP ?? 0), attackData.damageCategory ?? attackerWeapon?.system?.damageCategory ?? "physical");
-
-      const vConfig = NEUROSHIMA.vehicleDamageConfiguration;
-      const origPoints = vConfig[vehicleDmgTypeFinal]?.damagePoints ?? 1;
-      const actualReduction = this.computeActualReduction(armorSP, vArmorArgs.piercing);
-      const reducedPoints = Math.max(0, origPoints - actualReduction);
-      const vOrder = ["VL", "VC", "VK"];
-      const reducedEntry = Object.entries(vConfig).find(([, cfg]) => cfg.damagePoints === reducedPoints);
-      let effectiveDmgType = reducedPoints === 0 ? null : (reducedEntry?.[0] ?? null);
-      if (!effectiveDmgType && reducedPoints > 0) {
-        effectiveDmgType = vOrder[Math.max(0, vOrder.indexOf(vehicleDmgTypeFinal) - actualReduction)] ?? null;
-      }
+      const effectiveDmgType = unifiedDamage
+        ? this._reduceUnifiedVehicleDamage(actor, location, charDamageType, piercing, damageCategory, attackData)
+        : this._reduceLegacyVehicleDamage(actor, location, charDamageType, piercing, damageCategory);
 
       if (!effectiveDmgType) {
         negatedItems.push({ charDamageType });
         continue;
       }
 
-      const cfg = NEUROSHIMA.vehicleDamageConfiguration[effectiveDmgType];
+      const outcomes = durabilityResults[effectiveDmgType];
 
       // Durability test — 3d20, no skill, ≥2 successes
       const durabilityTest = new AttributeTest({
@@ -799,14 +749,14 @@ export class CombatHelper {
       const diceResults = evalData.rawResults;
       const isPassed = evalData.success;
 
-      const sprawnoscLoss  = isPassed ? cfg.sprawnoscPassed  : cfg.sprawnoscFailed;
-      const agilityPenalty = isPassed ? cfg.agilityPenaltyPassed : cfg.agilityPenaltyFailed;
-      const locLabel = game.i18n.localize(`NEUROSHIMA.Vehicle.ArmorLocations.${LOC_I18N[location]}`) || location;
+      const sprawnoscLoss  = isPassed ? outcomes.sprawnoscPassed : outcomes.sprawnoscFailed;
+      const agilityPenalty = isPassed ? outcomes.agilityPenaltyPassed : outcomes.agilityPenaltyFailed;
+      const locLabel = game.i18n.localize(NEUROSHIMA.vehicleLocations[location]) || location;
 
       results.push({
         charDamageType,
         effectiveDmgType,
-        damageLabel:   game.i18n.localize(cfg.label),
+        damageLabel:   game.i18n.localize(damageConfig[effectiveDmgType].label),
         locationLabel: locLabel,
         isPassed,
         sprawnoscLoss,
@@ -856,11 +806,71 @@ export class CombatHelper {
     }
 
     const damageResult = { attackData, results, negatedItems, woundIds, location };
-    // Delegate chat rendering to NeuroshimaChatMessage
     await NeuroshimaChatMessage.renderVehicleDamage(actor, results, negatedItems, woundIds, sourceLabel);
 
     game.neuroshima.groupEnd();
     return damageResult;
+  }
+
+  /** Reduce the character wound scale before mapping to the vehicle item type. */
+  static _reduceUnifiedVehicleDamage(actor, location, damageType, piercing, damageCategory, attackData) {
+    const vehicleTypes = { D: "VD", L: "VL", C: "VC", K: "VK" };
+    const woundType = Object.keys(vehicleTypes).find(type => vehicleTypes[type] === damageType) ?? damageType;
+    const context = {
+      isMelee: attackData.isMelee,
+      isGrenade: attackData.isGrenade,
+      isThrown: attackData.weaponType === "thrown",
+      isRanged: ["ranged", "launcher"].includes(attackData.weaponType),
+      weaponType: attackData.weaponType,
+      attackLabel: attackData.label
+    };
+    const { reducedDamageType } = this.reduceArmorDamageWithDetails(actor, location, woundType, piercing, context, damageCategory);
+    return reducedDamageType ? vehicleTypes[reducedDamageType.replace(/^s/, "")] ?? null : null;
+  }
+
+  /** Reduce damage on the original three-tier vehicle scale. */
+  static _reduceLegacyVehicleDamage(actor, location, charDamageType, piercing, damageCategory) {
+    const vMapping = { D: null, sD: null, L: null, sL: null, C: "VL", sC: "VL", K: "VC", sK: "VC" };
+    if (actor.system.armor?.[location]?.weakPoint) vMapping.L = vMapping.sL = "VL";
+    // Map → vehicle damage type
+    const vehicleDmgType = Object.hasOwn(vMapping, charDamageType)
+      ? vMapping[charDamageType]
+      : "VK";
+
+    if (!vehicleDmgType) return null;
+
+    // Vehicle armor: unified via getArmorRating (built-in plate + equipped items)
+    const { uncappedSP: rawSP, weakPoint: vWeakPoint } = this.getArmorRating(actor, location, damageCategory);
+
+    let vehicleDmgTypeFinal = vehicleDmgType;
+    if (vWeakPoint) {
+      const vTiers = ["VL", "VC", "VK"];
+      const vIdx = vTiers.indexOf(vehicleDmgTypeFinal);
+      if (vIdx !== -1 && vIdx < vTiers.length - 1) vehicleDmgTypeFinal = vTiers[vIdx + 1];
+    }
+
+    const vPreArmorArgs = { actor, location, damageType: vehicleDmgTypeFinal, piercing, damageCategory };
+    NeuroshimaScriptRunner.executeEventSync("preAPCalc", vPreArmorArgs, {
+      metadata: { role: "target", damage: vPreArmorArgs }
+    });
+    vehicleDmgTypeFinal = vPreArmorArgs.damageType ?? vehicleDmgTypeFinal;
+    const vArmorArgs = { actor, location, damageType: vehicleDmgTypeFinal, sp: rawSP, piercing: vPreArmorArgs.piercing ?? piercing, bonusSP: 0, damageCategory };
+    NeuroshimaScriptRunner.executeEventSync("APCalc", vArmorArgs, {
+      metadata: { role: "target", damage: vArmorArgs }
+    });
+    const armorSP = clampArmor(actor, Number(vArmorArgs.sp ?? rawSP) + Number(vArmorArgs.bonusSP ?? 0), damageCategory);
+
+    const vConfig = NEUROSHIMA.vehicleDamageConfiguration;
+    const origPoints = vConfig[vehicleDmgTypeFinal]?.damagePoints ?? 1;
+    const actualReduction = this.computeActualReduction(armorSP, vArmorArgs.piercing);
+    const reducedPoints = Math.max(0, origPoints - actualReduction);
+    const vOrder = ["VL", "VC", "VK"];
+    const reducedEntry = Object.entries(vConfig).find(([, cfg]) => cfg.damagePoints === reducedPoints);
+    let effectiveDmgType = reducedPoints === 0 ? null : (reducedEntry?.[0] ?? null);
+    if (!effectiveDmgType && reducedPoints > 0) {
+      effectiveDmgType = vOrder[Math.max(0, vOrder.indexOf(vehicleDmgTypeFinal) - actualReduction)] ?? null;
+    }
+    return effectiveDmgType;
   }
 
   /**

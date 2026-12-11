@@ -2,6 +2,7 @@ import { applyDerivedEffectValue } from "../helpers/foundry-compat.js";
 import { NEUROSHIMA } from "../config.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { getBaseReputationCost } from "../helpers/xp.js";
+import { getVehicleModSources } from "../helpers/item-helper.js";
 
 function manualPenaltiesField() {
   const fields = foundry.data.fields;
@@ -494,42 +495,23 @@ export class NeuroshimaVehicleData extends foundry.abstract.TypeDataModel {
 
     const attrField = () => new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     const modField  = () => new fields.NumberField({ required: true, integer: true, initial: 0 });
+    const attributeFields = createField => new fields.SchemaField(Object.fromEntries(
+      Object.keys(NEUROSHIMA.vehicleAttributes).map(key => [key, createField()])
+    ));
+    const armorLocationField = () => new fields.SchemaField({
+      reduction: new fields.NumberField({ initial: 0, min: 0, step: 0.5 }),
+      hitPenalty: new fields.NumberField({ integer: true, initial: 0, min: 0 }),
+      weakPoint: new fields.BooleanField({ initial: false }),
+      resistances: new fields.ObjectField({ initial: {} })
+    });
 
     return {
       manualPenalties: manualPenaltiesField(),
       vehicleType: new fields.StringField({ initial: "" }),
-      attributes: new fields.SchemaField({
-        agility:      attrField(),
-        topSpeed:     attrField(),
-        acceleration: attrField(),
-        brakes:       attrField(),
-        durability:   attrField(),
-        efficiency:   attrField()
-      }),
-      modifiers: new fields.SchemaField({
-        agility:      modField(),
-        topSpeed:     modField(),
-        acceleration: modField(),
-        brakes:       modField(),
-        durability:   modField(),
-        efficiency:   modField()
-      }),
-      bonuses: new fields.SchemaField({
-        agility:      modField(),
-        topSpeed:     modField(),
-        acceleration: modField(),
-        brakes:       modField(),
-        durability:   modField(),
-        efficiency:   modField()
-      }),
-      attributeBonuses: new fields.SchemaField({
-        agility:      modField(),
-        topSpeed:     modField(),
-        acceleration: modField(),
-        brakes:       modField(),
-        durability:   modField(),
-        efficiency:   modField()
-      }),
+      attributes: attributeFields(attrField),
+      modifiers: attributeFields(modField),
+      bonuses: attributeFields(modField),
+      attributeBonuses: attributeFields(modField),
       crew: new fields.SchemaField({
         current: new fields.NumberField({ integer: true, initial: 0, min: 0 }),
         max:     new fields.NumberField({ integer: true, initial: 2, min: 0 })
@@ -572,22 +554,31 @@ export class NeuroshimaVehicleData extends foundry.abstract.TypeDataModel {
       maxLoad: new fields.NumberField({ required: true, initial: 100, min: 0 }),
 
       /** Per-section vehicle armor plate */
-      armor:  new fields.SchemaField({
-        front:     new fields.SchemaField({ reduction: new fields.NumberField({ initial: 0, min: 0, step: 0.5 }), hitPenalty: new fields.NumberField({ integer: true, initial: 0, min: 0 }), weakPoint: new fields.BooleanField({ initial: false }) }),
-        rightSide: new fields.SchemaField({ reduction: new fields.NumberField({ initial: 0, min: 0, step: 0.5 }), hitPenalty: new fields.NumberField({ integer: true, initial: 0, min: 0 }), weakPoint: new fields.BooleanField({ initial: false }) }),
-        leftSide:  new fields.SchemaField({ reduction: new fields.NumberField({ initial: 0, min: 0, step: 0.5 }), hitPenalty: new fields.NumberField({ integer: true, initial: 0, min: 0 }), weakPoint: new fields.BooleanField({ initial: false }) }),
-        rear:      new fields.SchemaField({ reduction: new fields.NumberField({ initial: 0, min: 0, step: 0.5 }), hitPenalty: new fields.NumberField({ integer: true, initial: 0, min: 0 }), weakPoint: new fields.BooleanField({ initial: false }) }),
-        bottom:    new fields.SchemaField({ reduction: new fields.NumberField({ initial: 0, min: 0, step: 0.5 }), hitPenalty: new fields.NumberField({ integer: true, initial: 0, min: 0 }), weakPoint: new fields.BooleanField({ initial: false }) })
-      })
+      armor: new fields.SchemaField(Object.fromEntries(NEUROSHIMA.vehicleArmorKeys.map(key => [key, armorLocationField()])))
     };
   }
 
-  /** Return the current value after modifiers and effect preparation. */
+  /** Return the current value after manual modifiers, effects and installed modifications. */
   getAttributeTotal(key) {
+    const installed = getVehicleModSources(this.parent, system => system.attributeDeltas?.[key]);
     return (this.attributes?.[key] ?? 0)
       + (this.modifiers?.[key] ?? 0)
       + (this.attributeBonuses?.[key] ?? 0)
-      + (this.bonuses?.[key] ?? 0);
+      + (this.bonuses?.[key] ?? 0)
+      + installed.reduce((sum, source) => sum + source.value, 0);
+  }
+
+  get effectiveFuelCapacity() {
+    return this.#getCapacity(this.fuel.max, "fuelCapacityDelta");
+  }
+
+  get effectiveMaxLoad() {
+    return this.#getCapacity(this.maxLoad, "maxLoadDelta");
+  }
+
+  #getCapacity(base, deltaField) {
+    const installed = getVehicleModSources(this.parent, system => system[deltaField]);
+    return Math.max(0, installed.reduce((total, source) => total + source.value, base));
   }
 
   /** @override */

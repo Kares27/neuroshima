@@ -1,5 +1,5 @@
 import { effectDurationLabel, isTemporaryEffect } from "../helpers/foundry-compat.js";
-import { clampArmor, normalizeGearType, installMod, attachMod, detachMod, removeMod, buildInstalledMap, hasMountedDamageOverride, buildModDeltaSummary, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveWeight, getEffectiveCost, buildItemPreviewTooltip, collectTraitSnapshots, createTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
+import { getVehicleDamageTypes, clampArmor, normalizeGearType, installMod, attachMod, detachMod, removeMod, buildInstalledMap, hasMountedDamageOverride, buildModDeltaSummary, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveWeight, getEffectiveCost, buildItemPreviewTooltip, collectTraitSnapshots, createTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
 import { NEUROSHIMA } from "../config.js";
 import { TraitBrowserApp } from "../apps/trait-browser.js";
 import { openTraitSnapshotItemSheet } from "../apps/trait-snapshot-item-editor.js";
@@ -487,7 +487,7 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
     context.gearTypes = NEUROSHIMA.gearTypes;
     context.locations = NEUROSHIMA.locations;
     context.vehicleLocations    = NEUROSHIMA.vehicleLocations;
-    context.vehicleDamageTypes  = NEUROSHIMA.vehicleDamageTypes;
+    if (item.type === "vehicle-damage") context.vehicleDamageTypes = getVehicleDamageTypes(item.system.damageType);
 
     if (item.type === "vehicle-mod" || item.type === "vehicle-damage") {
       context.vehicleModCategories = NEUROSHIMA.vehicleModCategories;
@@ -627,6 +627,11 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
     );
 
     if (item.type === "vehicle-mod") {
+      context.vehicleModLocations = NEUROSHIMA.vehicleArmorKeys.map(key => {
+        const label = NEUROSHIMA.vehicleLocations[key];
+        const shortLabel = ["leftSide", "rightSide"].includes(key) ? `${label}Abbr` : label;
+        return { key, label, shortLabel };
+      });
       context.enrichedRules = await foundry.applications.ux.TextEditor.enrichHTML(item.system.rules || "", {
         async: true,
         secrets: item.isOwner,
@@ -742,12 +747,6 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
           rightLeg: clampArmor(item.actor, locs.rightLeg ?? 0, category)
         }));
       }
-      if (item.type === "armor" || item.type === "armor-mod") {
-        context.resistanceCategories = Object.fromEntries(
-          Object.entries(NEUROSHIMA.damageCategories).filter(([k]) => k !== "physical")
-        );
-      }
-
       if (item.type === "weapon-mod") {
         context.weaponModTypeSuggestions = NEUROSHIMA.weaponModTypeSuggestions ?? [];
       } else if (item.type === "armor-mod") {
@@ -759,11 +758,11 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
       context.weaponModTypeSuggestions = NEUROSHIMA.weaponModTypeSuggestions ?? [];
     } else if (item.type === "armor-mod") {
       context.armorModTypeSuggestions = NEUROSHIMA.armorModTypeSuggestions ?? [];
-      if (!context.resistanceCategories) {
-        context.resistanceCategories = Object.fromEntries(
-          Object.entries(NEUROSHIMA.damageCategories).filter(([k]) => k !== "physical")
-        );
-      }
+    }
+    if (["armor", "armor-mod", "vehicle-mod"].includes(item.type)) {
+      context.resistanceCategories = Object.fromEntries(
+        Object.entries(NEUROSHIMA.damageCategories).filter(([key]) => key !== "physical")
+      );
     }
 
     if (item.type === "container") {
@@ -1315,18 +1314,19 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
 
   async _onAddResistanceDeltaRow(event, target) {
     const item = this.document;
-    if (item.type !== "armor-mod") return;
+    if (!["armor-mod", "vehicle-mod"].includes(item.type)) return;
     const deltas = foundry.utils.deepClone(item.system.resistanceDeltas ?? []);
-    deltas.push({ category: "explosive", head: 0, torso: 0, leftArm: 0, rightArm: 0, leftLeg: 0, rightLeg: 0 });
+    deltas.push(item.type === "vehicle-mod" ? { category: "explosive" }
+      : { category: "explosive", head: 0, torso: 0, leftArm: 0, rightArm: 0, leftLeg: 0, rightLeg: 0 });
     await item.update({ "system.resistanceDeltas": deltas });
   }
 
   async _onRemoveResistanceDeltaRow(event, target) {
     const item = this.document;
-    if (item.type !== "armor-mod") return;
-    const idx = parseInt(target.dataset.resistanceIndex ?? "-1");
-    if (idx < 0) return;
+    if (!["armor-mod", "vehicle-mod"].includes(item.type)) return;
+    const idx = Number(target.dataset.resistanceIndex);
     const deltas = foundry.utils.deepClone(item.system.resistanceDeltas ?? []);
+    if (!Number.isInteger(idx) || idx < 0 || idx >= deltas.length) return;
     deltas.splice(idx, 1);
     await item.update({ "system.resistanceDeltas": deltas });
   }

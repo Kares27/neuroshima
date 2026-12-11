@@ -1,0 +1,55 @@
+<section class="neuroshima-config">
+    <div class="config-body">
+        <fieldset class="config-section">
+            <legend>{{localize "NEUROSHIMA.Vehicle.Damage"}}</legend>
+            <label class="config-toggle">
+                <span>{{localize "NEUROSHIMA.Settings.VehicleConfig.UnifiedDamage"}}</span>
+                <input type="checkbox" name="unifiedVehicleDamage" {{checked unifiedVehicleDamage}}>
+                <span class="notes">{{localize "NEUROSHIMA.Settings.VehicleConfig.UnifiedDamageHint"}}</span>
+            </label>
+        </fieldset>
+        <fieldset class="config-section">
+            <legend>{{localize "NEUROSHIMA.Vehicle.DurabilityTest"}}</legend>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.VehicleConfig.DurabilityOrder"}}</p>
+            {{#each damageProfiles as |profile|}}
+            <table class="vehicle-durability-table">
+                <caption>{{localize profile.label}}</caption>
+                <colgroup><col></colgroup>
+                <colgroup span="2"></colgroup>
+                <colgroup span="2"></colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col" rowspan="2">{{localize "NEUROSHIMA.Vehicle.DamageType.Label"}}</th>
+                        <th scope="colgroup" colspan="2">{{localize "NEUROSHIMA.Settings.VehicleConfig.AgilityPenalty"}}</th>
+                        <th scope="colgroup" colspan="2">{{localize "NEUROSHIMA.Settings.VehicleConfig.EfficiencyLoss"}}</th>
+                    </tr>
+                    <tr>
+                        <th scope="col">{{localize "NEUROSHIMA.Settings.VehicleConfig.TestPassed"}}</th>
+                        <th scope="col">{{localize "NEUROSHIMA.Settings.VehicleConfig.TestFailed"}}</th>
+                        <th scope="col">{{localize "NEUROSHIMA.Settings.VehicleConfig.TestPassed"}}</th>
+                        <th scope="col">{{localize "NEUROSHIMA.Settings.VehicleConfig.TestFailed"}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each profile.rows as |row|}}
+                    <tr>
+                        <th scope="row">{{localize row.label}}</th>
+                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.agilityPenaltyPassed" value="{{row.agilityPenaltyPassed}}"
+                                   min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.AgilityPenalty'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestPassed'}}"></td>
+                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.agilityPenaltyFailed" value="{{row.agilityPenaltyFailed}}"
+                                   min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.AgilityPenalty'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestFailed'}}"></td>
+                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.sprawnoscPassed" value="{{row.sprawnoscPassed}}"
+                                   min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.EfficiencyLoss'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestPassed'}}"></td>
+                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.sprawnoscFailed" value="{{row.sprawnoscFailed}}"
+                                   min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.EfficiencyLoss'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestFailed'}}"></td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+            {{/each}}
+        </fieldset>
+    </div>
+    <footer class="sheet-footer flexrow">
+        <button type="submit"><i class="fas fa-save"></i> {{localize "NEUROSHIMA.Actions.Save"}}</button>
+    </footer>
+</section>

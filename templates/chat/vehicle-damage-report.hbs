@@ -51,7 +51,7 @@
                 <div class="wound-info-main">
                     <span class="wound-name">{{this.damageLabel}} — {{this.locationLabel}}</span>
                     <span class="penalty-value">
-                        <strong>-{{this.sprawnoscLoss}}</strong> Sp.
+                        <strong>{{#if this.sprawnoscLoss}}-{{/if}}{{this.sprawnoscLoss}}</strong> Sp.
                         {{#if this.agilityPenalty}}
                         / <strong>+{{this.agilityPenalty}}%</strong> Zw.
                         {{/if}}

@@ -1,4 +1,5 @@
 import { armorLocationProtects } from "../helpers/item-helper.js";
+import { NEUROSHIMA } from "../config.js";
 /**
  * Base schema for all Neuroshima items.
  */
@@ -554,10 +555,15 @@ export class ProfessionData extends foundry.abstract.TypeDataModel {
 export class VehicleModData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const fields = foundry.data.fields;
+    const integerDelta = () => new fields.NumberField({ integer: true, nullable: false, initial: 0 });
+    const armorDeltas = () => Object.fromEntries(NEUROSHIMA.vehicleArmorKeys.map(key => [
+      key, new fields.NumberField({ nullable: false, initial: 0, step: 0.5 })
+    ]));
     return {
       description: new fields.HTMLField({ initial: "" }),
       rules: new fields.HTMLField({ initial: "" }),
       resources: new fields.ArrayField(new fields.ObjectField(), { initial: [] }),
+      ...equipableSchema(),
       ...testsSchema(),
       category: new fields.StringField({
         required: true,
@@ -567,7 +573,17 @@ export class VehicleModData extends foundry.abstract.TypeDataModel {
       installDifficulty: new fields.StringField({
         initial: "average",
         choices: ["easy", "average", "problematic", "hard", "veryHard", "damnHard", "luck", "masterful", "grandmasterful"]
-      })
+      }),
+      attributeDeltas: new fields.SchemaField(Object.fromEntries(
+        Object.keys(NEUROSHIMA.vehicleAttributes).map(key => [key, integerDelta()])
+      )),
+      fuelCapacityDelta: integerDelta(),
+      maxLoadDelta: new fields.NumberField({ nullable: false, initial: 0 }),
+      armorDeltas: new fields.SchemaField(armorDeltas()),
+      resistanceDeltas: new fields.ArrayField(new fields.SchemaField({
+        category: new fields.StringField({ required: true, blank: false, initial: "explosive" }),
+        ...armorDeltas()
+      }), { initial: [] })
     };
   }
 }
@@ -823,7 +839,7 @@ export class VehicleDamageData extends foundry.abstract.TypeDataModel {
       damageType: new fields.StringField({
         required: true,
         initial: "VL",
-        choices: ["VL", "VC", "VK"]
+        choices: ["VD", "VL", "VC", "VK"]
       }),
       /** Sprawnosc (efficiency) point reduction */
       penalty: new fields.NumberField({ integer: true, initial: 1, min: 0 }),

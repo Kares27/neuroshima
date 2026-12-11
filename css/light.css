@@ -345,7 +345,7 @@
     /* Actor and item sheets. */
     :where(:scope, :scope *).neuroshima.sheet:is(.actor-creature, .actor-vehicle, .actor-home-base) :is(
         .creature-attr-block .attr-label, .creature-attr-block .attr-mod-label,
-        .vehicle-stat-block label, .vehicle-notes label, .vehicle-header-details .header-field label,
+        .vehicle-stat-block label, .vehicle-notes label, .vehicle-header-details .header-field-label,
         .vehicle-header-stat label, .crew-empty, .nat-armor-col-headers span, .action-cost,
         .item-list-empty, .armor-column-headers, .empty-list,
         .vehicle-damage-section .wound-stats-total, .home-base-subtype-field input,

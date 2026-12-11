@@ -68,6 +68,13 @@
                                 </div>
                             </div>
                             <div class="item-controls">
+                                <button type="button" class="item-control vehicle-mod-mount" data-action="toggleEquipped" data-item-id="{{mod.id}}"
+                                        aria-pressed="{{#if mod.system.equipped}}true{{else}}false{{/if}}"
+                                        aria-label="{{localize 'NEUROSHIMA.VehicleMod.Mounted'}}"
+                                        data-tooltip="{{#if mod.system.equipped}}{{localize 'NEUROSHIMA.VehicleMod.Mounted'}}{{else}}{{localize 'NEUROSHIMA.VehicleMod.Unmounted'}}{{/if}}"
+                                        {{#unless ../editable}}disabled{{/unless}}>
+                                    <i class="fas fa-wrench" aria-hidden="true"></i>
+                                </button>
                                 <a class="item-control item-ctx-btn" data-action="itemContextMenu" title="{{localize 'NEUROSHIMA.ContextMenu.Options'}}"><i class="fa-solid fa-ellipsis-vertical"></i></a>
                             </div>
                         </div>

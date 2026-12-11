@@ -1,6 +1,6 @@
-import { collectArmorEffectSources, collectAttributeEffectSources, buildBreakdownTooltip } from "../helpers/rolls.js";
+import { collectAttributeEffectSources, buildBreakdownTooltip } from "../helpers/rolls.js";
 import { effectDurationLabel, isTemporaryEffect, effectChanges } from "../helpers/foundry-compat.js";
-import { clampArmor, createLoadedMagazineFromWeapon, crewMemberData, crewMemberMatches, resolveCrewActor } from "../helpers/item-helper.js";
+import { getArmorRating, getVehicleDamageTypes, getVehicleModSources, createLoadedMagazineFromWeapon, crewMemberData, crewMemberMatches, resolveCrewActor } from "../helpers/item-helper.js";
 import { NEUROSHIMA } from "../config.js";
 import { getConditions } from "../apps/config/condition-config.js";
 import { NeuroshimaBaseActorSheet } from "./actor-sheet-base.js";
@@ -81,7 +81,9 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
       },
       toggleEquipped: async function(event, target) {
         const item = this.document.items.get(target.dataset.itemId);
-        if (item?.isEquippable) await item.update({ "system.equipped": !item.system.equipped });
+        if (this.isEditable && item?.isEquippable) {
+          await item.update({ "system.equipped": !item.system.equipped });
+        }
       },
       rollDurability: async function(event, target) {
         const vehicle = this.document;
@@ -259,7 +261,7 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
     tabs:      { template: "templates/generic/tab-navigation.hbs" },
     crew:      { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-crew.hbs", scrollable: [""] },
     mods:      { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-mods.hbs", scrollable: ["", ".vehicle-mods-list"] },
-    combat:    { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-combat.hbs", scrollable: [""] },
+    combat:    { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-combat.hbs", scrollable: ["", ".vehicle-resistance-list"] },
     equipment: { template: "systems/neuroshima/templates/actors/vehicle/parts/vehicle-equipment.hbs", scrollable: [""] },
     effects:   { template: "systems/neuroshima/templates/actors/parts/actor-effects.hbs", scrollable: [""] },
     notes:     { template: "systems/neuroshima/templates/actors/actor/parts/actor-notes.hbs" }
@@ -297,12 +299,14 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
         return operator ? { ...effect, value: `${operator} ${effect.value}` } : effect;
       });
       if (modifier !== 0) effects.unshift({ label: "NEUROSHIMA.Attributes.Modifier", value: modifier });
-      const tooltip = buildBreakdownTooltip({ title: label, baseValue: base, sources: effects, totalValue: total });
+      const installed = getVehicleModSources(actor, mod => mod.attributeDeltas?.[key]);
+      const tooltip = buildBreakdownTooltip({ title: label, baseValue: base, sources: [...effects, ...installed], totalValue: total });
       return { key, label, base, modifier, total, tooltip };
     });
     context.vehicleMovementTypes  = NEUROSHIMA.vehicleMovementTypes;
     context.vehicleCrewPositions  = NEUROSHIMA.vehicleCrewPositions;
-    context.vehicleDamageTypes    = NEUROSHIMA.vehicleDamageTypes;
+    context.vehicleDamageTypes    = getVehicleDamageTypes();
+    context.vehicleGrazeDamageTypes = getVehicleDamageTypes("VD");
 
     context.crewMembers = await Promise.all((system.crewMembers ?? []).map(async (m) => {
       const raw = crewMemberData(m);
@@ -364,53 +368,60 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
     context.tricks = context.inventory.tricks;
     context.traits = context.inventory.traits;
 
-    const vehicleArmorKeys = NEUROSHIMA.vehicleArmorKeys;
-    const vehicleLocationsConfig = NEUROSHIMA.vehicleLocations;
-
-    const vBonusAll    = Number(system.armorBonus?.all) || 0;
-    const vPlateLabel  = game.i18n.localize("NEUROSHIMA.Vehicle.Armor");
-    const vEffBonus    = collectArmorEffectSources(actor);
-    context.vehicleArmorLocations = vehicleArmorKeys.map(key => {
-      const plate    = Number(system.armor?.[key]?.reduction) || 0;
-      const bonusLoc = Number(system.armorBonus?.[key]) || 0;
-      const bonus    = vBonusAll + bonusLoc;
-      const locItems = context.inventory.armor.filter(a => a.system.location === key && a.system.equipped);
-      const itemsAP  = locItems.reduce((s, a) => s + (Number(a.system.currentRating ?? a.system.rating) || 0), 0);
-
-      const armorSources = [
-        ...(plate !== 0 ? [{ label: vPlateLabel, value: plate }] : []),
-        ...locItems.map(item => ({
-          label: item.name,
-          value: Number(item.system.currentRating ?? item.system.rating) || 0
-        })),
-        ...[...(vEffBonus.all ?? []), ...(vEffBonus[key] ?? [])]
-          .map(effect => ({ label: effect.name, value: effect.value }))
-      ];
+    context.vehicleArmorLocations = NEUROSHIMA.vehicleArmorKeys.map(key => {
+      const plate = source.armor?.[key];
+      const label = NEUROSHIMA.vehicleLocations[key];
+      const shortLabel = ["leftSide", "rightSide"].includes(key) ? `${label}Abbr` : label;
+      const rating = getArmorRating(actor, key);
+      const tooltip = buildBreakdownTooltip({
+        title: label,
+        sources: rating.details.map(({ name, effective }) => ({ label: name, value: effective })),
+        totalValue: rating.totalSP
+      });
 
       return {
         key,
-        label:            game.i18n.localize(vehicleLocationsConfig[key]),
-        reduction:        clampArmor(actor, plate),
-        hitPenalty:       system.armor?.[key]?.hitPenalty ?? 0,
-        weakPoint:        system.armor?.[key]?.weakPoint  ?? false,
-        items:            locItems,
-        totalEffectiveAP: clampArmor(actor, plate + itemsAP + bonus),
-        tooltip:          buildBreakdownTooltip({
-          title: vehicleLocationsConfig[key],
-          sources: armorSources,
-          totalValue: clampArmor(actor, plate + itemsAP + bonus)
-        })
+        label,
+        shortLabel,
+        reduction: plate?.reduction ?? 0,
+        weakPoint: plate?.weakPoint ?? false,
+        totalEffectiveAP: rating.totalSP,
+        tooltip,
+        items: context.inventory.armor.filter(item => item.system.location === key && item.system.equipped)
       };
     });
+    context.vehicleArmorResistances = Object.entries(NEUROSHIMA.damageCategories)
+      .filter(([category]) => category !== "physical")
+      .map(([category, { label }]) => ({
+        category,
+        label,
+        locations: context.vehicleArmorLocations.map(({ key, label: locationLabel }) => {
+          const rating = getArmorRating(actor, key, category);
+          return {
+            key,
+            label: locationLabel,
+            value: source.armor?.[key]?.resistances?.[category] ?? 0,
+            total: rating.totalSP,
+            tooltip: buildBreakdownTooltip({
+              title: label,
+              sources: rating.details.map(({ name, effective }) => ({ label: name, value: effective })),
+              totalValue: rating.totalSP
+            })
+          };
+        })
+      }));
 
+    const fuelMax = system.effectiveFuelCapacity;
+    context.vehicleFuel = { baseMax: source.fuel?.max ?? 0, max: fuelMax, value: Math.min(system.fuel.value, fuelMax) };
     const encValue = parseFloat(actor.items.reduce((t, i) => t + (parseFloat(i.system?.totalWeight) || 0), 0).toFixed(2));
-    const encMax   = Number(system.maxLoad) || 0;
+    const encBaseMax = source.maxLoad ?? 0;
+    const encMax = system.effectiveMaxLoad;
     const encPct   = encMax > 0 ? Math.min(100, (encValue / encMax) * 100) : 0;
     let encColor = "#3a8c3a";
     if (encValue >= encMax) encColor = "#9c2a2a";
     else if (encPct >= 75)  encColor = "#a05800";
     else if (encPct >= 50)  encColor = "#8c8000";
-    context.vehicleEncumbrance = { value: encValue, max: encMax, pct: encPct, color: encColor };
+    context.vehicleEncumbrance = { value: encValue, baseMax: encBaseMax, max: encMax, modified: encMax !== encBaseMax, pct: encPct, color: encColor };
 
     const enableEncumbrance = game.settings.get("neuroshima", "enableEncumbrance") ?? true;
     context.enableEncumbrance = enableEncumbrance;

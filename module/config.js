@@ -60,6 +60,7 @@ export const NEUROSHIMA = {
         constitution: { label: "NEUROSHIMA.Attributes.Constitution", abbr: "NEUROSHIMA.Attributes.Abbr.Constitution" }
     },
     vehicleAttributes: {
+        class:        { label: "NEUROSHIMA.Vehicle.Attributes.Class",        abbr: "NEUROSHIMA.Vehicle.Attributes.Abbr.Class" },
         agility:      { label: "NEUROSHIMA.Vehicle.Attributes.Agility",      abbr: "NEUROSHIMA.Vehicle.Attributes.Abbr.Agility" },
         topSpeed:     { label: "NEUROSHIMA.Vehicle.Attributes.TopSpeed",      abbr: "NEUROSHIMA.Vehicle.Attributes.Abbr.TopSpeed" },
         acceleration: { label: "NEUROSHIMA.Vehicle.Attributes.Acceleration",  abbr: "NEUROSHIMA.Vehicle.Attributes.Abbr.Acceleration" },
@@ -341,3 +342,40 @@ export const NEUROSHIMA = {
         "electronics", "camouflage", "reinforcement", "other"
     ]
 };
+
+export const UNIFIED_VEHICLE_DAMAGE_CONFIGURATION = {
+    VD: {
+        label: "NEUROSHIMA.Damage.Full.D",
+        sprawnoscPassed: 0,
+        sprawnoscFailed: 1,
+        agilityPenaltyPassed: 0,
+        agilityPenaltyFailed: 5
+    },
+    ...NEUROSHIMA.vehicleDamageConfiguration,
+    VK: {
+        ...NEUROSHIMA.vehicleDamageConfiguration.VK,
+        agilityPenaltyPassed: 30,
+        agilityPenaltyFailed: 60
+    }
+};
+
+export const VEHICLE_DAMAGE_PROFILES = {
+    legacy: NEUROSHIMA.vehicleDamageConfiguration,
+    unified: UNIFIED_VEHICLE_DAMAGE_CONFIGURATION
+};
+
+const VEHICLE_DURABILITY_FIELDS = [
+    "agilityPenaltyPassed", "agilityPenaltyFailed", "sprawnoscPassed", "sprawnoscFailed"
+];
+
+/** Fill in unspecified durability outcomes using the defaults of each damage scale. */
+export function normalizeVehicleDurabilityResults(settings) {
+    return Object.fromEntries(Object.entries(VEHICLE_DAMAGE_PROFILES).map(([scale, config]) => [
+        scale, Object.fromEntries(Object.entries(config).map(([type, defaults]) => [
+            type, Object.fromEntries(VEHICLE_DURABILITY_FIELDS.map(field => {
+                const value = settings?.[scale]?.[type]?.[field];
+                return [field, Number.isSafeInteger(value) && value >= 0 ? value : defaults[field]];
+            }))
+        ]))
+    ]));
+}

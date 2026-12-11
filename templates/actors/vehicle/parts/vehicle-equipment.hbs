@@ -5,7 +5,12 @@
         <div class="encumbrance-label">
             <i class="fas fa-weight-hanging" style="color: {{vehicleEncumbrance.color}};"></i>
             <span>{{localize "NEUROSHIMA.Encumbrance"}}: {{vehicleEncumbrance.value}} /</span>
-            <input type="number" name="system.maxLoad" value="{{system.maxLoad}}" min="0" step="1" class="encumbrance-maxload-input" title="{{localize 'NEUROSHIMA.Vehicle.MaxLoad'}}"> kg
+            <input type="number" name="system.maxLoad" value="{{vehicleEncumbrance.baseMax}}" min="0" step="1" class="encumbrance-maxload-input"
+                   aria-label="{{localize 'NEUROSHIMA.Vehicle.MaxLoad'}}" data-tooltip="{{localize 'NEUROSHIMA.Attributes.Base'}}">
+            {{#if vehicleEncumbrance.modified}}
+            <span data-tooltip="{{localize 'NEUROSHIMA.Attributes.Total'}}">→ {{vehicleEncumbrance.max}}</span>
+            {{/if}}
+            <span>kg</span>
         </div>
         <div class="encumbrance-bar">
             <div class="encumbrance-fill" style="width: {{vehicleEncumbrance.pct}}%; background: {{vehicleEncumbrance.color}};"></div>

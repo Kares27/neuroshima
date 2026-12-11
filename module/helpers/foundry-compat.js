@@ -1,4 +1,5 @@
 /** Foundry integration, compatibility, sockets and settings transfer. */
+import { normalizeVehicleDurabilityResults } from "../config.js";
 
 
 /** Foundry generation differences belong here, outside the game rules. */
@@ -224,6 +225,11 @@ export function normalizeConditionData(condition) {
 }
 
 export function normalizeTransferredSetting(key, value) {
+  if (key === "vehicleDurabilityResults") {
+    if (!isObject(value)) throw new TypeError("Vehicle durability results must be an object");
+    validateJSON(value, key);
+    return normalizeVehicleDurabilityResults(value);
+  }
   const data = normalizeEmbeddedEffects(clone(value));
   if (key !== "conditions") return data;
   if (Array.isArray(data)) return data.map(normalizeConditionData);

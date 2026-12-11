@@ -41,6 +41,7 @@ import { TriggerRegistry } from "./module/effects/trigger-registry.js";
 import { NeuroshimaMeleeCombat, NeuroshimaCombatTracker, NeuroshimaTokenRuler, MeleeVanillaChat, MeleeOpposedChat, MeleeStore } from "./module/combat/combat.js";
 import { EncumbranceConfig } from "./module/apps/config/encumbrance-config.js";
 import { CombatConfig, _applyCustomDamageCategories } from "./module/apps/config/combat-config.js";
+import { VehicleConfig } from "./module/apps/config/vehicle-config.js";
 import { SettingsTransferConfig } from "./module/apps/config/settings-transfer-config.js";
 import {
   DEFAULT_UNARMED_DAMAGE_TABLE,
@@ -892,6 +893,35 @@ Hooks.once('init', async function() {
         hint: "NEUROSHIMA.Settings.CombatConfig.Hint",
         icon: "fas fa-swords",
         type: CombatConfig,
+        restricted: true
+    });
+
+    game.settings.register("neuroshima", "unifiedVehicleDamage", {
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: false,
+        onChange: () => {
+            for (const app of applicationInstances()) {
+                if (app.rendered && ["vehicle", "vehicle-damage"].includes(app.document?.type)) app.render();
+            }
+        }
+    });
+
+    game.settings.register("neuroshima", "vehicleDurabilityResults", {
+        name: "NEUROSHIMA.Vehicle.DurabilityTest",
+        scope: "world",
+        config: false,
+        type: Object,
+        default: {}
+    });
+
+    game.settings.registerMenu("neuroshima", "vehicleConfig", {
+        name: "NEUROSHIMA.Settings.VehicleConfig.Title",
+        label: "NEUROSHIMA.Settings.VehicleConfig.Title",
+        hint: "NEUROSHIMA.Settings.VehicleConfig.Hint",
+        icon: "fas fa-car",
+        type: VehicleConfig,
         restricted: true
     });
 

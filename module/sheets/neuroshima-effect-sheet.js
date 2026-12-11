@@ -1,5 +1,6 @@
 import { applicationInstances, EFFECT_PENALTY_KEY } from "../helpers/foundry-compat.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
+import { NEUROSHIMA } from "../config.js";
 
 const BaseEffectSheet = foundry.applications.sheets.ActiveEffectConfig;
 
@@ -49,14 +50,11 @@ export const NS_CHANGE_KEYS = [
     { key: "system.movement",    label: "NEUROSHIMA.Effects.Keys.Creature.Movement" },
     { key: "system.kondycja",    label: "NEUROSHIMA.Effects.Keys.Creature.Kondycja" }
   ]},
-  { group: "NEUROSHIMA.Effects.Keys.Group.VehicleAttributes", actorTypes: ["vehicle"], keys: [
-    { key: "system.attributeBonuses.agility",      label: "NEUROSHIMA.Vehicle.Attributes.Agility" },
-    { key: "system.attributeBonuses.topSpeed",     label: "NEUROSHIMA.Vehicle.Attributes.TopSpeed" },
-    { key: "system.attributeBonuses.acceleration", label: "NEUROSHIMA.Vehicle.Attributes.Acceleration" },
-    { key: "system.attributeBonuses.brakes",       label: "NEUROSHIMA.Vehicle.Attributes.Brakes" },
-    { key: "system.attributeBonuses.durability",   label: "NEUROSHIMA.Vehicle.Attributes.Durability" },
-    { key: "system.attributeBonuses.efficiency",   label: "NEUROSHIMA.Vehicle.Attributes.Efficiency" }
-  ]},
+  { group: "NEUROSHIMA.Effects.Keys.Group.VehicleAttributes", actorTypes: ["vehicle"],
+    keys: Object.entries(NEUROSHIMA.vehicleAttributes).map(([key, { label }]) => ({
+      key: `system.attributeBonuses.${key}`, label
+    }))
+  },
   { group: "NEUROSHIMA.Effects.Keys.Group.VehicleArmorBonus", actorTypes: ["vehicle"], keys: [
     { key: "system.armorBonus.all",       label: "NEUROSHIMA.Effects.Keys.ArmorBonus.All" },
     { key: "system.armorBonus.front",     label: "NEUROSHIMA.Effects.Keys.VehicleArmor.Front" },

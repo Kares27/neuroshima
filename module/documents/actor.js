@@ -905,6 +905,7 @@ export class NeuroshimaActor extends Actor {
   async _preUpdate(changed, options, user) {
     const result = await super._preUpdate(changed, options, user);
     if (result === false) return false;
+    if (options.neuroshimaDocumentMigration) return;
     const args = { actor: this, document: this, updateData: changed, options, user, cancel: false };
     await NeuroshimaScriptRunner.executeEvent("preUpdateDocument", args, {
       metadata: { document: this, updateData: changed }
@@ -921,6 +922,7 @@ export class NeuroshimaActor extends Actor {
    */
   async _onUpdate(changed, options, userId) {
     await super._onUpdate(changed, options, userId);
+    if (options.neuroshimaDocumentMigration) return;
     if (userId === game.user.id) {
       await NeuroshimaScriptRunner.executeEvent("update", {
         actor: this,

@@ -1,7 +1,14 @@
 /** Items, equipment, armor, modifications, references and previews. */
 import { effectChanges, isElement } from "./foundry-compat.js";
-import { NEUROSHIMA } from "../config.js";
+import { NEUROSHIMA, UNIFIED_VEHICLE_DAMAGE_CONFIGURATION } from "../config.js";
 import { createAmmoSnapshot } from "../combat/combat.js";
+
+export function getVehicleDamageTypes(currentType) {
+  if (currentType !== "VD" && game.settings.get("neuroshima", "unifiedVehicleDamage") !== true) {
+    return NEUROSHIMA.vehicleDamageTypes;
+  }
+  return { VD: UNIFIED_VEHICLE_DAMAGE_CONFIGURATION.VD.label, ...NEUROSHIMA.vehicleDamageTypes };
+}
 
 /** Default equipability of built-in gear subtypes. */
 export const DEFAULT_EQUIPPABLE_GEAR_TYPES = Object.freeze({
@@ -1242,6 +1249,14 @@ export async function resolveRef(ref) {
     }
 }
 
+/** List the installed modifications that contribute to a vehicle statistic. */
+export function getVehicleModSources(actor, getDelta) {
+  return actor?.items?.filter(item => item.type === "vehicle-mod" && item.system.equipped === true).flatMap(item => {
+    const value = Number(getDelta(item.system));
+    return Number.isFinite(value) && value !== 0 ? [{ name: item.name, value }] : [];
+  }) ?? [];
+}
+
 /** Final armor totals shared by combat and sheet previews. */
 export function getArmorRating(actor, location, damageCategory = "physical", durabilityBatch = null) {
   let totalSP = 0;
@@ -1269,10 +1284,11 @@ export function getArmorRating(actor, location, damageCategory = "physical", dur
         });
       }
     }
-  } else if (actor.type === "vehicle" && actor.system.armor) {
-    const plate = actor.system.armor[location];
+  } else if (actor.type === "vehicle") {
+    const plate = actor.system.armor?.[location];
     if (plate) {
-      const reduction = Number(plate.reduction) || 0;
+      const reduction = Math.max(0, Number(damageCategory === "physical"
+        ? plate.reduction : plate.resistances?.[damageCategory]) || 0);
       weakPoint = !!plate.weakPoint;
       totalSP += reduction;
       if (reduction > 0) {
@@ -1283,6 +1299,14 @@ export function getArmorRating(actor, location, damageCategory = "physical", dur
           effective: reduction
         });
       }
+    }
+    const sources = getVehicleModSources(actor, system => damageCategory === "physical"
+      ? system.armorDeltas?.[location]
+      : system.resistanceDeltas?.reduce((sum, row) => row.category === damageCategory
+        ? sum + (Number(row[location]) || 0) : sum, 0));
+    for (const { name, value } of sources) {
+      totalSP += value;
+      details.push({ name, ratings: value, damage: 0, effective: value });
     }
   }
 
@@ -1327,7 +1351,8 @@ export function getArmorRating(actor, location, damageCategory = "physical", dur
     }
   }
 
-  return { totalSP: clampArmor(actor, totalSP, damageCategory), uncappedSP: totalSP, details, weakPoint };
+  const uncappedSP = actor.type === "vehicle" ? Math.max(0, totalSP) : totalSP;
+  return { totalSP: clampArmor(actor, uncappedSP, damageCategory), uncappedSP, details, weakPoint };
 }
 
 export function armorProtectionColor(category) {

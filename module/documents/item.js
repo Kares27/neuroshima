@@ -396,8 +396,8 @@ export class NeuroshimaItem extends Item {
    * @override
    */
   async _preUpdate(changed, options, userId) {
-    const isGrenadeLauncherMigration = options.neuroshimaGrenadeMigration
-      || options.neuroshimaLauncherMigration;
+    const isSchemaMigration = options.neuroshimaDocumentMigration
+      || options.neuroshimaGrenadeMigration || options.neuroshimaLauncherMigration;
     // Clamp before core validation. This applies equally to sheet edits,
     // embedded updates, macros, Active Effect scripts and direct API calls.
     NeuroshimaItem._clampQuantityUpdate(changed);
@@ -416,7 +416,7 @@ export class NeuroshimaItem extends Item {
 
     await super._preUpdate(changed, options, userId);
     const actor = this.actor;
-    if (actor && !isGrenadeLauncherMigration) {
+    if (actor && !isSchemaMigration) {
       const args = { actor, item: this, document: this, updateData: changed, options, userId, cancel: false };
       await NeuroshimaScriptRunner.executeEvent("preUpdateDocument", args, {
         metadata: { item: this, document: this, updateData: changed }
@@ -564,9 +564,8 @@ export class NeuroshimaItem extends Item {
       }
     }
 
-    // Schema migrations must be deterministic and must not dispatch gameplay
-    // scripts while changing the Item type or removing obsolete launcher data.
-    if (options.neuroshimaGrenadeMigration || options.neuroshimaLauncherMigration) return;
+    // Schema migrations persist data without running gameplay scripts.
+    if (options.neuroshimaDocumentMigration || options.neuroshimaGrenadeMigration || options.neuroshimaLauncherMigration) return;
 
     // Editing a trait definition nested in an Origin/Profession only persists
     // template data. It must not dispatch gameplay update/equip hooks.

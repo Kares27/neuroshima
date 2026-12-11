@@ -4,6 +4,7 @@ import { getConditions } from "../apps/config/condition-config.js";
 import { collectTraitSnapshots, GEAR_TYPE_KEYS, normalizeGearType } from "./item-helper.js";
 import { migrateBeastItem, isBeastAbility, normalizeRequiredEffects, requiredTestSuccesses } from "./combat-helper.js";
 import { normalizeLegacySuccessScriptData } from "../apps/neuroshima-script-engine.js";
+import { NEUROSHIMA } from "../config.js";
 
 /**
  * Schema migration system for Neuroshima 1.5.
@@ -42,7 +43,7 @@ import { normalizeLegacySuccessScriptData } from "../apps/neuroshima-script-engi
  *   4. Update normalizeAll() / normalizeActor() if applicable.
  */
 
-const CURRENT_SCHEMA_VERSION = "2.8";
+const CURRENT_SCHEMA_VERSION = "2.9";
 
 export function registerMigrationHook() {
     const migrateImported = async item => {
@@ -970,11 +971,39 @@ async function _migrateItemDamageCount(item, { persist }) {
     }
 }
 
+/** Persist the new vehicle fields from source data, including already hydrated defaults. */
+async function _migrateVehicleDocument(document, { persist }) {
+    let defaults;
+    if (document.documentName === "Actor" && document.type === "vehicle") {
+        defaults = [
+            ...["attributes", "modifiers", "bonuses", "attributeBonuses"].map(group => [`${group}.class`, 0]),
+            ...NEUROSHIMA.vehicleArmorKeys.map(location => [`armor.${location}.resistances`, {}])
+        ];
+    } else if (document.documentName === "Item" && document.type === "vehicle-mod") {
+        defaults = [
+            ["equipped", false], ["fuelCapacityDelta", 0], ["maxLoadDelta", 0], ["resistanceDeltas", []],
+            ...Object.keys(NEUROSHIMA.vehicleAttributes).map(key => [`attributeDeltas.${key}`, 0]),
+            ...NEUROSHIMA.vehicleArmorKeys.map(location => [`armorDeltas.${location}`, 0])
+        ];
+    } else return;
+
+    const system = document._source?.system ?? document.toObject?.()?.system ?? {};
+    const updates = {};
+    for (const [path, fallback] of defaults) {
+        const existing = foundry.utils.getProperty(system, path);
+        if (persist || existing == null) updates[`system.${path}`] = existing ?? fallback;
+    }
+    if (Object.keys(updates).length) {
+        await document.update(updates, { neuroshimaDocumentMigration: true, diff: !persist });
+    }
+}
+
 /** Normalize current compatibility fields without reading prepared Active Effect bonuses. */
 export async function migrateCurrentDocument(document, { persist = false } = {}) {
   if (!document || migrating.has(document)) return;
   migrating.add(document);
   try {
+    await _migrateVehicleDocument(document, { persist });
     if (document.documentName === "Item") {
       await _migrateItemDamageCount(document, { persist });
       await migrateBeastItem(document);

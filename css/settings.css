@@ -95,6 +95,26 @@
     border: 1px solid var(--ns-border-light);
 }
 
+.neuroshima.vehicle-config .vehicle-durability-table caption {
+    padding: 4px 6px;
+    font-weight: bold;
+    text-align: start;
+}
+
+.neuroshima.vehicle-config .vehicle-durability-table :is(td, thead th) {
+    text-align: center;
+}
+
+.neuroshima.vehicle-config .vehicle-durability-table tbody th {
+    padding-inline: 5px;
+    text-align: start;
+}
+
+.neuroshima.vehicle-config .vehicle-durability-table input {
+    width: 52px;
+    text-align: center;
+}
+
 .neuroshima.neuroshima-settings :is(thead, .conditions-list-header, .cgc-header, .grenade-tiers-header, .rep-default-items-header, .rep-relation-header) {
     color: var(--ns-text-header);
     background: var(--ns-bg-header);
