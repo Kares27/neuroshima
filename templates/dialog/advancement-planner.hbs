@@ -9,9 +9,6 @@
                    aria-label="{{label}}" required>
             <button type="button" data-step="1" aria-label="+ {{label}}">+</button>
         </div>
-        <input type="number" data-percent min="-100" step="1" value="0" required
-               aria-label="{{label}} · {{localize 'NEUROSHIMA.Attributes.Modifier'}} (%)"
-               data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.Modifier'}}">
         <span data-next></span>
         <strong data-cost></strong>
     </div>
@@ -21,7 +18,6 @@
         <span>{{localize title}}</span>
         <span>{{localize "NEUROSHIMA.Attributes.Base"}}</span>
         <span>{{localize "NEUROSHIMA.XP.Plan.Target"}}</span>
-        <span data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.Modifier'}}">±%</span>
         <span data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.Next'}}">+1</span>
         <span>{{localize "NEUROSHIMA.XP.Dialog.CostLabel"}}</span>
     </div>
@@ -46,7 +42,12 @@
                 {{#each attributes}}{{> levelRow}}{{/each}}
             </section>
             <section class="xp-selection">
-                <h3>{{localize "NEUROSHIMA.XP.Plan.Selection"}}</h3>
+                <header class="xp-selection-header">
+                    <h3>{{localize "NEUROSHIMA.XP.Plan.Selection"}}</h3>
+                    <button type="button" data-reset><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>{{localize "NEUROSHIMA.XP.Plan.Reset"}}</button>
+                    <button type="button" data-buy disabled><i class="fa-solid fa-check" aria-hidden="true"></i>{{localize "NEUROSHIMA.XP.Plan.Buy"}}</button>
+                </header>
+                <strong data-warning hidden>{{localize "NEUROSHIMA.XP.Dialog.DebtWarning"}}</strong>
                 <p data-empty>{{localize "NEUROSHIMA.XP.Plan.Hint"}}</p>
                 <ul data-summary></ul>
             </section>
@@ -70,9 +71,4 @@
             </div>
         </section>
     </div>
-    <footer>
-        <strong data-warning hidden>{{localize "NEUROSHIMA.XP.Dialog.DebtWarning"}}</strong>
-        <button type="button" data-reset><i class="fa-solid fa-rotate-left"></i>{{localize "NEUROSHIMA.XP.Plan.Reset"}}</button>
-        <button type="button" data-buy disabled><i class="fa-solid fa-check"></i>{{localize "NEUROSHIMA.XP.Plan.Buy"}}</button>
-    </footer>
 </div>

@@ -141,7 +141,8 @@ export function advancementSnapshot(actor) {
 }
 
 /** Price a proposed level with the same progression used for single purchases. */
-export function advancementCost(actor, row, target, percent = 0) {
+export function advancementCost(actor, row, target, skillPercent = 0) {
+  const percent = row.attribute ? 0 : skillPercent;
   if (!Number.isSafeInteger(percent) || percent < -100) return null;
   if (target === row.base) return 0;
   if (!Number.isSafeInteger(target) || target < row.base || target > row.max) return null;
@@ -151,7 +152,7 @@ export function advancementCost(actor, row, target, percent = 0) {
 }
 
 /** Recheck the plan and write levels, XP and the individual log entries together. */
-export async function commitAdvancement(actor, snapshot, targets) {
+export async function commitAdvancement(actor, snapshot, targets, skillPercent = 0) {
   if (!actor.isOwner || actor.type !== "character") return false;
   const current = advancementSnapshot(actor);
   if (JSON.stringify(current) !== JSON.stringify(snapshot)) return false;
@@ -159,7 +160,8 @@ export async function commitAdvancement(actor, snapshot, targets) {
   const rows = [...current.attributes, ...current.groups.flatMap(group => group.skills)];
   for (const row of rows) {
     if (!targets.has(row.path)) continue;
-    const { level: to, percent } = targets.get(row.path);
+    const to = targets.get(row.path);
+    const percent = row.attribute ? 0 : skillPercent;
     const cost = advancementCost(actor, row, to, percent);
     if (cost === null) return false;
     if (to === row.base) continue;

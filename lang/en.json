@@ -122,8 +122,7 @@
                 "Title": "Advancement calculator",
                 "ShortTitle": "Calculator",
                 "Global": "Skills ±%",
-                "GlobalHint": "The global modifier applies only to skills. It adds to the individual modifier after specialization pricing. The maximum discount is 100%.",
-                "Modifier": "Cost adjustment after specialization. Enter −20 for a 20% discount or 10 for a 10% surcharge.",
+                "GlobalHint": "Adjusts all skill costs after specialization pricing. Enter −20 for a 20% discount or 10 for a 10% surcharge.",
                 "Target": "Target",
                 "Cost": "Plan cost",
                 "Next": "Cost of the next level above the selected target",
@@ -134,7 +133,7 @@
                 "Specialization": "Specialization",
                 "Empty": "No matching skills.",
                 "Reset": "Clear plan",
-                "Buy": "Confirm advancement",
+                "Buy": "Confirm",
                 "Confirm": "Spend {total} XP on the selected levels? Your balance will be {remaining} XP.",
                 "Stale": "Character data changed. The calculator has refreshed without spending XP."
             },

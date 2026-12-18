@@ -33,9 +33,7 @@ export class AdvancementPlanner extends HandlebarsApplicationMixin(ApplicationV2
       const input = root.querySelector(`[data-level="${row.path}"]`);
       input.disabled = row.base >= row.max;
       const line = input.closest(".xp-plan-row");
-      const modifier = line.querySelector("[data-percent]");
-      modifier.disabled = input.disabled;
-      return { row, input, line, modifier };
+      return { row, input, line };
     });
     const search = root.querySelector("[type=search]");
     const onlySpec = root.querySelector("[type=checkbox]");
@@ -62,13 +60,11 @@ export class AdvancementPlanner extends HandlebarsApplicationMixin(ApplicationV2
     const refresh = () => {
       const targets = new Map();
       const globalPercent = globalModifier.valueAsNumber;
-      let total = 0, valid = true;
+      let total = 0, valid = globalModifier.validity.valid;
       summary.replaceChildren();
-      for (const { row, input, line, modifier } of controls) {
+      for (const { row, input, line } of controls) {
         const level = input.valueAsNumber;
-        const percent = modifier.validity.valid && (row.attribute || globalModifier.validity.valid)
-          ? Math.max(-100, (row.attribute ? 0 : globalPercent) + modifier.valueAsNumber)
-          : NaN;
+        const percent = row.attribute ? 0 : globalPercent;
         const cost = advancementCost(this.actor, row, level, percent);
         const next = advancementCost(this.actor, row, level + 1, percent);
         line.querySelector("[data-cost]").textContent = cost ?? "—";
@@ -78,7 +74,7 @@ export class AdvancementPlanner extends HandlebarsApplicationMixin(ApplicationV2
         line.classList.toggle("planned", cost !== null && level > row.base);
         if (cost === null) { valid = false; continue; }
         if (level === row.base) continue;
-        targets.set(row.path, { level, percent });
+        targets.set(row.path, level);
         total += cost;
         const item = document.createElement("li");
         const label = percent ? `${row.label} (${percent > 0 ? "+" : ""}${percent}%)` : row.label;
@@ -96,7 +92,7 @@ export class AdvancementPlanner extends HandlebarsApplicationMixin(ApplicationV2
       balance.classList.toggle("debt", remaining < 0);
       root.querySelector("[data-warning]").hidden = remaining >= 0;
       submit.disabled = !valid || !targets.size || !!this.saving;
-      return { targets, total, remaining };
+      return { targets, total, remaining, globalPercent };
     };
     root.oninput = event => event.target.matches("input[type=number]") ? refresh() : filter();
     root.onclick = async event => {
@@ -108,13 +104,10 @@ export class AdvancementPlanner extends HandlebarsApplicationMixin(ApplicationV2
         refresh();
       } else if (button.hasAttribute("data-reset")) {
         globalModifier.value = 0;
-        for (const { input, row, modifier } of controls) {
-          input.value = row.base;
-          modifier.value = 0;
-        }
+        for (const { input, row } of controls) input.value = row.base;
         refresh();
       } else if (button === submit) {
-        const { targets, total, remaining } = refresh();
+        const { targets, total, remaining, globalPercent } = refresh();
         if (submit.disabled) return;
         this.saving = true;
         submit.disabled = true;
@@ -126,7 +119,7 @@ export class AdvancementPlanner extends HandlebarsApplicationMixin(ApplicationV2
             content: `<p>${confirm}</p><strong>${warning}</strong>`,
             classes: ["neuroshima"], rejectClose: false
           })) return;
-          if (await commitAdvancement(this.actor, snapshot, targets)) await this.close();
+          if (await commitAdvancement(this.actor, snapshot, targets, globalPercent)) await this.close();
           else {
             ui.notifications.warn(game.i18n.localize("NEUROSHIMA.XP.Plan.Stale"));
             this.saving = false;

@@ -125,8 +125,7 @@
                 "Title": "Kalkulator rozwoju",
                 "ShortTitle": "Kalkulator",
                 "Global": "Umiejętności ±%",
-                "GlobalHint": "Globalny modyfikator dotyczy tylko umiejętności. Sumuje się z indywidualnym modyfikatorem po uwzględnieniu specjalizacji. Maksymalna zniżka wynosi 100%.",
-                "Modifier": "Zmiana kosztu po uwzględnieniu specjalizacji. Wpisz −20 dla zniżki 20% lub 10 dla dopłaty 10%.",
+                "GlobalHint": "Zmienia koszt wszystkich umiejętności po uwzględnieniu specjalizacji. Wpisz −20 dla zniżki 20% lub 10 dla dopłaty 10%.",
                 "Target": "Cel",
                 "Cost": "Koszt planu",
                 "Next": "Koszt kolejnego poziomu powyżej wybranego celu",
@@ -137,7 +136,7 @@
                 "Specialization": "Specjalizacja",
                 "Empty": "Brak pasujących umiejętności.",
                 "Reset": "Wyczyść plan",
-                "Buy": "Zatwierdź rozwój",
+                "Buy": "Zatwierdź",
                 "Confirm": "Wydać {total} PD na wybrane poziomy? Saldo po zakupie wyniesie {remaining} PD.",
                 "Stale": "Dane postaci uległy zmianie. Odświeżono kalkulator bez wydawania PD."
             },

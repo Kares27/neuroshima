@@ -601,7 +601,7 @@
 .neuroshima .xp-plan {
     --plan-accent: var(--ns-paper-gold, #d2ae70);
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 10px;
     min-width: 760px;
     min-height: 430px;
@@ -673,10 +673,10 @@
 .xp-plan :is(h3, h4) { padding: 8px; }
 .xp-plan h4 { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
 .xp-plan h4 span { color: var(--plan-accent); }
-.xp-plan :is(h3, .xp-headings) { border-bottom: 2px solid var(--ns-text-accent); }
+.xp-plan :is(.xp-selection-header, .xp-headings) { border-bottom: 2px solid var(--ns-text-accent); }
 .xp-plan .xp-plan-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 34px 78px 46px 40px 48px;
+    grid-template-columns: minmax(0, 1fr) 38px 78px 45px 52px;
     align-items: center;
     gap: 3px;
     padding: 4px 7px;
@@ -693,7 +693,7 @@
     grid-template-columns: 22px 30px 22px;
     gap: 2px;
 }
-.xp-plan .xp-stepper :is(input, button), .xp-plan input[data-percent] {
+.xp-plan .xp-stepper :is(input, button) {
     width: 100%;
     min-width: 0;
     min-height: 0;
@@ -709,7 +709,7 @@
 .xp-plan input[type=number]::-webkit-inner-spin-button { appearance: none; }
 .xp-plan input[type=number]:invalid { border-color: var(--ns-text-accent); }
 .xp-plan button:disabled { opacity: 0.4; }
-.xp-plan :is(.xp-filters, footer, .xp-filters label) { display: flex; align-items: center; gap: 8px; }
+.xp-plan :is(.xp-filters, .xp-filters label) { display: flex; align-items: center; gap: 8px; }
 .xp-filters { padding: 7px; }
 .xp-filters label { flex: none; }
 .xp-filters input[type=search] { min-width: 0; flex: 1; }
@@ -717,9 +717,37 @@
 .xp-selection li { display: grid; grid-template-columns: 1fr auto 55px; gap: 6px; padding: 6px 8px; overflow-wrap: anywhere; }
 .xp-selection li span:last-child { text-align: right; color: var(--plan-accent); }
 .xp-plan p { margin: 12px; color: var(--ns-text-light); line-height: 1.5; }
-.xp-plan footer { justify-content: flex-end; }
-.xp-plan footer button { width: auto; padding: 0 14px; }
-.xp-plan footer [data-buy] { background: var(--ns-text-accent); color: #fff; }
+.xp-selection-header {
+    display: grid;
+    grid-template-columns: auto repeat(2, minmax(111px, 1fr));
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    background: var(--ns-bg-header);
+}
+.xp-selection-header h3 { padding: 0; background: transparent; }
+.xp-selection-header button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    height: 25px;
+    min-height: 0;
+    padding: 0 3px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.xp-selection-header button i { margin: 0; }
+.xp-selection-header [data-buy] {
+    background: var(--ns-paper-green, var(--ns-color-green-darker));
+    color: #fff;
+    border-color: var(--ns-color-green);
+}
+.xp-selection-header [data-buy]:enabled:hover { background: #32783b; }
+.xp-selection [data-warning] { padding: 6px 8px; }
 
 /* Skill rows */
 .neuroshima.sheet.actor .skill-table {
