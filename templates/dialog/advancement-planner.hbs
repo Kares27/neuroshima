@@ -1,0 +1,78 @@
+<div class="xp-plan">
+    {{#*inline "levelRow"}}
+    <div class="xp-plan-row">
+        <label>{{label}}</label>
+        <span>{{base}}</span>
+        <div class="xp-stepper">
+            <button type="button" data-step="-1" aria-label="− {{label}}">−</button>
+            <input type="number" data-level="{{path}}" min="{{base}}" max="{{max}}" step="1" value="{{base}}"
+                   aria-label="{{label}}" required>
+            <button type="button" data-step="1" aria-label="+ {{label}}">+</button>
+        </div>
+        <input type="number" data-percent min="-100" step="1" value="0" required
+               aria-label="{{label}} · {{localize 'NEUROSHIMA.Attributes.Modifier'}} (%)"
+               data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.Modifier'}}">
+        <span data-next></span>
+        <strong data-cost></strong>
+    </div>
+    {{/inline}}
+    {{#*inline "headings"}}
+    <div class="xp-plan-row xp-headings">
+        <span>{{localize title}}</span>
+        <span>{{localize "NEUROSHIMA.Attributes.Base"}}</span>
+        <span>{{localize "NEUROSHIMA.XP.Plan.Target"}}</span>
+        <span data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.Modifier'}}">±%</span>
+        <span data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.Next'}}">+1</span>
+        <span>{{localize "NEUROSHIMA.XP.Dialog.CostLabel"}}</span>
+    </div>
+    {{/inline}}
+    <header class="xp-budget">
+        <div><i class="fa-solid fa-calculator"></i> {{name}} · {{localize "NEUROSHIMA.XP.Unit"}}</div>
+        <div>{{localize "NEUROSHIMA.XP.Current"}}<strong>{{current}}</strong></div>
+        <div>{{localize "NEUROSHIMA.XP.Spent"}}<strong>{{spent}}</strong></div>
+        <div>{{localize "NEUROSHIMA.XP.Total"}}<strong>{{total}}</strong></div>
+        <div data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.GlobalHint'}}">
+            <label>{{localize "NEUROSHIMA.XP.Plan.Global"}}
+                <input type="number" data-global-percent min="-100" step="1" value="0" required>
+            </label>
+        </div>
+        <div>{{localize "NEUROSHIMA.XP.Plan.Cost"}}<strong data-total></strong></div>
+        <div>{{localize "NEUROSHIMA.XP.Dialog.AfterTransaction"}}<strong data-balance></strong></div>
+    </header>
+    <div class="xp-plan-columns">
+        <div class="xp-plan-side">
+            <section>
+                {{> headings title="NEUROSHIMA.Tabs.Attributes"}}
+                {{#each attributes}}{{> levelRow}}{{/each}}
+            </section>
+            <section class="xp-selection">
+                <h3>{{localize "NEUROSHIMA.XP.Plan.Selection"}}</h3>
+                <p data-empty>{{localize "NEUROSHIMA.XP.Plan.Hint"}}</p>
+                <ul data-summary></ul>
+            </section>
+        </div>
+        <section class="xp-skill-list">
+            <div class="xp-filters">
+                <input type="search" placeholder="{{localize 'NEUROSHIMA.XP.Plan.Search'}}" aria-label="{{localize 'NEUROSHIMA.XP.Plan.Search'}}">
+                <label><input type="checkbox"> {{localize "NEUROSHIMA.XP.Plan.Specialized"}}</label>
+            </div>
+            {{> headings title="NEUROSHIMA.Tabs.Skills"}}
+            <div class="xp-groups">
+                {{#each groups}}
+                <div class="xp-skill-group {{#if specialized}}specialized{{/if}}">
+                    <h4>{{attribute}} · {{label}}
+                        {{#if specialized}}<span><i class="fa-solid fa-star"></i> {{localize "NEUROSHIMA.XP.Plan.Specialization"}}</span>{{/if}}
+                    </h4>
+                    {{#each skills}}{{> levelRow}}{{/each}}
+                </div>
+                {{/each}}
+                <p data-no-results hidden>{{localize "NEUROSHIMA.XP.Plan.Empty"}}</p>
+            </div>
+        </section>
+    </div>
+    <footer>
+        <strong data-warning hidden>{{localize "NEUROSHIMA.XP.Dialog.DebtWarning"}}</strong>
+        <button type="button" data-reset><i class="fa-solid fa-rotate-left"></i>{{localize "NEUROSHIMA.XP.Plan.Reset"}}</button>
+        <button type="button" data-buy disabled><i class="fa-solid fa-check"></i>{{localize "NEUROSHIMA.XP.Plan.Buy"}}</button>
+    </footer>
+</div>

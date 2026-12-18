@@ -1,5 +1,149 @@
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 import { NEUROSHIMA } from "../../config.js";
+import { advancementSnapshot, advancementCost, commitAdvancement } from "../../helpers/xp.js";
+
+/** Keep proposed levels in the window until the owner confirms the purchase. */
+export class AdvancementPlanner extends HandlebarsApplicationMixin(ApplicationV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["neuroshima", "advancement-planner"],
+    window: { title: "NEUROSHIMA.XP.Plan.Title", resizable: true },
+    position: { width: 900, height: 690 }
+  };
+
+  static PARTS = {
+    plan: { template: "systems/neuroshima/templates/dialog/advancement-planner.hbs" }
+  };
+
+  constructor(actor) {
+    super();
+    this.actor = actor;
+  }
+
+  async _prepareContext() {
+    this.snapshot = advancementSnapshot(this.actor);
+    return { ...this.snapshot, name: this.actor.name };
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    const root = this.element.querySelector(".xp-plan");
+    const snapshot = this.snapshot;
+    const rows = [...context.attributes, ...context.groups.flatMap(group => group.skills)];
+    const controls = rows.map(row => {
+      const input = root.querySelector(`[data-level="${row.path}"]`);
+      input.disabled = row.base >= row.max;
+      const line = input.closest(".xp-plan-row");
+      const modifier = line.querySelector("[data-percent]");
+      modifier.disabled = input.disabled;
+      return { row, input, line, modifier };
+    });
+    const search = root.querySelector("[type=search]");
+    const onlySpec = root.querySelector("[type=checkbox]");
+    const submit = root.querySelector("[data-buy]");
+    const summary = root.querySelector("[data-summary]");
+    const balance = root.querySelector("[data-balance]");
+    const globalModifier = root.querySelector("[data-global-percent]");
+    const filter = () => {
+      const query = search.value.trim().toLocaleLowerCase();
+      let any = false;
+      for (const group of root.querySelectorAll(".xp-skill-group")) {
+        const match = group.querySelector("h4").textContent.toLocaleLowerCase().includes(query);
+        const allowed = !onlySpec.checked || group.classList.contains("specialized");
+        let visible = false;
+        for (const row of group.querySelectorAll(".xp-plan-row")) {
+          row.hidden = !allowed || !(match || row.querySelector("label").textContent.toLocaleLowerCase().includes(query));
+          visible ||= !row.hidden;
+        }
+        group.hidden = !visible;
+        any ||= visible;
+      }
+      root.querySelector("[data-no-results]").hidden = any;
+    };
+    const refresh = () => {
+      const targets = new Map();
+      const globalPercent = globalModifier.valueAsNumber;
+      let total = 0, valid = true;
+      summary.replaceChildren();
+      for (const { row, input, line, modifier } of controls) {
+        const level = input.valueAsNumber;
+        const percent = modifier.validity.valid && (row.attribute || globalModifier.validity.valid)
+          ? Math.max(-100, (row.attribute ? 0 : globalPercent) + modifier.valueAsNumber)
+          : NaN;
+        const cost = advancementCost(this.actor, row, level, percent);
+        const next = advancementCost(this.actor, row, level + 1, percent);
+        line.querySelector("[data-cost]").textContent = cost ?? "—";
+        line.querySelector("[data-next]").textContent = next === null || cost === null ? "—" : next - cost;
+        line.querySelector("[data-step='-1']").disabled = !(level > row.base);
+        line.querySelector("[data-step='1']").disabled = !(level < row.max);
+        line.classList.toggle("planned", cost !== null && level > row.base);
+        if (cost === null) { valid = false; continue; }
+        if (level === row.base) continue;
+        targets.set(row.path, { level, percent });
+        total += cost;
+        const item = document.createElement("li");
+        const label = percent ? `${row.label} (${percent > 0 ? "+" : ""}${percent}%)` : row.label;
+        for (const value of [label, `${row.base} → ${level}`, cost]) {
+          const cell = document.createElement("span");
+          cell.textContent = value;
+          item.append(cell);
+        }
+        summary.append(item);
+      }
+      const remaining = context.current - total;
+      root.querySelector("[data-empty]").hidden = targets.size > 0;
+      root.querySelector("[data-total]").textContent = total;
+      balance.textContent = remaining;
+      balance.classList.toggle("debt", remaining < 0);
+      root.querySelector("[data-warning]").hidden = remaining >= 0;
+      submit.disabled = !valid || !targets.size || !!this.saving;
+      return { targets, total, remaining };
+    };
+    root.oninput = event => event.target.matches("input[type=number]") ? refresh() : filter();
+    root.onclick = async event => {
+      const button = event.target.closest("button");
+      if (!button || this.saving) return;
+      if (button.dataset.step) {
+        const input = button.closest(".xp-plan-row").querySelector("input");
+        input.stepUp(Number(button.dataset.step));
+        refresh();
+      } else if (button.hasAttribute("data-reset")) {
+        globalModifier.value = 0;
+        for (const { input, row, modifier } of controls) {
+          input.value = row.base;
+          modifier.value = 0;
+        }
+        refresh();
+      } else if (button === submit) {
+        const { targets, total, remaining } = refresh();
+        if (submit.disabled) return;
+        this.saving = true;
+        submit.disabled = true;
+        try {
+          const confirm = game.i18n.format("NEUROSHIMA.XP.Plan.Confirm", { total, remaining });
+          const warning = remaining < 0 ? game.i18n.localize("NEUROSHIMA.XP.Dialog.DebtWarning") : "";
+          if (!await foundry.applications.api.DialogV2.confirm({
+            window: { title: game.i18n.localize("NEUROSHIMA.XP.Plan.Title") },
+            content: `<p>${confirm}</p><strong>${warning}</strong>`,
+            classes: ["neuroshima"], rejectClose: false
+          })) return;
+          if (await commitAdvancement(this.actor, snapshot, targets)) await this.close();
+          else {
+            ui.notifications.warn(game.i18n.localize("NEUROSHIMA.XP.Plan.Stale"));
+            this.saving = false;
+            if (this.actor.isOwner) await this.render();
+            else await this.close();
+          }
+        } catch (error) {
+          ui.notifications.error(error.message);
+        } finally {
+          this.saving = false;
+          if (root.isConnected) refresh();
+        }
+      }
+    };
+    refresh();
+  }
+}
 
 export class AmmunitionLoadingDialog {
   static async wait({ ammo, magazine }) {

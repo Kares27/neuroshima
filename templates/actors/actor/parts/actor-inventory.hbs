@@ -7,12 +7,13 @@
         {{#if enableEncumbrance}}
         <div class="encumbrance-bar-container">
             <div class="encumbrance-label">
-                <i class="fas fa-weight-hanging" style="color: {{system.encumbrance.color}};"></i>
+                <i class="fas fa-weight-hanging" style="color: {{system.encumbrance.color}};" role="img"
+                   data-tooltip="{{localize 'NEUROSHIMA.Encumbrance'}}" aria-label="{{localize 'NEUROSHIMA.Encumbrance'}}"></i>
                 {{#if inventoryMaxLoadEditable}}
-                <span>{{localize "NEUROSHIMA.Encumbrance"}}: {{system.encumbrance.value}} /</span>
+                <span>{{system.encumbrance.value}} /</span>
                 <input type="number" name="system.maxLoad" value="{{system.maxLoad}}" min="0" step="1" class="encumbrance-maxload-input" title="{{localize 'NEUROSHIMA.HomeBase.MaxLoad'}}"> kg
                 {{else}}
-                <span>{{localize "NEUROSHIMA.Encumbrance"}}: {{system.encumbrance.value}} / {{system.encumbrance.max}} kg</span>
+                <span>{{system.encumbrance.value}} / {{system.encumbrance.max}} kg</span>
                 {{/if}}
             </div>
             <div class="encumbrance-bar">

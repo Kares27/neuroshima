@@ -37,11 +37,15 @@
                                aria-label="{{localize 'NEUROSHIMA.Vehicle.FuelMax'}}" data-tooltip="{{localize 'NEUROSHIMA.Vehicle.FuelMax'}}"/>
                     </div>
                 </div>
-                <label class="header-field">
-                    <span class="header-field-label">{{localize "NEUROSHIMA.Vehicle.FuelCapacity"}}</span>
-                    <progress class="fuel-gauge" value="{{vehicleFuel.value}}" max="{{vehicleFuel.max}}"
-                              data-tooltip="{{system.fuel.value}} / {{vehicleFuel.max}}"></progress>
-                </label>
+                <div class="header-field fuel-gauge" data-state="{{vehicleFuel.state}}" role="meter"
+                     aria-label="{{localize 'NEUROSHIMA.Vehicle.FuelCapacity'}}" aria-valuenow="{{vehicleFuel.percent}}"
+                     aria-valuemin="0" aria-valuemax="100" data-tooltip="{{vehicleFuel.value}} / {{vehicleFuel.max}}">
+                    <span class="header-field-label">
+                        <i class="fa-solid fa-gas-pump" aria-hidden="true"></i>
+                        <span>{{vehicleFuel.percent}}%</span>
+                    </span>
+                    <div class="fuel-track" style="--fuel-fill: {{vehicleFuel.percent}}%"></div>
+                </div>
             </div>
         </div>
     </div>

@@ -7048,7 +7048,7 @@ console.<span class="fn">log</span>(<span class="var">diceRoll</span>.total);
   <ul style="margin: 0.3rem 0 0.8rem 1.4rem;">
     <li><strong>Bypass</strong> (domyślny) — bezpośrednio tworzy ranę z karą z konfiguracji. Bez pancerza, bez testu bólu, bez hooków.</li>
     <li><code>penaltyOverride</code> — jak bypass, ale z dokładną podaną karą %.</li>
-    <li><code>withPainResistance: true</code> — przeprowadza test 3k20, tworzy ranę z karą zależną od wyniku, raport w chacie. K/sK = automatyczna kara 160%.</li>
+    <li><code>withPainResistance: true</code> — przeprowadza test 3k20, tworzy ranę z karą zależną od wyniku i wyświetla raport na czacie. Dla postaci i BN kary za rany oraz siniaki ustala MG w ustawieniach leczenia. K/sK nakłada stałą karę bez testu (domyślnie 160%). Przerzut zachowuje progi z pierwszego rzutu.</li>
     <li><code>withHooks: true</code> — odpala hook <code>"applyDamage"</code> przed tworzeniem ran; skrypty mogą ustawić <code>wound.forceSkip = true</code>.</li>
     <li><code>wounds[]</code> — batch: wiele ran naraz (używane przez <code>applyDamageToActor</code>).</li>
   </ul>

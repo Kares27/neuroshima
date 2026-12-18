@@ -11,9 +11,7 @@
         <fieldset class="config-section">
             <legend>{{localize "NEUROSHIMA.Vehicle.DurabilityTest"}}</legend>
             <p class="notes">{{localize "NEUROSHIMA.Settings.VehicleConfig.DurabilityOrder"}}</p>
-            {{#each damageProfiles as |profile|}}
             <table class="vehicle-durability-table">
-                <caption>{{localize profile.label}}</caption>
                 <colgroup><col></colgroup>
                 <colgroup span="2"></colgroup>
                 <colgroup span="2"></colgroup>
@@ -31,22 +29,21 @@
                     </tr>
                 </thead>
                 <tbody>
-                    {{#each profile.rows as |row|}}
+                    {{#each damageRows as |row|}}
                     <tr>
                         <th scope="row">{{localize row.label}}</th>
-                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.agilityPenaltyPassed" value="{{row.agilityPenaltyPassed}}"
+                        <td><input type="number" name="durability.{{row.type}}.agilityPenaltyPassed" value="{{row.agilityPenaltyPassed}}"
                                    min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.AgilityPenalty'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestPassed'}}"></td>
-                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.agilityPenaltyFailed" value="{{row.agilityPenaltyFailed}}"
+                        <td><input type="number" name="durability.{{row.type}}.agilityPenaltyFailed" value="{{row.agilityPenaltyFailed}}"
                                    min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.AgilityPenalty'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestFailed'}}"></td>
-                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.sprawnoscPassed" value="{{row.sprawnoscPassed}}"
+                        <td><input type="number" name="durability.{{row.type}}.sprawnoscPassed" value="{{row.sprawnoscPassed}}"
                                    min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.EfficiencyLoss'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestPassed'}}"></td>
-                        <td><input type="number" name="durability.{{profile.scale}}.{{row.type}}.sprawnoscFailed" value="{{row.sprawnoscFailed}}"
+                        <td><input type="number" name="durability.{{row.type}}.sprawnoscFailed" value="{{row.sprawnoscFailed}}"
                                    min="0" step="1" data-dtype="Number" aria-label="{{localize row.label}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.EfficiencyLoss'}} · {{localize 'NEUROSHIMA.Settings.VehicleConfig.TestFailed'}}"></td>
                     </tr>
                     {{/each}}
                 </tbody>
             </table>
-            {{/each}}
         </fieldset>
     </div>
     <footer class="sheet-footer flexrow">

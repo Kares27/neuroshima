@@ -236,22 +236,20 @@ export const NEUROSHIMA = {
         }
     },
     /** Vehicle-specific damage types (Efficiency/Sprawnosc reduction) */
-    vehicleDamageTypes: {
-        "VL": "NEUROSHIMA.Vehicle.DamageType.Light",
-        "VC": "NEUROSHIMA.Vehicle.DamageType.Heavy",
-        "VK": "NEUROSHIMA.Vehicle.DamageType.Critical"
+    get vehicleDamageTypes() {
+        return Object.fromEntries(Object.entries(this.vehicleDamageConfiguration).map(([type, { label }]) => [type, label]));
     },
-    /**
-     * Vehicle damage configuration.
-     * Values determined by durability test result:
-     *  - passed:  Durability (Wytrzymalosc) test passed → half value
-     *  - failed:  Durability (Wytrzymalosc) test failed → full value
-     * VK (Critical) is always full, no agility penalty.
-     */
+    /** Default vehicle penalties for each outcome of the Durability test. */
     vehicleDamageConfiguration: {
+        "VD": {
+            label:                "NEUROSHIMA.Vehicle.DamageType.Graze",
+            sprawnoscFailed:      1,
+            sprawnoscPassed:      0,
+            agilityPenaltyFailed: 5,
+            agilityPenaltyPassed: 0
+        },
         "VL": {
             label:                "NEUROSHIMA.Vehicle.DamageType.Light",
-            damagePoints:         1,
             sprawnoscFailed:      2,
             sprawnoscPassed:      1,
             agilityPenaltyFailed: 20,
@@ -259,7 +257,6 @@ export const NEUROSHIMA = {
         },
         "VC": {
             label:                "NEUROSHIMA.Vehicle.DamageType.Heavy",
-            damagePoints:         2,
             sprawnoscFailed:      4,
             sprawnoscPassed:      2,
             agilityPenaltyFailed: 40,
@@ -267,11 +264,10 @@ export const NEUROSHIMA = {
         },
         "VK": {
             label:                "NEUROSHIMA.Vehicle.DamageType.Critical",
-            damagePoints:         3,
             sprawnoscFailed:      6,
             sprawnoscPassed:      6,
-            agilityPenaltyFailed: 0,
-            agilityPenaltyPassed: 0
+            agilityPenaltyFailed: 60,
+            agilityPenaltyPassed: 30
         }
     },
     weaponSubtypes: {
@@ -343,39 +339,48 @@ export const NEUROSHIMA = {
     ]
 };
 
-export const UNIFIED_VEHICLE_DAMAGE_CONFIGURATION = {
-    VD: {
-        label: "NEUROSHIMA.Damage.Full.D",
-        sprawnoscPassed: 0,
-        sprawnoscFailed: 1,
-        agilityPenaltyPassed: 0,
-        agilityPenaltyFailed: 5
-    },
-    ...NEUROSHIMA.vehicleDamageConfiguration,
-    VK: {
-        ...NEUROSHIMA.vehicleDamageConfiguration.VK,
-        agilityPenaltyPassed: 30,
-        agilityPenaltyFailed: 60
-    }
-};
+function painPenaltyRow(settings, type) {
+    return NEUROSHIMA.woundConfiguration[type].penalties.map((fallback, index) => {
+        const value = settings?.[type]?.[index];
+        return Number.isSafeInteger(value) && value >= 0 ? value : fallback;
+    });
+}
 
-export const VEHICLE_DAMAGE_PROFILES = {
-    legacy: NEUROSHIMA.vehicleDamageConfiguration,
-    unified: UNIFIED_VEHICLE_DAMAGE_CONFIGURATION
+/** Resolve the percentage for each outcome. Critical wounds have no roll. */
+export function normalizePainPenalties(settings = {}) {
+    return Object.fromEntries(["D", "L", "C", "K"].map(type => [type, painPenaltyRow(settings, type)]));
+}
+
+/** Characters and NPCs share penalties for wounds and matching bruises. */
+export function getPainPenalties(actor, damageType) {
+    const wound = NEUROSHIMA.woundConfiguration[damageType];
+    if (!wound || !["character", "npc"].includes(actor.type)) return wound?.penalties;
+    const settings = game.settings.get("neuroshima", "painPenalties");
+    return painPenaltyRow(settings, damageType.replace(/^s/, ""));
+}
+
+/** Original vehicle rules have no graze or critical agility penalty. */
+export const LEGACY_VEHICLE_RESULTS = {
+    VL: NEUROSHIMA.vehicleDamageConfiguration.VL,
+    VC: NEUROSHIMA.vehicleDamageConfiguration.VC,
+    VK: { ...NEUROSHIMA.vehicleDamageConfiguration.VK, agilityPenaltyPassed: 0, agilityPenaltyFailed: 0 }
 };
 
 const VEHICLE_DURABILITY_FIELDS = [
     "agilityPenaltyPassed", "agilityPenaltyFailed", "sprawnoscPassed", "sprawnoscFailed"
 ];
 
-/** Fill in unspecified durability outcomes using the defaults of each damage scale. */
+/** Only the four-tier vehicle table is editable. */
 export function normalizeVehicleDurabilityResults(settings) {
-    return Object.fromEntries(Object.entries(VEHICLE_DAMAGE_PROFILES).map(([scale, config]) => [
-        scale, Object.fromEntries(Object.entries(config).map(([type, defaults]) => [
-            type, Object.fromEntries(VEHICLE_DURABILITY_FIELDS.map(field => {
-                const value = settings?.[scale]?.[type]?.[field];
-                return [field, Number.isSafeInteger(value) && value >= 0 ? value : defaults[field]];
-            }))
-        ]))
-    ]));
+    const table = Object.fromEntries(Object.entries(NEUROSHIMA.vehicleDamageConfiguration).map(([type, defaults]) => {
+        const row = settings?.[type] ?? settings?.unified?.[type];
+        const outcomes = Object.fromEntries(VEHICLE_DURABILITY_FIELDS.map(field => {
+            const value = row?.[field];
+            return [field, Number.isSafeInteger(value) && value >= 0 ? value : defaults[field]];
+        }));
+        return [type, outcomes];
+    }));
+    // Keep previously edited three-tier values recoverable without applying them to either scale.
+    if (settings?.legacy) table.legacy = settings.legacy;
+    return table;
 }

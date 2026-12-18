@@ -1,4 +1,4 @@
-import { VEHICLE_DAMAGE_PROFILES, normalizeVehicleDurabilityResults } from "../../config.js";
+import { NEUROSHIMA, normalizeVehicleDurabilityResults } from "../../config.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -12,7 +12,8 @@ export class VehicleConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         form: {
             async handler(_event, _form, formData) {
                 const { unifiedVehicleDamage, durability } = foundry.utils.expandObject(formData.object);
-                await game.settings.set("neuroshima", "vehicleDurabilityResults", normalizeVehicleDurabilityResults(durability));
+                const { legacy } = game.settings.get("neuroshima", "vehicleDurabilityResults");
+                await game.settings.set("neuroshima", "vehicleDurabilityResults", normalizeVehicleDurabilityResults({ ...durability, legacy }));
                 await game.settings.set("neuroshima", "unifiedVehicleDamage", unifiedVehicleDamage === true);
             },
             closeOnSubmit: true
@@ -24,12 +25,12 @@ export class VehicleConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     };
 
     async _prepareContext() {
-        const durability = normalizeVehicleDurabilityResults(game.settings.get("neuroshima", "vehicleDurabilityResults"));
-        const damageProfiles = Object.entries(VEHICLE_DAMAGE_PROFILES).map(([scale, config]) => ({
-            scale,
-            label: scale === "unified" ? "NEUROSHIMA.Settings.VehicleConfig.UnifiedScale" : "NEUROSHIMA.Settings.VehicleConfig.LegacyScale",
-            rows: Object.entries(config).map(([type, { label }]) => ({ type, label, ...durability[scale][type] }))
-        }));
-        return { unifiedVehicleDamage: game.settings.get("neuroshima", "unifiedVehicleDamage"), damageProfiles };
+        const unifiedVehicleDamage = game.settings.get("neuroshima", "unifiedVehicleDamage");
+        const durability = normalizeVehicleDurabilityResults(
+            game.settings.get("neuroshima", "vehicleDurabilityResults")
+        );
+        const damageRows = Object.entries(NEUROSHIMA.vehicleDamageTypes)
+            .map(([type, label]) => ({ type, label, ...durability[type] }));
+        return { unifiedVehicleDamage, damageRows };
     }
 }

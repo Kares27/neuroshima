@@ -121,6 +121,26 @@
         "XP": {
             "Label": "Doświadczenie",
             "Unit": "PD",
+            "Plan": {
+                "Title": "Kalkulator rozwoju",
+                "ShortTitle": "Kalkulator",
+                "Global": "Umiejętności ±%",
+                "GlobalHint": "Globalny modyfikator dotyczy tylko umiejętności. Sumuje się z indywidualnym modyfikatorem po uwzględnieniu specjalizacji. Maksymalna zniżka wynosi 100%.",
+                "Modifier": "Zmiana kosztu po uwzględnieniu specjalizacji. Wpisz −20 dla zniżki 20% lub 10 dla dopłaty 10%.",
+                "Target": "Cel",
+                "Cost": "Koszt planu",
+                "Next": "Koszt kolejnego poziomu powyżej wybranego celu",
+                "Selection": "Planowane zmiany",
+                "Hint": "Ustaw docelowe poziomy przyciskami − i + lub wpisz liczbę. Koszty liczymy od wartości bazowych, bez premii z efektów. Do zatwierdzenia planu karta pozostaje bez zmian.",
+                "Search": "Szukaj umiejętności lub grupy",
+                "Specialized": "Tylko specjalizacje",
+                "Specialization": "Specjalizacja",
+                "Empty": "Brak pasujących umiejętności.",
+                "Reset": "Wyczyść plan",
+                "Buy": "Zatwierdź rozwój",
+                "Confirm": "Wydać {total} PD na wybrane poziomy? Saldo po zakupie wyniesie {remaining} PD.",
+                "Stale": "Dane postaci uległy zmianie. Odświeżono kalkulator bez wydawania PD."
+            },
             "Current": "Obecne",
             "Spent": "Wydane",
             "Total": "Razem",
@@ -403,9 +423,7 @@
             "Luck": "Fart",
             "Masterful": "Mistrzowski",
             "Grandmasterful": "Arcymistrzowski",
-            "Impossible": "Niemożliwy",
-            "ShowMore": "Pokaż progi trudności",
-            "ShowLess": "Ukryj progi trudności"
+            "Impossible": "Niemożliwy"
         },
         "VehicleMod": {
             "Mounted": "Zamontowana",
@@ -487,7 +505,7 @@
             "Failed": "Niezdane",
             "Reduced": "Zredukowane",
             "Critical": "Krytyczne",
-            "CriticalAutomatic": "Rana krytyczna — automatycznie 160% kary (brak testu)"
+            "CriticalAutomatic": "Stała kara bez testu"
         },
         "Wound": {
             "TotalPenalty": "Suma Kar",
@@ -613,9 +631,7 @@
                 "Hint": "Ustaw zasady otrzymywania uszkodzeń przez pojazdy.",
                 "UnifiedDamage": "Używaj skali obrażeń postaci",
                 "UnifiedDamageHint": "Pojazd może otrzymać draśnięcia oraz lekkie, ciężkie i krytyczne uszkodzenia. Trafienie redukuje pancerz lokacji. Sam pojazd nie otrzymuje dodatkowej redukcji.",
-                "DurabilityOrder": "Wpisz wysokość kar dla każdego wyniku testu. Wartość 0 oznacza brak kary.",
-                "LegacyScale": "Skala obrażeń pojazdu",
-                "UnifiedScale": "Skala obrażeń postaci",
+                "DurabilityOrder": "Tabela obowiązuje po włączeniu skali obrażeń postaci. Po wyłączeniu tej opcji pojazdy korzystają ze standardowych kar. Wartość 0 oznacza brak kary.",
                 "AgilityPenalty": "Kara do Zwrotności (%)",
                 "EfficiencyLoss": "Utrata Sprawności",
                 "TestPassed": "Sukces",
@@ -853,8 +869,10 @@
                 "Label": "Skonfiguruj Leczenie",
                 "Hint": "Otwiera menu konfiguracji bazowych trudności testów leczenia dla każdego typu obrażenia.",
                 "Description": "Tutaj możesz ustawić bazową trudność testu leczenia dla każdego typu obrażenia. Te ustawienia będą użyte w dialogu leczenia.",
-                "DamageTypeDifficulties": "Bazowe Trudności Leczenia",
-                "DifficultyHelp": "Wybierz poziom trudności, który będzie używany jako domyślny dla każdego typu obrażenia.",
+                "DamageTypeDifficulties": "Skala obrażeń postaci",
+                "DifficultyHelp": "Ustaw bazową trudność leczenia dla każdego rodzaju rany.",
+                "PainPenalties": "Kary za rany — Odporność na ból",
+                "PainHelp": "Kary dotyczą ran i siniaków postaci oraz BN. Obrażenia krytyczne nakładają stałą karę bez testu.",
                 "Saved": "Ustawienia leczenia zostały zapisane."
             },
             "HealingDifficulties": {
@@ -2096,6 +2114,7 @@
             "DamageAgilityPenaltyAbbr": "Zwr.%",
             "DamageType": {
                 "Label":    "Typ uszkodzenia",
+                "Graze":    "Draśnięcie",
                 "Light":    "Lekkie",
                 "Heavy":    "Ciężkie",
                 "Critical": "Krytyczne"

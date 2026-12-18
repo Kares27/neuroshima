@@ -1,18 +1,8 @@
-import { NEUROSHIMA } from "../../config.js";
+import { NEUROSHIMA, normalizePainPenalties } from "../../config.js";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
-/**
- * PHASE 3 - SETTINGS & CONFIGURATION SYSTEM
- * Application V2 for configuring healing-related settings using Foundry V13 API
- * Allows configuration of:
- * - Default healing test difficulties for each damage type (D/L/C/K)
- * - Patient card version (simple/extended)
- * 
- * Default difficulty values:
- * - Grazes and light wounds: Average
- * - Heavy and critical wounds: Problematic
- */
+/** Configure treatment and pain resistance for the world. */
 export class HealingConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     /** @inheritdoc */
     static DEFAULT_OPTIONS = {
@@ -25,7 +15,7 @@ export class HealingConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         },
         position: {
             width: 500,
-            height: 600
+            height: 760
         },
         form: {
             handler: async function(event, form, formData) {
@@ -66,6 +56,7 @@ export class HealingConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             "extended": game.i18n.localize("NEUROSHIMA.Settings.PatientCardVersion.Extended")
         };
 
+        const painPenalties = normalizePainPenalties(game.settings.get("neuroshima", "painPenalties"));
         return {
             config: {
                 healingDifficulties: healingDifficulties,
@@ -73,12 +64,10 @@ export class HealingConfig extends HandlebarsApplicationMixin(ApplicationV2) {
                 allowRepeatedHealing: allowRepeatedHealing,
                 healingScriptModifierOnFailure: healingScriptModifierOnFailure
             },
-            damageTypes: [
-                { key: "D", label: game.i18n.localize("NEUROSHIMA.Damage.Full.D"), abbr: "D" },
-                { key: "L", label: game.i18n.localize("NEUROSHIMA.Damage.Full.L"), abbr: "L" },
-                { key: "C", label: game.i18n.localize("NEUROSHIMA.Damage.Full.C"), abbr: "C" },
-                { key: "K", label: game.i18n.localize("NEUROSHIMA.Damage.Full.K"), abbr: "K" }
-            ],
+            damageTypes: Object.entries(painPenalties).map(([key, penalties]) => ({
+                key, label: game.i18n.localize(NEUROSHIMA.woundConfiguration[key].fullLabel),
+                penalties, fixed: penalties.length === 1
+            })),
             difficultyOptions: difficultyOptions,
             patientCardOptions: patientCardOptions
         };
@@ -97,6 +86,13 @@ export class HealingConfig extends HandlebarsApplicationMixin(ApplicationV2) {
         game.neuroshima.log("Is GM:", game.user.isGM);
         
         try {
+            const painPenalties = normalizePainPenalties(game.settings.get("neuroshima", "painPenalties"));
+            for (const [type, values] of Object.entries(painPenalties)) {
+                painPenalties[type] = values.map((value, index) => {
+                    const input = data[`pain-${type}-${index}`];
+                    return input == null || input === "" ? value : Number(input);
+                });
+            }
             const healingDifficulties = {
                 "D": String(data["difficulty-D"] || "average"),
                 "L": String(data["difficulty-L"] || "average"),
@@ -116,6 +112,7 @@ export class HealingConfig extends HandlebarsApplicationMixin(ApplicationV2) {
             });
             
             const updates = [
+                game.settings.set("neuroshima", "painPenalties", normalizePainPenalties(painPenalties)),
                 game.settings.set("neuroshima", "healingDifficulties", healingDifficulties),
                 game.settings.set("neuroshima", "patientCardVersion", patientCardVersion),
                 game.settings.set("neuroshima", "allowRepeatedHealing", allowRepeatedHealing),

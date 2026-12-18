@@ -537,45 +537,8 @@
     font-weight: bold;
 }
 
-/* Difficulty Toggle */
-.neuroshima.sheet.actor .toggle-cell {
-    padding: 0 !important;
-}
-
-.neuroshima.sheet.actor .difficulties-toggle-wrapper {
-    margin-top: 0;
-}
-
-.neuroshima.sheet.actor .toggle-difficulties-btn {
-    width: 100%;
-    background: var(--ns-bg-input);
-    border: none;
-    font-size: 0.8em;
-    font-weight: bold;
-    text-transform: uppercase;
-    cursor: pointer;
-    padding: 3px 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-}
-
-.neuroshima.sheet.actor .toggle-difficulties-btn:hover {
-    background: var(--ns-bg-header);
-    color: red;
-}
-
-.neuroshima.sheet.actor .difficulties-table table {
-    margin: 2px 0;
-}
-
 .neuroshima.sheet.actor .attributes-table {
     margin-bottom: 0;
-}
-
-.neuroshima.sheet.actor .skill-table {
-    margin-top: 0;
 }
 
 .neuroshima.sheet.actor .attribute-matrix table {
@@ -583,7 +546,8 @@
     margin: 4px 0 2px;
 }
 .neuroshima.sheet.actor .attribute-matrix :is(th, input) { font-family: 'SpecialElite', serif; }
-.neuroshima.sheet.actor .attribute-matrix .label-column { width: 8em; font-size: 0.85em; }
+.neuroshima.sheet.actor .attribute-matrix :is(th, td) { padding-block: 2px; }
+.neuroshima.sheet.actor .attribute-matrix .label-column { width: 100px; font-size: 0.85em; }
 .neuroshima.sheet.actor .attribute-matrix input { min-width: 0; }
 .neuroshima.sheet.actor .attribute-matrix .attribute-total-row th { background: var(--ns-bg-header); }
 
@@ -601,24 +565,166 @@
     cursor: help;
 }
 
-.neuroshima.sheet.actor .difficulty-row td {
-    font-size: 0.9em;
-    background: var(--ns-bg-panel);
-}
-
-.neuroshima.sheet.actor .difficulty-row:hover td {
-    background: rgba(255, 0, 0, 0.1);
-}
-
 .neuroshima.sheet.actor .tab.inventory {
     flex: 1;
     overflow-y: auto;
     padding-right: 5px;
 }
 
+/* Advancement planner */
+.neuroshima.sheet.actor button.open-advancement {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 100%;
+    height: 20px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    font: bold 11px/1 'SpecialElite', serif;
+    background: transparent;
+    color: var(--ns-text-header);
+    border: 0;
+}
+
+.neuroshima.sheet.actor .open-advancement i { margin: 0; font-size: 13px; }
+.neuroshima.sheet.actor .open-advancement:is(:hover, :focus-visible) {
+    color: var(--ns-paper-gold, #d2ae70);
+}
+
+.neuroshima.advancement-planner .window-content {
+    background: var(--ns-bg-sheet);
+    overflow: auto;
+}
+
+.neuroshima .xp-plan {
+    --plan-accent: var(--ns-paper-gold, #d2ae70);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    min-width: 760px;
+    min-height: 430px;
+    height: 100%;
+    color: var(--ns-text-main);
+    font: 13px/1.3 'SpecialElite', serif;
+}
+
+.xp-plan [hidden] { display: none !important; }
+.xp-plan :is(button, input) { font: inherit; color: inherit; }
+.xp-plan :is(section, .xp-budget) {
+    min-height: 0;
+    border: 1px solid var(--ns-border-main);
+    border-radius: 4px;
+    background: var(--ns-bg-panel);
+    overflow: hidden;
+}
+
+.xp-plan .xp-budget {
+    display: grid;
+    grid-template-columns: minmax(120px, 1.6fr) repeat(3, 1fr) 1.2fr 1.25fr 1.4fr;
+    align-items: center;
+    text-align: center;
+    padding-block: 5px;
+    font-size: 12px;
+    background: var(--ns-bg-header);
+}
+.xp-budget > div { padding: 0 6px; overflow-wrap: anywhere; }
+.xp-budget > div + div { border-left: 1px solid var(--ns-border-main); }
+.xp-budget strong { display: block; font-size: 16px; margin-top: 1px; }
+.xp-plan .xp-budget input[data-global-percent] {
+    display: block;
+    width: 58px;
+    height: 21px;
+    margin: 1px auto 0;
+    padding: 0 3px;
+    text-align: center;
+    font-weight: bold;
+    background: var(--ns-bg-input);
+    border: 1px solid var(--ns-border-main);
+}
+.xp-budget > div:first-child, .xp-budget [data-total], .xp-plan .planned [data-cost] {
+    color: var(--plan-accent);
+    font-weight: bold;
+}
+.xp-plan [data-balance] { color: var(--ns-paper-green, #85ba78); }
+.xp-plan :is([data-balance].debt, [data-warning]) { color: var(--ns-paper-red, #ee8279); }
+.xp-plan-columns {
+    display: grid;
+    grid-template-columns: minmax(350px, 46%) minmax(0, 1fr);
+    min-height: 0;
+    gap: 10px;
+}
+.xp-plan-side, .xp-selection, .xp-skill-list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.xp-plan-side { gap: 10px; }
+.xp-plan-side > section:first-child { flex: none; }
+.xp-selection { flex: 1; }
+.xp-plan :is(h3, h4, .xp-headings) {
+    margin: 0;
+    border: 0;
+    background: var(--ns-bg-header);
+    color: var(--ns-text-header);
+    font: bold 13px 'SpecialElite', serif;
+}
+.xp-plan :is(h3, h4) { padding: 8px; }
+.xp-plan h4 { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
+.xp-plan h4 span { color: var(--plan-accent); }
+.xp-plan :is(h3, .xp-headings) { border-bottom: 2px solid var(--ns-text-accent); }
+.xp-plan .xp-plan-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34px 78px 46px 40px 48px;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 7px;
+    min-height: 32px;
+    text-align: center;
+}
+.xp-plan-row > :first-child { text-align: left; overflow-wrap: anywhere; }
+.xp-plan-row > :last-child { text-align: right; }
+.xp-plan-row:not(.xp-headings), .xp-selection li { border-bottom: 1px solid var(--ns-border-light); }
+.xp-plan-row.planned { background: color-mix(in srgb, var(--plan-accent) 11%, transparent); }
+.xp-plan-row:not(.xp-headings):hover { background: var(--ns-bg-hover); }
+.xp-plan .xp-stepper {
+    display: grid;
+    grid-template-columns: 22px 30px 22px;
+    gap: 2px;
+}
+.xp-plan .xp-stepper :is(input, button), .xp-plan input[data-percent] {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    height: 24px;
+    padding: 0;
+    margin: 0;
+    text-align: center;
+    background: var(--ns-bg-input);
+    border: 1px solid var(--ns-border-light);
+}
+.xp-plan .xp-stepper button { font: bold 16px/1 sans-serif; }
+.xp-plan input[type=number] { appearance: textfield; }
+.xp-plan input[type=number]::-webkit-inner-spin-button { appearance: none; }
+.xp-plan input[type=number]:invalid { border-color: var(--ns-text-accent); }
+.xp-plan button:disabled { opacity: 0.4; }
+.xp-plan :is(.xp-filters, footer, .xp-filters label) { display: flex; align-items: center; gap: 8px; }
+.xp-filters { padding: 7px; }
+.xp-filters label { flex: none; }
+.xp-filters input[type=search] { min-width: 0; flex: 1; }
+.xp-groups, .xp-selection ul { min-height: 0; overflow-y: auto; margin: 0; padding: 0; }
+.xp-selection li { display: grid; grid-template-columns: 1fr auto 55px; gap: 6px; padding: 6px 8px; overflow-wrap: anywhere; }
+.xp-selection li span:last-child { text-align: right; color: var(--plan-accent); }
+.xp-plan p { margin: 12px; color: var(--ns-text-light); line-height: 1.5; }
+.xp-plan footer { justify-content: flex-end; }
+.xp-plan footer button { width: auto; padding: 0 14px; }
+.xp-plan footer [data-buy] { background: var(--ns-text-accent); color: #fff; }
+
 /* Skill rows */
 .neuroshima.sheet.actor .skill-table {
     flex: 1;
+    margin-top: 0;
     overflow-y: auto;
     border: 1px solid var(--ns-border-main);
     padding: 5px;
@@ -629,10 +735,12 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 580px;
 }
 
 .neuroshima.sheet.actor .attribute-skill-group {
-    display: flex;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
     align-items: stretch;
     border-bottom: 2px solid var(--ns-border-main);
     margin-bottom: 8px;
@@ -664,9 +772,33 @@
 }
 
 .neuroshima.sheet.actor .specializations-column {
-    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+}
+
+.neuroshima.sheet.actor .skill-table .specialization-row {
+    display: grid;
+    grid-template-columns: clamp(112px, 22%, 150px) minmax(0, 1fr);
+}
+
+.neuroshima.sheet.actor .skill-table .spec-name-cell {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.neuroshima.sheet.actor .skill-table .skills-horizontal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.neuroshima.sheet.actor .skill-table .skill-item {
+    min-width: 0;
+}
+
+.neuroshima.sheet.actor .skill-table .skill-name {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .neuroshima.sheet.actor .specialization-row:nth-child(even) {
@@ -3861,6 +3993,8 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 
 /* ===== Vehicle Sheet ===== */
 .neuroshima.sheet.actor-vehicle {
+    --vehicle-warning: #ff9800;
+    --vehicle-critical: #f44336;
     min-width: 560px;
 }
 
@@ -3916,9 +4050,8 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     transition: width 0.3s;
 }
 
-.neuroshima.sheet.actor-vehicle .mini-progress.damaged .mini-progress-fill { background: #ff9800; }
-.neuroshima.sheet.actor-vehicle .mini-progress.critical .mini-progress-fill { background: #f44336; }
-.neuroshima.sheet.actor-vehicle .mini-progress-fill.fuel { background: #2196f3; }
+.neuroshima.sheet.actor-vehicle .mini-progress.damaged .mini-progress-fill { background: var(--vehicle-warning); }
+.neuroshima.sheet.actor-vehicle .mini-progress.critical .mini-progress-fill { background: var(--vehicle-critical); }
 
 .neuroshima.sheet.actor-vehicle .vehicle-section {
     margin-bottom: 10px;
@@ -4016,29 +4149,37 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
 }
 
 .neuroshima.sheet.actor-vehicle .fuel-gauge {
-    width: 100%;
-    height: 10px;
+    --fuel-color: var(--ns-paper-green, #68ae60);
+}
+
+.neuroshima.sheet.actor-vehicle .fuel-gauge[data-state="low"] {
+    --fuel-color: var(--ns-paper-yellow, #d6bd49);
+}
+
+.neuroshima.sheet.actor-vehicle .fuel-gauge[data-state="reserve"] {
+    --fuel-color: var(--ns-paper-orange, #df8637);
+}
+
+.neuroshima.sheet.actor-vehicle .fuel-gauge[data-state="critical"] {
+    --fuel-color: var(--ns-paper-red, #e05e55);
+}
+
+.neuroshima.sheet.actor-vehicle .vehicle-header-details .fuel-gauge .header-field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--fuel-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.neuroshima.sheet.actor-vehicle .fuel-track {
+    height: 14px;
     margin-block: auto;
-    appearance: none;
-    -webkit-appearance: none;
-    border-radius: 5px;
-    overflow: hidden;
-    border: 1px solid var(--ns-border-main);
-    display: block;
-}
-
-.neuroshima.sheet.actor-vehicle .fuel-gauge::-webkit-progress-bar {
-    background: rgba(0,0,0,0.3);
-}
-
-.neuroshima.sheet.actor-vehicle .fuel-gauge::-webkit-progress-value {
-    background: linear-gradient(90deg, #c8860a, #f0b030);
-    border-radius: 5px;
-}
-
-.neuroshima.sheet.actor-vehicle .fuel-gauge::-moz-progress-bar {
-    background: linear-gradient(90deg, #c8860a, #f0b030);
-    border-radius: 5px;
+    color: var(--fuel-color);
+    border: 1px solid currentColor;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--ns-bg-sheet) calc(10% - 2px) 10%) 0 0 / calc(100% + 2px) 100%,
+        linear-gradient(90deg, currentColor var(--fuel-fill), color-mix(in srgb, currentColor 18%, var(--ns-bg-sheet)) var(--fuel-fill));
 }
 
 .neuroshima.sheet.actor-vehicle .vehicle-overview {

@@ -118,6 +118,26 @@
         "XP": {
             "Label": "Experience",
             "Unit": "XP",
+            "Plan": {
+                "Title": "Advancement calculator",
+                "ShortTitle": "Calculator",
+                "Global": "Skills ±%",
+                "GlobalHint": "The global modifier applies only to skills. It adds to the individual modifier after specialization pricing. The maximum discount is 100%.",
+                "Modifier": "Cost adjustment after specialization. Enter −20 for a 20% discount or 10 for a 10% surcharge.",
+                "Target": "Target",
+                "Cost": "Plan cost",
+                "Next": "Cost of the next level above the selected target",
+                "Selection": "Planned changes",
+                "Hint": "Use − and + or enter a target level. Costs use base levels without effect bonuses. Your sheet updates only when you confirm the plan.",
+                "Search": "Search skills or groups",
+                "Specialized": "Specializations only",
+                "Specialization": "Specialization",
+                "Empty": "No matching skills.",
+                "Reset": "Clear plan",
+                "Buy": "Confirm advancement",
+                "Confirm": "Spend {total} XP on the selected levels? Your balance will be {remaining} XP.",
+                "Stale": "Character data changed. The calculator has refreshed without spending XP."
+            },
             "Current": "Current",
             "Spent": "Spent",
             "Total": "Total",
@@ -400,9 +420,7 @@
             "Luck": "Luck",
             "Masterful": "Masterful",
             "Grandmasterful": "Grandmasterful",
-            "Impossible": "Impossible",
-            "ShowMore": "Show difficulty thresholds",
-            "ShowLess": "Hide difficulty thresholds"
+            "Impossible": "Impossible"
         },
         "VehicleMod": {
             "Mounted": "Mounted",
@@ -484,7 +502,7 @@
             "Failed": "Failed",
             "Reduced": "Reduced",
             "Critical": "Critical",
-            "CriticalAutomatic": "Critical wound — automatic 160% penalty (no test)"
+            "CriticalAutomatic": "Fixed penalty without a test"
         },
         "Wound": {
             "TotalPenalty": "Total Wound Penalty",
@@ -610,9 +628,7 @@
                 "Hint": "Configure how vehicles receive damage.",
                 "UnifiedDamage": "Use the character damage scale",
                 "UnifiedDamageHint": "Vehicles can suffer Grazes, Light, Heavy and Critical damage. The armor on the location reduces the hit without an innate vehicle reduction.",
-                "DurabilityOrder": "Enter the penalties for each test outcome as positive values. Enter 0 for no penalty.",
-                "LegacyScale": "Vehicle Damage Scale",
-                "UnifiedScale": "Character Damage Scale",
+                "DurabilityOrder": "This table applies when the character damage scale is enabled. Otherwise, vehicles use the standard penalties. Enter 0 for no penalty.",
                 "AgilityPenalty": "Agility Penalty (%)",
                 "EfficiencyLoss": "Efficiency Loss",
                 "TestPassed": "Passed",
@@ -846,8 +862,10 @@
                 "Label": "Configure Healing",
                 "Hint": "Opens the configuration menu for base difficulty of healing tests for each damage type.",
                 "Description": "Here you can set the base difficulty of healing tests for each damage type. These settings will be used in the healing dialog.",
-                "DamageTypeDifficulties": "Base Healing Difficulties",
-                "DifficultyHelp": "Select the difficulty level to be used as default for each damage type.",
+                "DamageTypeDifficulties": "Character Damage Scale",
+                "DifficultyHelp": "Set the base healing difficulty for each wound type.",
+                "PainPenalties": "Wound penalties — Pain Resistance",
+                "PainHelp": "These penalties apply to wounds and bruises on characters and NPCs. Critical damage applies a fixed penalty without a test.",
                 "Saved": "Healing settings have been saved."
             },
             "HealingDifficulties": {
@@ -2058,6 +2076,7 @@
             "DamageAgilityPenaltyAbbr": "Agi.%",
             "DamageType": {
                 "Label":    "Damage Type",
+                "Graze":    "Graze",
                 "Light":    "Light",
                 "Heavy":    "Heavy",
                 "Critical": "Critical"

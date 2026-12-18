@@ -1,7 +1,7 @@
 /** Combat, beast abilities, required tests and damage. */
 import { getArmorRating, armorLocationProtects, applyArmorDurabilityWear, reverseArmorDurabilityWear, collectArmorDurabilityWear, ArmorDurabilityBatch, clampArmor, getEffectiveArmorResistances } from "./item-helper.js";
 import { applyMessageMode } from "./foundry-compat.js";
-import { NEUROSHIMA, VEHICLE_DAMAGE_PROFILES, normalizeVehicleDurabilityResults } from "../config.js";
+import { NEUROSHIMA, getPainPenalties, LEGACY_VEHICLE_RESULTS, normalizeVehicleDurabilityResults } from "../config.js";
 import { NeuroshimaChatMessage } from "../documents/chat-message.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { AttributeTest, RangedWeaponTest, SkillTest } from "../tests.mjs";
@@ -651,7 +651,6 @@ export class CombatHelper {
 
     const rawLocation = options.location || attackData.finalLocation || "front";
     const location = NEUROSHIMA.vehicleArmorKeys.includes(rawLocation) ? rawLocation : "front";
-    const unifiedDamage = game.settings.get("neuroshima", "unifiedVehicleDamage") === true;
     const durBase     = actor.getAttributeTotal("durability");
     const sourceLabel = attackData.label || game.i18n.localize("NEUROSHIMA.Items.Fields.None");
     const { attacker: attackerActor, weapon: attackerWeapon } = await this._resolveDamageSource(attackData);
@@ -707,9 +706,11 @@ export class CombatHelper {
     const itemsToCreate = [];
 
     const baseDamageCategory = attackData.damageCategory ?? attackerWeapon?.system?.damageCategory ?? "physical";
-    const scale = unifiedDamage ? "unified" : "legacy";
-    const damageConfig = VEHICLE_DAMAGE_PROFILES[scale];
-    const durabilityResults = normalizeVehicleDurabilityResults(game.settings.get("neuroshima", "vehicleDurabilityResults"))[scale];
+    const unifiedDamage = game.settings.get("neuroshima", "unifiedVehicleDamage") === true;
+    const damageConfig = NEUROSHIMA.vehicleDamageConfiguration;
+    const durabilityResults = unifiedDamage
+      ? normalizeVehicleDurabilityResults(game.settings.get("neuroshima", "vehicleDurabilityResults"))
+      : LEGACY_VEHICLE_RESULTS;
     const basePiercing = attackData.piercing || 0;
 
     for (const bullet of bullets) {
@@ -812,7 +813,7 @@ export class CombatHelper {
     return damageResult;
   }
 
-  /** Reduce the character wound scale before mapping to the vehicle item type. */
+  /** Apply location armor before selecting the vehicle damage tier. */
   static _reduceUnifiedVehicleDamage(actor, location, damageType, piercing, damageCategory, attackData) {
     const vehicleTypes = { D: "VD", L: "VL", C: "VC", K: "VK" };
     const woundType = Object.keys(vehicleTypes).find(type => vehicleTypes[type] === damageType) ?? damageType;
@@ -830,24 +831,13 @@ export class CombatHelper {
 
   /** Reduce damage on the original three-tier vehicle scale. */
   static _reduceLegacyVehicleDamage(actor, location, charDamageType, piercing, damageCategory) {
-    const vMapping = { D: null, sD: null, L: null, sL: null, C: "VL", sC: "VL", K: "VC", sK: "VC" };
-    if (actor.system.armor?.[location]?.weakPoint) vMapping.L = vMapping.sL = "VL";
-    // Map → vehicle damage type
-    const vehicleDmgType = Object.hasOwn(vMapping, charDamageType)
-      ? vMapping[charDamageType]
-      : "VK";
-
-    if (!vehicleDmgType) return null;
-
-    // Vehicle armor: unified via getArmorRating (built-in plate + equipped items)
-    const { uncappedSP: rawSP, weakPoint: vWeakPoint } = this.getArmorRating(actor, location, damageCategory);
-
-    let vehicleDmgTypeFinal = vehicleDmgType;
-    if (vWeakPoint) {
-      const vTiers = ["VL", "VC", "VK"];
-      const vIdx = vTiers.indexOf(vehicleDmgTypeFinal);
-      if (vIdx !== -1 && vIdx < vTiers.length - 1) vehicleDmgTypeFinal = vTiers[vIdx + 1];
-    }
+    const { uncappedSP: rawSP, weakPoint } = this.getArmorRating(actor, location, damageCategory);
+    const tiers = ["VL", "VC", "VK"];
+    const mapping = { D: null, L: weakPoint ? "VL" : null, C: "VL", K: "VC" };
+    const wound = charDamageType.replace(/^s/, "");
+    const type = Object.hasOwn(mapping, wound) ? mapping[wound] : "VK";
+    if (!type) return null;
+    let vehicleDmgTypeFinal = weakPoint ? tiers[Math.min(2, tiers.indexOf(type) + 1)] : type;
 
     const vPreArmorArgs = { actor, location, damageType: vehicleDmgTypeFinal, piercing, damageCategory };
     NeuroshimaScriptRunner.executeEventSync("preAPCalc", vPreArmorArgs, {
@@ -860,17 +850,8 @@ export class CombatHelper {
     });
     const armorSP = clampArmor(actor, Number(vArmorArgs.sp ?? rawSP) + Number(vArmorArgs.bonusSP ?? 0), damageCategory);
 
-    const vConfig = NEUROSHIMA.vehicleDamageConfiguration;
-    const origPoints = vConfig[vehicleDmgTypeFinal]?.damagePoints ?? 1;
-    const actualReduction = this.computeActualReduction(armorSP, vArmorArgs.piercing);
-    const reducedPoints = Math.max(0, origPoints - actualReduction);
-    const vOrder = ["VL", "VC", "VK"];
-    const reducedEntry = Object.entries(vConfig).find(([, cfg]) => cfg.damagePoints === reducedPoints);
-    let effectiveDmgType = reducedPoints === 0 ? null : (reducedEntry?.[0] ?? null);
-    if (!effectiveDmgType && reducedPoints > 0) {
-      effectiveDmgType = vOrder[Math.max(0, vOrder.indexOf(vehicleDmgTypeFinal) - actualReduction)] ?? null;
-    }
-    return effectiveDmgType;
+    const reduction = this.computeActualReduction(armorSP, vArmorArgs.piercing);
+    return tiers[tiers.indexOf(vehicleDmgTypeFinal) - reduction] ?? null;
   }
 
   /**
@@ -1048,8 +1029,9 @@ export class CombatHelper {
 
     for (const wound of rawWounds) {
       const woundConfig = config.woundConfiguration?.[wound.damageType] ?? {};
+      const painPenalties = wound.painPenalties ?? getPainPenalties(actor, wound.damageType) ?? woundConfig.penalties;
       if (!woundConfig.difficulty) {
-        const penalty = Number(woundConfig.penalties?.[0] ?? 160);
+        const penalty = Number(painPenalties?.[0] ?? 160);
         results.push({
           name: wound.name, damageType: wound.damageType, isPassed: false,
           isCritical: true, penalty, location, modifiedResults: [], annotation: wound.annotation || null
@@ -1097,7 +1079,6 @@ export class CombatHelper {
       await test.roll({ sendToChat: false, restoreInput: !wound.painTestData });
       const data = test.result;
       const passed = data.success === true;
-      const painPenalties = wound.painPenalties ?? woundConfig.penalties;
       const penalty = Number(painPenalties?.[passed ? 0 : 1] ?? 0);
       // Keep pain-specific context on the test result so the modern tooltip
       // can explain the wound and its consequence in addition to roll maths.
@@ -1173,7 +1154,7 @@ export class CombatHelper {
           location,
           damageType: wound.damageType,
           damageCategory: wound.damageCategory ?? "physical",
-          penalty: penaltyOverride ?? NEUROSHIMA.woundConfiguration?.[wound.damageType]?.penalties?.[0] ?? 20,
+          penalty: penaltyOverride ?? getPainPenalties(actor, wound.damageType)?.[0] ?? 20,
           description: source
         }
       }));

@@ -1,13 +1,13 @@
 /** Items, equipment, armor, modifications, references and previews. */
 import { effectChanges, isElement } from "./foundry-compat.js";
-import { NEUROSHIMA, UNIFIED_VEHICLE_DAMAGE_CONFIGURATION } from "../config.js";
+import { NEUROSHIMA } from "../config.js";
 import { createAmmoSnapshot } from "../combat/combat.js";
 
+/** Keep existing grazes editable when the vehicle rules change. */
 export function getVehicleDamageTypes(currentType) {
-  if (currentType !== "VD" && game.settings.get("neuroshima", "unifiedVehicleDamage") !== true) {
-    return NEUROSHIMA.vehicleDamageTypes;
-  }
-  return { VD: UNIFIED_VEHICLE_DAMAGE_CONFIGURATION.VD.label, ...NEUROSHIMA.vehicleDamageTypes };
+  const types = NEUROSHIMA.vehicleDamageTypes;
+  if (currentType !== "VD" && !game.settings.get("neuroshima", "unifiedVehicleDamage")) delete types.VD;
+  return types;
 }
 
 /** Default equipability of built-in gear subtypes. */

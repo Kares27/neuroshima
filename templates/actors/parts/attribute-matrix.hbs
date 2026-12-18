@@ -2,9 +2,20 @@
     <table>
         <thead>
             <tr>
-                <th class="label-column"></th>
+                <th class="label-column">
+                    {{#if isCharacter}}
+                    {{#if owner}}
+                    <button type="button" class="open-advancement" data-action="openAdvancementPlanner"
+                            data-tooltip="{{localize 'NEUROSHIMA.XP.Plan.Title'}}" aria-label="{{localize 'NEUROSHIMA.XP.Plan.Title'}}">
+                        <i class="fas fa-calculator" aria-hidden="true"></i>{{localize "NEUROSHIMA.XP.Plan.ShortTitle"}}
+                    </button>
+                    {{/if}}
+                    {{/if}}
+                </th>
                 {{#each attributeList as |attr key|}}
-                <th scope="col" title="{{localize attr.label}}" class="attribute-header-cell clickable" data-action="rollAttribute" data-attribute="{{key}}">
+                <th scope="col" aria-label="{{localize attr.label}}" class="attribute-header-cell clickable" data-action="rollAttribute" data-attribute="{{key}}"
+                    {{#if (lookup ../thresholdTooltips key)}}data-tooltip-html="{{lookup ../thresholdTooltips key}}" data-tooltip-class="ns-threshold-tooltip"
+                    {{else}}data-tooltip="{{localize attr.label}}"{{/if}}>
                     <div class="attribute-abbr">{{localize attr.abbr}}</div>
                 </th>
                 {{/each}}

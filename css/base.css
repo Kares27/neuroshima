@@ -3818,6 +3818,31 @@ li.chat-message.message.flexcol > .message-content {
     max-width: min(270px, calc(100vw - 24px));
 }
 
+#tooltip.ns-threshold-tooltip .ns-roll-tooltip__section-header {
+    justify-content: center;
+    text-align: center;
+}
+
+#tooltip.ns-threshold-tooltip .ns-roll-tooltip__section-number,
+#tooltip.ns-threshold-tooltip .ns-roll-tooltip__section-header::after {
+    display: none;
+}
+
+#tooltip.ns-threshold-tooltip .ns-roll-tooltip__rows {
+    gap: 0;
+}
+
+#tooltip.ns-threshold-tooltip .ns-roll-tooltip__row {
+    grid-template-columns: 1fr max-content;
+    align-items: center;
+    padding: 5px 6px;
+    white-space: nowrap;
+}
+
+#tooltip.ns-threshold-tooltip .ns-roll-tooltip__row + .ns-roll-tooltip__row {
+    border-top: 1px solid color-mix(in srgb, var(--ns-roll-tooltip-gold) 35%, transparent);
+}
+
 #tooltip:has(.ns-roll-tooltip)::-webkit-scrollbar {
     width: 8px;
 }

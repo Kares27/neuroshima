@@ -95,22 +95,16 @@
     border: 1px solid var(--ns-border-light);
 }
 
-.neuroshima.vehicle-config .vehicle-durability-table caption {
-    padding: 4px 6px;
-    font-weight: bold;
-    text-align: start;
-}
-
-.neuroshima.vehicle-config .vehicle-durability-table :is(td, thead th) {
+.neuroshima.neuroshima-settings :is(.vehicle-durability-table, .pain-penalties-table) :is(td, thead th) {
     text-align: center;
 }
 
-.neuroshima.vehicle-config .vehicle-durability-table tbody th {
+.neuroshima.neuroshima-settings :is(.vehicle-durability-table, .pain-penalties-table) tbody th {
     padding-inline: 5px;
     text-align: start;
 }
 
-.neuroshima.vehicle-config .vehicle-durability-table input {
+.neuroshima.neuroshima-settings :is(.vehicle-durability-table, .pain-penalties-table) input {
     width: 52px;
     text-align: center;
 }

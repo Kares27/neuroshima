@@ -412,7 +412,15 @@ export class NeuroshimaVehicleSheet extends NeuroshimaBaseActorSheet {
       }));
 
     const fuelMax = system.effectiveFuelCapacity;
-    context.vehicleFuel = { baseMax: source.fuel?.max ?? 0, max: fuelMax, value: Math.min(system.fuel.value, fuelMax) };
+    const fuelValue = Math.min(system.fuel.value, fuelMax);
+    const fuelPercent = fuelMax > 0 ? Math.round(fuelValue / fuelMax * 100) : 0;
+    context.vehicleFuel = {
+      baseMax: source.fuel?.max ?? 0,
+      max: fuelMax,
+      value: fuelValue,
+      percent: fuelPercent,
+      state: fuelPercent <= 10 ? "critical" : fuelPercent <= 25 ? "reserve" : fuelPercent <= 50 ? "low" : "normal"
+    };
     const encValue = parseFloat(actor.items.reduce((t, i) => t + (parseFloat(i.system?.totalWeight) || 0), 0).toFixed(2));
     const encBaseMax = source.maxLoad ?? 0;
     const encMax = system.effectiveMaxLoad;

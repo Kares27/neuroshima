@@ -1214,6 +1214,14 @@ Hooks.once('init', async function() {
         }
     });
 
+    game.settings.register("neuroshima", "painPenalties", {
+        name: "NEUROSHIMA.Settings.HealingConfig.PainPenalties",
+        scope: "world",
+        config: false,
+        type: Object,
+        default: {}
+    });
+
     game.settings.register("neuroshima", "healingDifficulties", {
         name: "NEUROSHIMA.Settings.HealingDifficulties.Name",
         hint: "NEUROSHIMA.Settings.HealingDifficulties.Hint",

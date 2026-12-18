@@ -4,7 +4,7 @@ import { getConditions } from "../apps/config/condition-config.js";
 import { collectTraitSnapshots, GEAR_TYPE_KEYS, normalizeGearType } from "./item-helper.js";
 import { migrateBeastItem, isBeastAbility, normalizeRequiredEffects, requiredTestSuccesses } from "./combat-helper.js";
 import { normalizeLegacySuccessScriptData } from "../apps/neuroshima-script-engine.js";
-import { NEUROSHIMA } from "../config.js";
+import { NEUROSHIMA, normalizeVehicleDurabilityResults } from "../config.js";
 
 /**
  * Schema migration system for Neuroshima 1.5.
@@ -875,7 +875,14 @@ export async function normalizeAll() {
     return { errors };
 }
 
+async function _migrateVehicleDurabilitySettings() {
+    const stored = game.settings.get("neuroshima", "vehicleDurabilityResults");
+    if (!stored?.unified && (!stored?.legacy || stored.VD)) return;
+    await game.settings.set("neuroshima", "vehicleDurabilityResults", normalizeVehicleDurabilityResults(stored));
+}
+
 async function _normalizeLiveCurrentDocuments() {
+    await _migrateVehicleDurabilitySettings();
     const conditions = game.settings.get("neuroshima", "conditions");
     if (conditions) {
         const normalized = normalizeTransferredSetting("conditions", conditions);
@@ -889,6 +896,7 @@ async function _normalizeLiveCurrentDocuments() {
 
 /** Persist current schema changes in live documents and managed Actor/Item compendia. */
 export async function migrateCurrentWorld({ includeCompendia = true } = {}) {
+    await _migrateVehicleDurabilitySettings();
     const report = { actors: 0, items: 0, packs: 0, messages: 0 };
     const migrate = async document => {
         await migrateCurrentDocument(document, { persist: true });

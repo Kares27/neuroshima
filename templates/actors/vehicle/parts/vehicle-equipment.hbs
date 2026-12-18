@@ -3,8 +3,9 @@
     {{!-- Encumbrance Bar --}}
     <div class="encumbrance-bar-container">
         <div class="encumbrance-label">
-            <i class="fas fa-weight-hanging" style="color: {{vehicleEncumbrance.color}};"></i>
-            <span>{{localize "NEUROSHIMA.Encumbrance"}}: {{vehicleEncumbrance.value}} /</span>
+            <i class="fas fa-weight-hanging" style="color: {{vehicleEncumbrance.color}};" role="img"
+               data-tooltip="{{localize 'NEUROSHIMA.Encumbrance'}}" aria-label="{{localize 'NEUROSHIMA.Encumbrance'}}"></i>
+            <span>{{vehicleEncumbrance.value}} /</span>
             <input type="number" name="system.maxLoad" value="{{vehicleEncumbrance.baseMax}}" min="0" step="1" class="encumbrance-maxload-input"
                    aria-label="{{localize 'NEUROSHIMA.Vehicle.MaxLoad'}}" data-tooltip="{{localize 'NEUROSHIMA.Attributes.Base'}}">
             {{#if vehicleEncumbrance.modified}}

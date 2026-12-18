@@ -70,10 +70,11 @@ export function createReputationCostApi(preparedData) {
  * @returns {number}
  */
 export function getSkillCost(skillKey, newLevel, actor) {
-  const idx = newLevel - 1;
-  if (idx < 0 || idx >= SKILL_COST_NORMAL.length) return 0;
-  const isSpec = _isSkillSpecialized(skillKey, actor);
-  return isSpec ? SKILL_COST_SPEC[idx] : SKILL_COST_NORMAL[idx];
+  return getSkillCostTable(skillKey, actor)[newLevel - 1] ?? 0;
+}
+
+function getSkillCostTable(skillKey, actor) {
+  return _isSkillSpecialized(skillKey, actor) ? SKILL_COST_SPEC : SKILL_COST_NORMAL;
 }
 
 /**
@@ -111,6 +112,65 @@ function _isSkillSpecialized(skillKey, actor) {
     }
   }
   return false;
+}
+
+/** Read permanent levels and the current specialization prices without spending XP. */
+export function advancementSnapshot(actor) {
+  const source = actor._source.system;
+  const { total, spent } = source.xp;
+  const attributes = [], groups = [];
+  for (const [key, specs] of Object.entries(NEUROSHIMA.skillConfiguration)) {
+    const label = game.i18n.localize(NEUROSHIMA.attributes[key].label);
+    attributes.push({
+      key, label, path: `system.attributes.${key}`, base: source.attributes[key],
+      max: Math.max(...Object.keys(ATTR_COST)), attribute: true
+    });
+    for (const [spec, keys] of Object.entries(specs)) {
+      groups.push({
+        label: game.i18n.localize(`NEUROSHIMA.Specializations.${spec}`),
+        attribute: label, specialized: !!actor.system.specializations[spec],
+        skills: keys.map(skill => ({
+          key: skill, path: `system.skills.${skill}.value`, base: source.skills[skill].value,
+          label: source.skills[skill].label || game.i18n.localize(`NEUROSHIMA.Skills.${skill}`),
+          max: SKILL_COST_NORMAL.length
+        }))
+      });
+    }
+  }
+  return { total, spent, current: total - spent, attributes, groups };
+}
+
+/** Price a proposed level with the same progression used for single purchases. */
+export function advancementCost(actor, row, target, percent = 0) {
+  if (!Number.isSafeInteger(percent) || percent < -100) return null;
+  if (target === row.base) return 0;
+  if (!Number.isSafeInteger(target) || target < row.base || target > row.max) return null;
+  const baseCost = row.attribute ? getAttrTotalCost(row.base, target) : getSkillTotalCost(row.key, row.base, target, actor);
+  const adjusted = Math.round(baseCost * (100 + percent) / 100);
+  return Number.isSafeInteger(adjusted) ? adjusted : null;
+}
+
+/** Recheck the plan and write levels, XP and the individual log entries together. */
+export async function commitAdvancement(actor, snapshot, targets) {
+  if (!actor.isOwner || actor.type !== "character") return false;
+  const current = advancementSnapshot(actor);
+  if (JSON.stringify(current) !== JSON.stringify(snapshot)) return false;
+  const changed = {};
+  const rows = [...current.attributes, ...current.groups.flatMap(group => group.skills)];
+  for (const row of rows) {
+    if (!targets.has(row.path)) continue;
+    const { level: to, percent } = targets.get(row.path);
+    const cost = advancementCost(actor, row, to, percent);
+    if (cost === null) return false;
+    if (to === row.base) continue;
+    const description = game.i18n.format(row.attribute ? "NEUROSHIMA.XP.Log.AttributeRaise" : "NEUROSHIMA.XP.Log.SkillRaise",
+      { attr: row.label, skill: row.label, from: row.base, to });
+    foundry.utils.setProperty(changed, row.path, to);
+    const adjustment = percent ? ` (${percent > 0 ? "+" : ""}${percent}%)` : "";
+    applyXpEntry(actor, changed, cost, description + adjustment, row.base, row.path, { operation: "advancement" });
+  }
+  if (!changed.system?.xpLog?.length) return false;
+  return !!(await actor.update(changed, { ns_skip_xp: true }));
 }
 
 function _escapeDialogText(value) {
@@ -457,7 +517,7 @@ export function applyXpEntry(
     documentUuid
   };
 
-  const log = foundry.utils.deepClone(sys.xpLog ?? []);
+  const log = changed.system?.xpLog ?? foundry.utils.deepClone(sys.xpLog ?? []);
   log.push(entry);
   foundry.utils.setProperty(changed, "system.xpLog", log);
 
@@ -549,7 +609,7 @@ export async function revertXpEntry(actor, entryId) {
     let storedValue = entry.previousValue;
     const isSkillPath = /^system\.skills\.\w+\.value$/.test(entry.fieldPath);
     const isAttrPath  = /^system\.attributes\.\w+$/.test(entry.fieldPath);
-    if (isSkillPath || isAttrPath) {
+    if (entry.operation !== "advancement" && (isSkillPath || isAttrPath)) {
       let aeBonus = 0;
       for (const effect of (actor.appliedEffects ?? [])) {
         for (const change of effectChanges(effect)) {

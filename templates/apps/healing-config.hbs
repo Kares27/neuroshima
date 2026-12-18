@@ -45,7 +45,7 @@
                     {{#each damageTypes as |damageType|}}
                     <tr>
                         <td>
-                            <strong>{{damageType.abbr}}</strong> - {{damageType.label}}
+                            <strong>{{damageType.key}}</strong> - {{damageType.label}}
                         </td>
                         <td>
                             <select name="difficulty-{{damageType.key}}" required>
@@ -60,6 +60,33 @@
             </table>
         </fieldset>
 
+        <fieldset class="config-section">
+            <legend>{{localize "NEUROSHIMA.Settings.HealingConfig.PainPenalties"}}</legend>
+            <p class="notes">{{localize "NEUROSHIMA.Settings.HealingConfig.PainHelp"}}</p>
+            <table class="pain-penalties-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{localize "NEUROSHIMA.Damage.Type"}}</th>
+                        <th scope="col">{{localize "NEUROSHIMA.Tooltip.Success"}} (%)</th>
+                        <th scope="col">{{localize "NEUROSHIMA.Tooltip.Failure"}} (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each damageTypes as |row|}}
+                    <tr>
+                        <th scope="row">{{row.label}}</th>
+                        {{#each row.penalties as |penalty index|}}
+                        <td {{#if row.fixed}}colspan="2"{{/if}}>
+                            <input type="number" name="pain-{{row.key}}-{{index}}" value="{{penalty}}"
+                                   min="0" step="1" required data-dtype="Number"
+                                   aria-label="{{row.label}} · {{#if row.fixed}}{{localize 'NEUROSHIMA.PainResistance.CriticalAutomatic'}}{{else if index}}{{localize 'NEUROSHIMA.Tooltip.Failure'}}{{else}}{{localize 'NEUROSHIMA.Tooltip.Success'}}{{/if}}">
+                        </td>
+                        {{/each}}
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </fieldset>
     </div>
 
     <footer class="sheet-footer flexrow">

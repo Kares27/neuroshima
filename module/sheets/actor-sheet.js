@@ -1,12 +1,12 @@
 import { isElement, effectDurationLabel, isTemporaryEffect, effectChanges, effectChangeType, additiveEffectValue, EFFECT_PENALTY_KEY, LEGACY_EFFECT_PENALTY_KEY } from "../helpers/foundry-compat.js";
-import { collectArmorEffectSources, buildBreakdownTooltip, buildRichTextTooltip, collectAttributeEffectSources, collectDocumentEffectSources, collectSkillEffectSources, renderTooltipSections, NeuroshimaDice, NeuroshimaChoiceRouter } from "../helpers/rolls.js";
+import { collectArmorEffectSources, buildBreakdownTooltip, buildRichTextTooltip, buildThresholdTooltips, collectAttributeEffectSources, collectDocumentEffectSources, collectSkillEffectSources, renderTooltipSections, NeuroshimaDice, NeuroshimaChoiceRouter } from "../helpers/rolls.js";
 import { remainingArmorDurability, armorLocationProtects, modifyArmorDurability, armorLocationProtections, clampArmor, createLoadedMagazineFromWeapon, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveRadiationResistance, getRadiationResistanceSources, installMod, buildItemPreviewTooltip, collectTraitSnapshots, itemDataFromTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
 import { advanceSpeciality } from "../helpers/xp.js";
 import { beastActivities, CombatHelper } from "../helpers/combat-helper.js";
 import { NEUROSHIMA } from "../config.js";
 import { NeuroshimaItem } from "../documents/item.js";
 import { NeuroshimaWeaponRollDialog } from "../apps/dialogs/weapon-roll-dialog.js";
-import { AmmunitionLoadingDialog, RestDialog } from "../apps/dialogs/minor-dialogs.js";
+import { AmmunitionLoadingDialog, RestDialog, AdvancementPlanner } from "../apps/dialogs/minor-dialogs.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { getConditions } from "../apps/config/condition-config.js";
 import { NeuroshimaGrenadeRollDialog } from "../apps/dialogs/grenade-roll-dialog.js";
@@ -60,9 +60,17 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
     },
     actions: {
       editImage: this.prototype._onEditImage,
-      toggleDifficulties: this.prototype._onToggleDifficulties,
       rollAttribute: this.prototype._onRollAttribute, 
       rollSkill: this.prototype._onRollSkill,
+      openAdvancementPlanner() {
+        if (this.document.type !== "character" || !this.document.isOwner) return;
+        this._advancementPlanner ??= new AdvancementPlanner(this.document);
+        if (this._advancementPlanner.rendered) {
+          this._advancementPlanner.bringToFront();
+          return this._advancementPlanner.maximize();
+        }
+        return this._advancementPlanner.render({ force: true, focus: true });
+      },
       createItem: this.prototype._onCreateItem,
       editItem: this.prototype._onEditItem,
       deleteItem: this.prototype._onDeleteItem,
@@ -182,7 +190,6 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
   /** @inheritdoc */
   constructor(options={}) {
     super(options);
-    this._difficultiesCollapsed = true;
     this._isRolling = false;
     this._selectedWoundLocation = undefined;
   }
@@ -202,8 +209,8 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
     // Prepare Attributes
     context.attributeList = NEUROSHIMA.attributes;
     context.difficulties = NEUROSHIMA.difficulties;
+    context.thresholdTooltips = buildThresholdTooltips(context);
     context.effectTooltips = this._buildEffectTooltips(actor);
-    context.difficultiesCollapsed = this._difficultiesCollapsed;
 
     // Prepare Skills
     context.skillGroups = this._prepareSkillGroups();
@@ -2115,14 +2122,6 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
              stats1.enabled === stats2.enabled &&
              JSON.stringify(stats1.snapshot) === JSON.stringify(stats2.snapshot) &&
              samePelletStats;
-  }
-
-  /**
-   * Toggle the visibility of difficulty thresholds.
-   */
-  async _onToggleDifficulties(event, target) {
-    this._difficultiesCollapsed = !this._difficultiesCollapsed;
-    this.render({ parts: ["attributes"] });
   }
 
   /**

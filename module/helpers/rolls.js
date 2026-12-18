@@ -78,6 +78,23 @@ export function renderTooltipSections(sections = []) {
   return `<div class="ns-roll-tooltip">${renderedSections}</div>`;
 }
 
+/** Show one column of the sheet's difficulty table for each attribute. */
+export function buildThresholdTooltips({ attributeList, difficulties, system }) {
+  const levels = Object.entries(difficulties).map(([key, { label, mod }]) => ({
+    key, label: `${localize(label)} (${mod > 0 ? "+" : ""}${mod})`
+  }));
+  const tooltips = {};
+  for (const [key, attribute] of Object.entries(attributeList)) {
+    const thresholds = system.thresholds?.[key];
+    if (!thresholds) continue;
+    tooltips[key] = renderTooltipSections([{
+      title: attribute.label,
+      rows: levels.map(level => ({ label: level.label, value: thresholds[level.key] }))
+    }]);
+  }
+  return tooltips;
+}
+
 /** Build the shared d1-d3 result section used by roll tooltips. */
 export function buildDiceTooltipSection(result = {}) {
   const rawResults = Array.isArray(result.rawResults) ? result.rawResults : [];

@@ -1,4 +1,4 @@
-import { collectArmorEffectSources, buildBreakdownTooltip, buildRichTextTooltip, collectAttributeEffectSources, collectDocumentEffectSources, renderTooltipSections, NeuroshimaDice } from "../helpers/rolls.js";
+import { collectArmorEffectSources, buildBreakdownTooltip, buildRichTextTooltip, buildThresholdTooltips, collectAttributeEffectSources, collectDocumentEffectSources, renderTooltipSections, NeuroshimaDice } from "../helpers/rolls.js";
 import { legacyMessageMode, effectDurationLabel, isTemporaryEffect, effectChanges, EFFECT_PENALTY_KEY, LEGACY_EFFECT_PENALTY_KEY } from "../helpers/foundry-compat.js";
 import { remainingArmorDurability, armorLocationProtects, modifyArmorDurability, armorLocationProtections, buildItemPreviewTooltip, clampArmor, preserveArmorSourceValues, createLoadedMagazineFromWeapon, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveRadiationResistance } from "../helpers/item-helper.js";
 import { postBeastRequiredTest, applyBeastEffectIds, beastActivities, resolveBeastActionItem, createBeastSegmentWeapon, createBeastSegmentGrenade, createBeastCombatWeapon, isBeastAbility, isBeastAction, isBeastSegment } from "../helpers/combat-helper.js";
@@ -135,11 +135,6 @@ export class NeuroshimaCreatureSheet extends NeuroshimaBaseActorSheet {
         const con    = system.attributeTotals?.["constitution"] ?? (system.attributes?.["constitution"] || 0);
         const label  = game.i18n.localize("NEUROSHIMA.Creature.Kondycja");
         return NeuroshimaCreatureSheet._showRollDialog({ stat: con, skill: 0, label, actor, isSkill: false, currentAttribute: "constitution" });
-      },
-
-      toggleDifficulties: async function() {
-        this._difficultiesCollapsed = !this._difficultiesCollapsed;
-        this.render();
       },
 
       rollMeleeInitiative: async function() {
@@ -828,12 +823,6 @@ export class NeuroshimaCreatureSheet extends NeuroshimaBaseActorSheet {
     notes:      { template: "systems/neuroshima/templates/actors/actor/parts/actor-notes.hbs" }
   };
 
-  /** @inheritdoc */
-  constructor(options = {}) {
-    super(options);
-    this._difficultiesCollapsed = true;
-  }
-
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -851,7 +840,7 @@ export class NeuroshimaCreatureSheet extends NeuroshimaBaseActorSheet {
 
     context.attributeList         = NEUROSHIMA.attributes;
     context.difficulties          = NEUROSHIMA.difficulties;
-    context.difficultiesCollapsed = this._difficultiesCollapsed;
+    context.thresholdTooltips     = buildThresholdTooltips(context);
     context.effectTooltips        = this._buildEffectTooltips(actor);
     context.experience            = system.experience ?? 0;
     context.kondycja              = system.kondycja   ?? 0;
