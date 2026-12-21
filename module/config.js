@@ -50,6 +50,10 @@ const bodyLocations = {
 };
 
 export const NEUROSHIMA = {
+    lootTypes: [
+        "weapon", "grenade", "armor", "gear", "ammo", "magazine",
+        "vehicle-mod", "money", "weapon-mod", "armor-mod", "facilities", "container"
+    ],
     difficulties: difficulties,
     attributes: {
         

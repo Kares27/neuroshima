@@ -370,6 +370,27 @@ export function stampEffectStart(data, combat = globalThis.game?.combat) {
   return data;
 }
 
+/** Restrict sheet edits while leaving Foundry's window frame and navigation usable. */
+export function applyReadOnlySheetControls(element, context) {
+  if (!context.isObserverView && !context.isLimitedView) return;
+  const close = element.querySelector('.window-header button[data-action="close"]');
+  if (close) close.disabled = false;
+  const content = element.querySelector(".window-content") ?? element;
+  for (const field of content.querySelectorAll("input, select, textarea")) field.disabled = true;
+  for (const control of content.querySelectorAll("[data-action], button[data-armor-toggle]")) {
+    if (control.closest(".window-header")) continue;
+    const action = control.dataset.action;
+    if (action === "tab" || action === "toggleGearCategory" || action === "openReputationContact"
+        || control.hasAttribute("data-armor-toggle")) {
+      if (control.matches('button[type="button"]')) control.disabled = false;
+      continue;
+    }
+    if (action === "editImage") continue;
+    control.inert = true;
+    control.style.opacity = "0.5";
+  }
+}
+
 export function applicationInstances() {
   const api = globalThis.foundry?.applications;
   if (typeof api?.api?.ApplicationV2?.instances === "function") return Array.from(api.api.ApplicationV2.instances());

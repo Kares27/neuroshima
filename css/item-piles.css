@@ -1,329 +1,361 @@
-/* ============================================================
-   Neuroshima 1.5 — Item Piles integration styling
-   All --item-piles-* variable overrides use !important so they
-   ============================================================ */
+/* Item Piles windows, embedded controls and popups. Dark unless the player selects the light interface. */
+:is(.item-piles-app, .item-piles-config, .item-piles-dialog-root, .item-piles-chat-card, .item-piles-player-list-trade-button, .price-list:has(.price-group-container .item-piles-name)) {
+    color-scheme: dark;
+    --ip-paper: #19171f;
+    --ip-panel: #25222b;
+    --ip-head: #100f14;
+    --ip-input: #121117;
+    --ip-button: #38323a;
+    --ip-hover: #4a3935;
+    --ip-ink: #eee9dc;
+    --ip-muted: #b7afa6;
+    --ip-description: #d8d1c6;
+    --ip-rule: #554f55;
+    --ip-edge: #938984;
+    --ip-rust: #ff8e78;
+    --ip-focus: #ffb05f;
+    --ip-ok: #93d995;
+    --ip-check: #ff9a36;
+    --ip-display: "SpecialElite", "Special Elite", "Signika", serif;
 
-/* ===== LIGHT THEME ===== */
-
-body.theme-light .item-piles-app,
-body.theme-light .item-piles-config {
-    --item-piles-app-background:             #ede8d8 !important;
-    --item-piles-app-color:                  #191813 !important;
-    --item-piles-app-border:                 1px solid #7a7971 !important;
-    --item-piles-app-box-shadow:             0 2px 8px rgba(0,0,0,0.25) !important;
-    --item-piles-app-border-image:           none !important;
-
-    --item-piles-app-header-background:      rgba(0,0,0,0.12) !important;
-    --item-piles-app-header-color:           #191813 !important;
-    --item-piles-app-header-border-bottom:   1px solid #7a7971 !important;
-
-    --item-piles-border-dark-primary:        #191813 !important;
-    --item-piles-border-light-primary:       rgba(122,121,113,0.4) !important;
-
-    --item-piles-text-light-highlight:       #191813 !important;
-    --item-piles-text-important:             #a02e2e !important;
-
-    --item-piles-even-color:                 rgba(0,0,0,0.06) !important;
-    --item-piles-odd-color:                  transparent !important;
-
-    --item-piles-input-text-color:           #191813 !important;
-    --item-piles-input-background:           rgba(0,0,0,0.06) !important;
-    --item-piles-input-border:               1px solid rgba(122,121,113,0.5) !important;
-    --item-piles-input-placeholder-color:    #7a7971 !important;
-
-    --item-piles-button-background-color:    rgba(240,232,216,0.9) !important;
-    --item-piles-button-border:              1px solid #7a7971 !important;
-
-    --item-piles-scrollbar-thumb-background: #a02e2e !important;
-    --item-piles-shadow-primary:             rgba(160,46,46,0.8) !important;
-    --item-piles-inactive:                   #7a7971 !important;
-    --item-piles-minor-inactive:             rgba(122,121,113,0.25) !important;
+    --item-piles-app-background: var(--ip-paper);
+    --item-piles-app-color: var(--ip-ink);
+    --item-piles-app-header-background: var(--ip-head);
+    --item-piles-app-header-color: var(--ip-ink);
+    --item-piles-app-header-button-color: var(--ip-ink);
+    --item-piles-app-header-close-button-color: var(--ip-rust);
+    --item-piles-border-dark-primary: var(--ip-edge);
+    --item-piles-border-light-primary: var(--ip-rule);
+    --item-piles-even-color: var(--ip-panel);
+    --item-piles-odd-color: transparent;
+    --item-piles-inactive: var(--ip-muted);
+    --item-piles-minor-inactive: var(--ip-panel);
+    --item-piles-shadow-primary: transparent;
+    --item-piles-text-important: var(--ip-rust);
+    --item-piles-text-light-highlight: var(--ip-ink);
+    --item-piles-input-background: var(--ip-input);
+    --item-piles-input-text-color: var(--ip-ink);
+    --item-piles-input-placeholder-color: var(--ip-muted);
+    --item-piles-input-border: 1px solid var(--ip-edge);
+    --item-piles-button-border: 1px solid var(--ip-edge);
+    --item-piles-button-background-color: var(--ip-button);
+    --item-piles-button-font-family: var(--ip-display);
+    --item-piles-scrollbar-thumb-background: var(--ip-edge);
+    --color-text-primary: var(--ip-ink);
+    --color-text-secondary: var(--ip-muted);
+    --color-text-emphatic: var(--ip-ink);
+    --color-text-subtle: var(--ip-muted);
+    --color-text-selection: white;
+    --color-text-selection-bg: #842e24;
+    color: var(--ip-ink);
+    scrollbar-color: var(--ip-edge) transparent;
+    accent-color: var(--ip-check);
 }
 
-/* ===== DARK THEME ===== */
-
-body.theme-dark .item-piles-app,
-body.theme-dark .item-piles-config {
-    --item-piles-app-background:             #1e1e1e !important;
-    --item-piles-app-color:                  #d8d8c8 !important;
-    --item-piles-app-border:                 1px solid #7a7971 !important;
-    --item-piles-app-box-shadow:             0 2px 12px rgba(0,0,0,0.6) !important;
-    --item-piles-app-border-image:           none !important;
-
-    --item-piles-app-header-background:      rgba(0,0,0,0.5) !important;
-    --item-piles-app-header-color:           #d8d8c8 !important;
-    --item-piles-app-header-border-bottom:   1px solid #7a7971 !important;
-
-    --item-piles-border-dark-primary:        rgba(216,216,200,0.7) !important;
-    --item-piles-border-light-primary:       rgba(255,255,255,0.12) !important;
-
-    --item-piles-text-light-highlight:       #d8d8c8 !important;
-    --item-piles-text-important:             #cf4444 !important;
-
-    --item-piles-even-color:                 rgba(255,255,255,0.06) !important;
-    --item-piles-odd-color:                  transparent !important;
-
-    --item-piles-input-text-color:           #d8d8c8 !important;
-    --item-piles-input-background:           rgba(255,255,255,0.09) !important;
-    --item-piles-input-border:               1px solid rgba(255,255,255,0.2) !important;
-    --item-piles-input-placeholder-color:    #808070 !important;
-
-    --item-piles-button-background-color:    rgba(255,255,255,0.1) !important;
-    --item-piles-button-border:              1px solid #7a7971 !important;
-
-    --item-piles-scrollbar-thumb-background: #a02e2e !important;
-    --item-piles-shadow-primary:             rgba(200,60,60,0.9) !important;
-    --item-piles-inactive:                   #909082 !important;
-    --item-piles-minor-inactive:             rgba(255,255,255,0.14) !important;
+:root[data-ns-piles-light] :is(.item-piles-app, .item-piles-config, .item-piles-dialog-root, .item-piles-chat-card, .item-piles-player-list-trade-button, .price-list:has(.price-group-container .item-piles-name)) {
+    color-scheme: light;
+    --ip-paper: #d8cebc;
+    --ip-panel: #cabeaa;
+    --ip-head: #bfb197;
+    --ip-input: #e8dfcd;
+    --ip-button: #e1d7c5;
+    --ip-hover: #d9c59e;
+    --ip-ink: #28221c;
+    --ip-muted: #504439;
+    --ip-description: #504439;
+    --ip-rule: #96866e;
+    --ip-edge: #74644f;
+    --ip-rust: #792923;
+    --ip-focus: #793400;
+    --ip-ok: #204826;
+    --ip-check: #8c3324;
 }
 
-/* ===== DARK — direct overrides for Svelte-scoped elements ===== */
+:is(.item-piles-app, .item-piles-config, .item-piles-dialog-root, .item-piles-chat-card, .price-list:has(.price-group-container .item-piles-name)) {
+    &.window-app, &.application, &.price-list, &.item-piles-chat-card,
+    & .window-content, & .merchant-left-pane, & .merchant-right-pane, & .item-piles-config-container {
+        background: var(--ip-paper) !important;
+        color: var(--ip-ink) !important;
+    }
 
-body.theme-dark .item-piles-app .window-content,
-body.theme-dark .item-piles-app .tjs-app-content,
-body.theme-dark .item-piles-app .app-shell,
-body.theme-dark .item-piles-app > .application-content,
-body.theme-dark .item-piles-app > section,
-body.theme-dark .item-piles-app > main {
-    background: #1e1e1e !important;
-    color: #d8d8c8 !important;
+    & .window-header {
+        background: var(--ip-head) !important;
+        color: var(--ip-ink);
+        border-bottom: 1px solid var(--ip-edge);
+    }
+
+    & :is(.window-title, .header-button, .window-header button, .window-header a) {
+        color: var(--ip-ink) !important;
+        text-shadow: none;
+    }
+
+    & :is(h1, h2, h3, h4, .window-title, .item-piles-chat-card-title, legend, .tabs .item, .merchant-name) {
+        font-family: var(--ip-display);
+        color: var(--ip-ink);
+        border-color: var(--ip-rule);
+        text-shadow: none;
+        letter-spacing: normal;
+    }
+
+    & :is(fieldset, .tabs, .price-group, .item-group-type, .merchant-item-group-type, .sidebar-buttons .buy-button, .item-piles-vertical-divider) {
+        border-color: var(--ip-rule) !important;
+    }
+
+    & :is(legend, .item-group-type h3, .merchant-item-group-type h3, .item-piles-chat-card-title) {
+        color: var(--ip-rust);
+        font-weight: bold;
+    }
+
+    & .item-piles-small-text {
+        color: var(--ip-muted);
+    }
+
+    & :is(.notes, .hint, .form-group > p, .item-piles-config-container p, .merchant-description, .merchant-description p, .item-piles-dialog) {
+        color: var(--ip-description) !important;
+    }
+
+    & :is(.tabs .item.active, .tabs .item:hover, .item-piles-clickable-link:hover, .header-button:hover) {
+        color: var(--ip-focus) !important;
+        text-shadow: none;
+    }
+
+    & .tabs .item.active {
+        box-shadow: inset 0 -2px var(--ip-rust);
+    }
+
+    & :is(thead, th, .item-piles-item-list-header, .item-piles-sortable-list-columns, .item-piles-character-header) {
+        color: var(--ip-ink);
+        background-color: var(--ip-head);
+        text-shadow: none;
+        border-color: var(--ip-rule);
+    }
+
+    & :is(table, tbody, tr, td) {
+        border-color: var(--ip-rule);
+        background: transparent;
+        color: inherit;
+    }
+
+    & :is(tbody tr:nth-child(even), .item-piles-even-color:nth-child(even), .item-piles-child-even-color, .item-piles-item-sublist, .item-piles-quantity-text, .price-group.selected),
+    &.item-piles-chat-card li:nth-child(odd) {
+        background-color: var(--ip-panel) !important;
+    }
+
+    & .item-piles-even-color:nth-child(odd) {
+        background-color: transparent !important;
+    }
+
+    & .item-piles-item-row:hover {
+        --item-piles-even-color: var(--ip-hover);
+        --item-piles-odd-color: var(--ip-hover);
+    }
+
+    & :is(.item-piles-item-row, .item-piles-quantity-text, .price-group):hover {
+        background-color: var(--ip-hover) !important;
+    }
+
+    &.price-list {
+        border: 1px solid var(--ip-edge);
+    }
+
+    & .price-group.selected {
+        box-shadow: inset 3px 0 var(--ip-rust);
+    }
+
+    & :is(.item-piles-log-deposit span, .item-piles-log-bought span, .item-piles-log-positive span, .item-piles-clickable-green, .accepted-icon.accepted) {
+        color: var(--ip-ok) !important;
+    }
+
+    & :is(.item-piles-log-withdrawal span, .item-piles-log-sold span, .item-piles-log-negative span, .item-piles-clickable-red, .cant-afford, .invalid) {
+        color: var(--ip-rust) !important;
+        opacity: 1;
+    }
+
+    &.item-piles-chat-card li .item-piles-chat-price {
+        font-size: 0.8rem;
+    }
+
+    & :is(.item-piles-log-other span, .item-piles-chat-price) {
+        color: var(--ip-focus) !important;
+    }
+
+    & :is(input, select, textarea, button, a, [tabindex]):focus-visible {
+        outline: 2px solid var(--ip-focus) !important;
+        outline-offset: 1px;
+        box-shadow: none;
+    }
 }
 
-body.theme-dark .item-piles-app .merchant-left-pane,
-body.theme-dark .item-piles-app .merchant-right-pane,
-body.theme-dark .item-piles-app .item-pile-vault,
-body.theme-dark .item-piles-app .item-piles-config-container {
-    background: #1e1e1e !important;
-    color: #d8d8c8 !important;
+/* Keep native dropdown arrows, checkbox marks and keyboard interaction. */
+:is(.item-piles-app, .item-piles-config, .item-piles-dialog-root, .item-piles-chat-card) {
+    & :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=image],[type=hidden],[type=button],[type=submit],.svelte-select *), select, textarea) {
+        color-scheme: inherit;
+        color: var(--ip-ink) !important;
+        background-color: var(--ip-input) !important;
+        border: 1px solid var(--ip-edge) !important;
+        border-radius: 3px;
+        box-shadow: none;
+        font-family: var(--ip-display);
+
+        &::placeholder {
+            color: var(--ip-muted) !important;
+            opacity: 1;
+        }
+
+        &:enabled:is(:hover, :focus) {
+            border-color: var(--ip-focus) !important;
+        }
+
+        &:is(:user-invalid, [aria-invalid=true]) {
+            border-color: var(--ip-rust) !important;
+        }
+
+        &:disabled {
+            background-color: var(--ip-panel) !important;
+            color: var(--ip-muted) !important;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+    }
+
+    & select {
+        appearance: auto;
+        background-image: none !important;
+    }
+
+    & :is(option, optgroup) {
+        background: var(--ip-input) !important;
+        color: var(--ip-ink) !important;
+    }
+
+    & option:disabled {
+        color: var(--ip-muted) !important;
+    }
+
+    & input:is([type=checkbox], [type=radio]) {
+        appearance: auto !important;
+        color-scheme: inherit;
+        accent-color: var(--ip-check);
+        background: none;
+        box-shadow: none;
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        vertical-align: middle;
+        cursor: pointer;
+
+        &::before, &::after { content: none !important; }
+        &:disabled { cursor: not-allowed; }
+    }
+
+    & input[type=range] {
+        --range-track-color: var(--ip-edge);
+        --range-thumb-background-color: var(--ip-check);
+        --range-thumb-border-color: var(--ip-edge);
+        accent-color: var(--ip-check);
+    }
+
+    /* The actor picker uses Svelte Select with an overlaid transparent input. */
+    & .svelte-select {
+        --background: var(--ip-input);
+        --border: 1px solid var(--ip-edge);
+        --border-hover: 1px solid var(--ip-focus);
+        --border-focused: 1px solid var(--ip-focus);
+        --input-color: var(--ip-ink);
+        --icons-color: var(--ip-muted);
+        --placeholder-color: var(--ip-muted);
+        --selected-item-color: var(--ip-ink);
+        --list-background: var(--ip-input);
+        --list-border: 1px solid var(--ip-edge);
+        --list-empty-color: var(--ip-muted);
+        --group-title-color: var(--ip-rust);
+        --group-title-border-color: var(--ip-rule);
+        --item-color: var(--ip-ink);
+        --item-hover-bg: var(--ip-hover);
+        --item-hover-color: var(--ip-ink);
+        --item-active-background: var(--ip-button);
+        --item-is-active-bg: #842e24;
+        --item-is-active-color: white;
+        --disabled-background: var(--ip-panel);
+        --disabled-color: var(--ip-muted);
+    }
+
+    & .svelte-select .value-container input {
+        background: transparent !important;
+        color: var(--ip-ink) !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
 }
 
-body.theme-dark .item-piles-app [style*="rgb(220, 220"],
-body.theme-dark .item-piles-app [style*="rgb(220,220"],
-body.theme-dark .item-piles-app [style*="background: rgb(220"] {
-    background: #1e1e1e !important;
+:is(.item-piles-app, .item-piles-config, .item-piles-dialog-root, .item-piles-chat-card) :is(button, input[type=button], input[type=submit], .item-piles-button):not(.window-header *, .editor-menu *, .tox *, .svelte-select *, .header-control, .icon-only),
+.item-piles-player-list-trade-button {
+    background: var(--ip-button) !important;
+    color: var(--ip-ink) !important;
+    border: 1px solid var(--ip-edge) !important;
+    border-radius: 3px;
+    box-shadow: none;
+    text-shadow: none;
+
+    &:not(.fa, .fas, .far, .fal, .fab, .fa-solid, .fa-regular, .icon) {
+        font-family: var(--ip-display);
+    }
+
+    &:is(:hover, :focus-visible):not(:disabled, [aria-disabled=true], .disabled, .item-piles-disabled) {
+        background: var(--ip-hover) !important;
+        border-color: var(--ip-focus) !important;
+    }
+
+    &:is(:enabled:active, [aria-pressed=true], .active) {
+        box-shadow: inset 0 -2px var(--ip-focus);
+    }
+
+    &:is(:disabled, [aria-disabled=true], .disabled, .item-piles-disabled) {
+        background: var(--ip-panel) !important;
+        color: var(--ip-muted) !important;
+        border-color: var(--ip-rule) !important;
+        border-style: dashed !important;
+        opacity: 1;
+        cursor: not-allowed;
+    }
 }
 
-/* --- Text --- */
-
-body.theme-dark .item-piles-app * {
-    color: #d8d8c8 !important;
+/* Preserve the system's large merchandise portraits and smaller currency icons. */
+.item-piles-app .item-piles-item-row .item-piles-img-container:not(.price-list *) {
+    height: 64px;
+    min-height: 64px;
+    max-height: 64px;
+    min-width: 48px;
+    max-width: min(128px, 30%);
+    width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    border-color: var(--ip-edge);
 }
 
-body.theme-dark .item-piles-app p,
-body.theme-dark .item-piles-app span,
-body.theme-dark .item-piles-app label {
-    color: #b8b8a8 !important;
+.item-piles-app .item-piles-img-container.not-for-sale {
+    position: relative;
+
+    &::before {
+        position: absolute;
+        content: "";
+        inset: 0;
+        background: rgba(195, 40, 35, .28);
+        border: none;
+        transform: none;
+        pointer-events: none;
+    }
+
+    &::after {
+        position: absolute;
+        content: "";
+        inset: 0;
+        background: url("../assets/img/scales.svg") center / 60% no-repeat;
+        filter: drop-shadow(0 1px 2px #100f14);
+        pointer-events: none;
+    }
 }
-
-body.theme-dark .item-piles-app .item-piles-text-important,
-body.theme-dark .item-piles-app .item-piles-highlight,
-body.theme-dark .item-piles-app [class*="item-piles-highlight"] {
-    color: #cf4444 !important;
-}
-
-/* --- Icons --- */
-
-body.theme-dark .item-piles-app i.fa,
-body.theme-dark .item-piles-app i.fas,
-body.theme-dark .item-piles-app i.far,
-body.theme-dark .item-piles-app i.fab,
-body.theme-dark .item-piles-app i.fal,
-body.theme-dark .item-piles-app i.fad {
-    color: #b8b8a8 !important;
-}
-
-body.theme-dark .item-piles-app .item-piles-inactive,
-body.theme-dark .item-piles-app [class*="item-piles-inactive"] {
-    color: #909082 !important;
-    opacity: 0.75;
-}
-
-body.theme-dark .item-piles-app button i,
-body.theme-dark .item-piles-app a i {
-    color: inherit !important;
-}
-
-/* --- Rows --- */
-
-body.theme-dark .item-piles-app .item-piles-item-row {
-    border-bottom-color: rgba(255,255,255,0.08) !important;
-}
-
-body.theme-dark .item-piles-app .item-piles-even-color:nth-child(even),
-body.theme-dark .item-piles-app .item-piles-odd-color:nth-child(odd) {
-    background-color: rgba(255,255,255,0.06) !important;
-}
-
-/* --- Checkboxes --- */
-
-body.theme-dark .item-piles-app input[type="checkbox"] {
-    appearance: none !important;
-    -webkit-appearance: none !important;
-    width: 24px !important;
-    height: 24px !important;
-    min-width: 24px !important;
-    padding: 0 !important;
-    margin: 0 4px !important;
-    background-color: #1e1e1e !important;
-    background-image: none !important;
-    border: 2px solid rgba(255,255,255,0.35) !important;
-    border-radius: 4px !important;
-    cursor: pointer !important;
-    vertical-align: middle !important;
-    flex-shrink: 0 !important;
-    box-sizing: border-box !important;
-}
-
-body.theme-dark .item-piles-app input[type="checkbox"]:checked {
-    background-color: #c05518 !important;
-    border-color: #c05518 !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10l5 5 9-9' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: center !important;
-    background-size: 20px 20px !important;
-}
-
-body.theme-dark .item-piles-app input[type="checkbox"]:focus {
-    outline: none !important;
-    box-shadow: 0 0 0 3px rgba(192,85,24,0.4) !important;
-}
-
-body.theme-light .item-piles-app input[type="checkbox"] {
-    accent-color: #a02e2e;
-}
-
-/* --- Inputs & Selects --- */
-
-body.theme-dark .item-piles-app input,
-body.theme-dark .item-piles-app textarea {
-    background: rgba(255,255,255,0.09) !important;
-    color: #d8d8c8 !important;
-    border-color: rgba(255,255,255,0.2) !important;
-}
-
-body.theme-dark .item-piles-app select {
-    background-color: #2a2a24 !important;
-    color: #d8d8c8 !important;
-    border-color: rgba(255,255,255,0.2) !important;
-    outline: none;
-}
-
-body.theme-dark .item-piles-app select option {
-    background-color: #2a2a24 !important;
-    color: #d8d8c8 !important;
-}
-
-/* --- Buttons --- */
-
-body.theme-dark .item-piles-app button {
-    background: rgba(255,255,255,0.08) !important;
-    color: #d8d8c8 !important;
-    border-color: #7a7971 !important;
-}
-
-body.theme-dark .item-piles-app button:hover {
-    background: rgba(255,255,255,0.14) !important;
-    border-color: #cf4444 !important;
-}
-
-/* --- Headings --- */
-
-body.theme-dark .item-piles-app h1,
-body.theme-dark .item-piles-app h2,
-body.theme-dark .item-piles-app h3,
-body.theme-dark .item-piles-app h4 {
-    color: #cf4444 !important;
-    border-bottom-color: rgba(255,255,255,0.12) !important;
-}
-
-/* --- Price list popup --- */
-
-body.theme-dark .price-list {
-    background: #252520 !important;
-    border-color: rgba(255,255,255,0.15) !important;
-    color: #d8d8c8 !important;
-}
-
-body.theme-dark .price-list * {
-    color: #d8d8c8 !important;
-}
-
-body.theme-dark .price-list .price-group:hover {
-    background: rgba(255,255,255,0.08) !important;
-}
-
-body.theme-dark .price-list .price-group.selected {
-    background: rgba(160,46,46,0.2) !important;
-}
-
-/* ===== LIGHT — specific overrides ===== */
-
-body.theme-light .item-piles-app h3,
-body.theme-light .item-piles-app h4 {
-    color: #a02e2e !important;
-    border-bottom: 1px solid rgba(122,121,113,0.4);
-    font-weight: normal;
-}
-
-body.theme-light .item-piles-app select {
-    background-color: rgba(0,0,0,0.04) !important;
-    color: #191813 !important;
-    border-color: rgba(122,121,113,0.5) !important;
-}
-
-body.theme-light .item-piles-app select option {
-    background-color: #ede8d8 !important;
-    color: #191813 !important;
-}
-
-/* ===== SHARED — font + accent ===== */
-
-.item-piles-app .window-header,
-.item-piles-app h1,
-.item-piles-app h2,
-.item-piles-app h3,
-.item-piles-app h4 {
-    font-family: "SpecialElite", "Special Elite", serif;
-    letter-spacing: 1px;
-}
-
-.item-piles-app button,
-.item-piles-app input,
-.item-piles-app select {
-    font-family: "SpecialElite", "Special Elite", serif;
-    letter-spacing: 0.5px;
-    transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-body.theme-light .item-piles-app button:hover {
-    border-color: #a02e2e;
-}
-
-body.theme-light .item-piles-app input:focus,
-body.theme-light .item-piles-app select:focus {
-    border-color: #a02e2e !important;
-    outline: none;
-}
-
-body.theme-dark .item-piles-app input:focus,
-body.theme-dark .item-piles-app select:focus {
-    border-color: #cf4444 !important;
-    outline: none;
-}
-
-/* Scrollbar */
-.item-piles-app ::-webkit-scrollbar-thumb {
-    background: #a02e2e !important;
-    border-image: none !important;
-}
-
-/* Log colours */
-.item-piles-vault-log .item-piles-log-deposit span    { color: #3a8c3a !important; }
-.item-piles-vault-log .item-piles-log-withdrawal span { color: #a02e2e !important; }
-.item-piles-vault-log .item-piles-log-other span      { color: #a0692e !important; }
-
-.item-piles-merchant-log .item-piles-log-bought span    { color: #3a8c3a !important; }
-.item-piles-merchant-log .item-piles-log-sold span      { color: #a02e2e !important; }
-.item-piles-merchant-log .item-piles-log-positive span  { color: #3a8c3a !important; }
-.item-piles-merchant-log .item-piles-log-negative span  { color: #a0692e !important; }
-.item-piles-merchant-log .item-piles-log-other span     { color: #a0a090 !important; }

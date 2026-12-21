@@ -226,6 +226,7 @@ export class NeuroshimaActiveEffect extends ActiveEffect {
    * @override
    */
   get isSuppressed() {
+    if (this.parent?.documentName === "Item" && this.parent.parent?.type === "encounter") return true;
     if (super.isSuppressed) return true;
     const enableScript = this.getFlag?.("neuroshima", "enableScript");
     if (!enableScript) return false;

@@ -1,8 +1,79 @@
 <section class="tab reputation {{tabs.reputation.cssClass}}" data-group="primary" data-tab="reputation" data-application-part="reputation">
     <div class="reputation-layout">
+        {{#if showReputationContacts}}
+        <nav class="tabs" data-group="reputation">
+            <a class="item {{#unless contactsActive}}active{{/unless}}" data-action="tab" data-group="reputation" data-tab="overview">{{localize "NEUROSHIMA.Tabs.Reputation"}}</a>
+            <a class="item {{#if contactsActive}}active{{/if}}" data-action="tab" data-group="reputation" data-tab="contacts">{{localize "NEUROSHIMA.Tabs.ReputationContacts"}}</a>
+        </nav>
+        <div class="tab reputation-contacts {{#if contactsActive}}active{{/if}}" data-group="reputation" data-tab="contacts">
+            <ul class="rep-contact-list">
+                {{#each reputationContacts as |contact|}}
+                <li class="rep-contact">
+                    <div class="rep-contact-profile">
+                        {{#if contact.isVideo}}
+                        <video src="{{contact.img}}" muted autoplay loop playsinline aria-hidden="true"></video>
+                        {{else}}
+                        <img src="{{contact.img}}" alt="" loading="lazy">
+                        {{/if}}
+                        <div class="rep-contact-details">
+                            {{#if contact.canOpen}}
+                            <button type="button" class="rep-contact-name" data-action="openReputationContact"
+                                    data-uuid="{{contact.uuid}}" data-tooltip="{{contact.name}}">{{contact.name}}</button>
+                            {{else}}
+                            <strong class="rep-contact-name">{{contact.name}}</strong>
+                            {{/if}}
+                            <div class="rep-contact-hp" data-tooltip="{{localize 'NEUROSHIMA.Wound.TotalDamage'}}">
+                                <span>HP</span>
+                                {{#if contact.showHP}}
+                                <span class="rep-contact-track" aria-hidden="true"><span style="width: {{contact.percent}}%"></span></span>
+                                <span>{{contact.damage}} / {{contact.maxHP}}</span>
+                                {{else}}
+                                <span>—</span>
+                                {{/if}}
+                            </div>
+                        </div>
+                        {{#if ../editable}}
+                        <button type="button" class="rep-contact-remove" data-action="removeReputationContact" data-contact-id="{{contact.id}}"
+                                aria-label="{{localize 'NEUROSHIMA.Reputation.ContactsRemove'}}" data-tooltip="{{localize 'NEUROSHIMA.Reputation.ContactsRemove'}}">
+                            <i class="fas fa-xmark" aria-hidden="true"></i>
+                        </button>
+                        {{/if}}
+                    </div>
+                    <div class="rep-contact-stats">
+                        <input type="text" data-contact-relationship="{{contact.id}}" value="{{contact.relationship}}"
+                               list="{{../contactListId}}" {{#unless ../editable}}disabled{{/unless}}
+                               placeholder="{{localize 'NEUROSHIMA.Reputation.Relationship'}}"
+                               aria-label="{{localize 'NEUROSHIMA.Reputation.Relationship'}}">
+                        {{#if contact.showHP}}
+                        <div class="rep-contact-attributes">
+                            {{#each contact.attributes as |attr|}}
+                            <span data-tooltip="{{attr.label}}">{{attr.abbr}} <b>{{attr.value}}</b></span>
+                            {{/each}}
+                        </div>
+                        {{#if contact.topSkills.length}}
+                        <div class="rep-contact-skills" aria-label="{{localize 'NEUROSHIMA.Reputation.TopSkills'}}" role="group">
+                            {{#each contact.topSkills as |skill|}}
+                            <span title="{{skill.label}}"><span>{{skill.label}}</span> <b>{{skill.value}}</b></span>
+                            {{/each}}
+                        </div>
+                        {{/if}}
+                        {{/if}}
+                    </div>
+                </li>
+                {{else}}
+                {{#if editable}}<li class="rep-contact-empty">{{localize "NEUROSHIMA.Reputation.ContactsDrop"}}</li>{{/if}}
+                {{/each}}
+            </ul>
+            <datalist id="{{contactListId}}">
+                {{#each relationshipChoices as |choice|}}
+                <option value="{{choice}}"></option>
+                {{/each}}
+            </datalist>
+        </div>
+        {{/if}}
 
         {{!-- Reputacja items --}}
-        <div class="rep-panel">
+        <div class="rep-panel{{#if showReputationContacts}} tab {{#unless contactsActive}}active{{/unless}}{{/if}}" {{#if showReputationContacts}}data-group="reputation" data-tab="overview"{{/if}}>
             <section class="inventory-section rep-items-section">
                 <div class="inventory-list">
                     {{!-- Fame row — full-width strip inside the list --}}

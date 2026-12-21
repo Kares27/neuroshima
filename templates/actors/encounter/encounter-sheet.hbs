@@ -1,0 +1,82 @@
+<section class="encounter-layout">
+    {{#unless isLimitedView}}
+    <header class="encounter-header">
+        <img src="{{actor.img}}" alt="{{actor.name}}" {{#if editable}}data-action="editImage" data-edit="img"{{/if}}>
+        <div class="encounter-heading">
+            <input name="name" type="text" value="{{actor.name}}" aria-label="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
+            <span><i class="fas fa-users" aria-hidden="true"></i> {{localize "NEUROSHIMA.Encounter.Total"}} <strong>{{total}}</strong></span>
+        </div>
+        {{#if canDeploy}}
+        <button type="button" class="encounter-deploy" data-action="deployEncounter">
+            <i class="fas fa-map-marker-alt" aria-hidden="true"></i> {{localize "NEUROSHIMA.Encounter.Deploy"}}
+        </button>
+        {{/if}}
+    </header>
+    <nav class="tabs" data-group="primary">
+        <a class="item {{tabs.members.cssClass}}" data-action="tab" data-group="primary" data-tab="members">{{localize "NEUROSHIMA.Encounter.Members"}}</a>
+        <a class="item {{tabs.loot.cssClass}}" data-action="tab" data-group="primary" data-tab="loot">{{localize "NEUROSHIMA.Encounter.Loot"}}</a>
+        <a class="item {{tabs.description.cssClass}}" data-action="tab" data-group="primary" data-tab="description">{{localize "NEUROSHIMA.Encounter.Description"}}</a>
+    </nav>
+    <section class="tab encounter-list {{tabs.members.cssClass}}" data-group="primary" data-tab="members">
+        <div class="encounter-columns">
+            <span>{{localize "NEUROSHIMA.Encounter.Members"}}</span>
+            <span>{{localize "NEUROSHIMA.Encounter.Count"}}</span>
+        </div>
+        <ul>
+            {{#each members}}
+            <li class="encounter-row">
+                <img src="{{img}}" alt="" loading="lazy">
+                <div class="encounter-entry">
+                    {{#if available}}
+                    <button type="button" data-action="openMember" data-id="{{id}}">{{name}}</button>
+                    {{else}}
+                    <strong>{{name}}</strong>
+                    {{/if}}
+                    <small>{{typeLabel}}</small>
+                </div>
+                <div class="encounter-count">
+                    {{#if linked}}<i class="fas fa-link" data-tooltip="{{localize 'NEUROSHIMA.Encounter.Linked'}}" aria-label="{{localize 'NEUROSHIMA.Encounter.Linked'}}"></i>{{/if}}
+                    <input type="number" min="1" step="1" data-member-count="{{id}}" value="{{count}}" aria-label="{{localize 'NEUROSHIMA.Encounter.Count'}} — {{name}}" {{#if linked}}disabled{{else}}{{#unless ../editable}}disabled{{/unless}}{{/if}}>
+                </div>
+                {{#if ../editable}}
+                <button type="button" class="encounter-remove" data-action="removeMember" data-id="{{id}}" data-tooltip="{{localize 'NEUROSHIMA.Encounter.RemoveMember'}}" aria-label="{{localize 'NEUROSHIMA.Encounter.RemoveMember'}} — {{name}}">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+                {{/if}}
+            </li>
+            {{else}}
+            {{#if editable}}<li class="encounter-empty">{{localize "NEUROSHIMA.Encounter.DropMembers"}}</li>{{/if}}
+            {{/each}}
+        </ul>
+    </section>
+    <section class="tab encounter-list {{tabs.loot.cssClass}}" data-group="primary" data-tab="loot">
+        <div class="encounter-columns">
+            <span>{{localize "NEUROSHIMA.Encounter.Loot"}}</span>
+            <span>{{localize "NEUROSHIMA.Encounter.Count"}}</span>
+        </div>
+        <ul>
+            {{#each loot}}
+            <li class="encounter-row item" data-item-id="{{id}}" draggable="true">
+                <img src="{{img}}" alt="" loading="lazy" draggable="false">
+                <div class="encounter-entry">
+                    <button type="button" data-action="editLoot" data-id="{{id}}">{{name}}</button>
+                </div>
+                <div class="encounter-count">
+                    <input type="number" min="0" step="1" data-loot-count="{{id}}" value="{{quantity}}" aria-label="{{localize 'NEUROSHIMA.Encounter.Count'}} — {{name}}" {{#unless canSetQuantity}}disabled{{/unless}}>
+                </div>
+                {{#if ../editable}}
+                <button type="button" class="encounter-remove" data-action="removeLoot" data-id="{{id}}" data-tooltip="{{localize 'NEUROSHIMA.Encounter.RemoveLoot'}}" aria-label="{{localize 'NEUROSHIMA.Encounter.RemoveLoot'}} — {{name}}">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
+                {{/if}}
+            </li>
+            {{else}}
+            {{#if editable}}<li class="encounter-empty">{{localize "NEUROSHIMA.Encounter.DropLoot"}}</li>{{/if}}
+            {{/each}}
+        </ul>
+    </section>
+    {{/unless}}
+    <section class="tab encounter-description {{#if isLimitedView}}active{{else}}{{tabs.description.cssClass}}{{/if}}" data-group="primary" data-tab="description">
+        <prose-mirror name="system.description" value="{{system.description}}" document-uuid="{{actor.uuid}}" toggled {{#unless editable}}disabled{{/unless}}>{{{description}}}</prose-mirror>
+    </section>
+</section>

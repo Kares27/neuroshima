@@ -83,7 +83,8 @@
             "npc": {},
             "creature": {},
             "vehicle": {},
-            "homeBase": {}
+            "homeBase": {},
+            "encounter": { "htmlFields": ["description"] }
         },
         "Item": {
             "weapon": {},

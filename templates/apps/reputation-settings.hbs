@@ -3,6 +3,12 @@
         <fieldset class="config-section">
             <legend>{{localize "NEUROSHIMA.Settings.ReputationConfig.Title"}}</legend>
 
+            <label class="config-toggle">
+                <span>{{localize "NEUROSHIMA.Settings.ReputationShowContacts.Name"}}</span>
+                <input type="checkbox" name="showContacts" {{checked config.showContacts}}>
+                <span class="notes">{{localize "NEUROSHIMA.Settings.ReputationShowContacts.Hint"}}</span>
+            </label>
+
             <div class="form-group config-select">
                 <label for="rep-config-testMode">{{localize "NEUROSHIMA.Settings.ReputationTestMode.Name"}}</label>
                 <p class="notes">{{localize "NEUROSHIMA.Settings.ReputationTestMode.Hint"}}</p>

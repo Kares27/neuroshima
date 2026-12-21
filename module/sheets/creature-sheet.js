@@ -137,19 +137,7 @@ export class NeuroshimaCreatureSheet extends NeuroshimaBaseActorSheet {
         return NeuroshimaCreatureSheet._showRollDialog({ stat: con, skill: 0, label, actor, isSkill: false, currentAttribute: "constitution" });
       },
 
-      rollMeleeInitiative: async function() {
-        const actor = this.document;
-        const combat = game.combat;
-        // A synthetic token actor must update its own token's combatant.
-        const combatant = actor.token
-          ? combat?.combatants.find(c => c.tokenId === actor.token.id)
-          : combat?.getCombatantsByActor(actor.id)[0];
-        const result = await actor.rollInitiativeDialog({ combatant, skill: "experience" });
-        if (!result) return;
-        const value = Number(result.initiative ?? result.successPoints);
-        if (!Number.isFinite(value)) return;
-        await actor.update({ "system.combat.meleeInitiative": Math.trunc(value) });
-      },
+      rollMeleeInitiative: this.prototype._onRollMeleeInitiative,
 
       rollWeapon: async function(event, target) {
         const li   = target.closest("[data-item-id]");

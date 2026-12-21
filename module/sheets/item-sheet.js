@@ -1,4 +1,4 @@
-import { effectDurationLabel, isTemporaryEffect } from "../helpers/foundry-compat.js";
+import { applyReadOnlySheetControls, effectDurationLabel, isTemporaryEffect } from "../helpers/foundry-compat.js";
 import { getVehicleDamageTypes, clampArmor, normalizeGearType, installMod, attachMod, detachMod, removeMod, buildInstalledMap, hasMountedDamageOverride, buildModDeltaSummary, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveWeight, getEffectiveCost, buildItemPreviewTooltip, collectTraitSnapshots, createTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
 import { NEUROSHIMA } from "../config.js";
 import { TraitBrowserApp } from "../apps/trait-browser.js";
@@ -996,15 +996,7 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
         : `<i class="fas fa-shield" style="opacity:0.35;"></i>`;
     }
 
-    if (context.isObserverView) {
-      this.element.querySelectorAll("input, select, textarea").forEach(el => {
-        el.disabled = true;
-      });
-      this.element.querySelectorAll("[data-action]:not([data-action='editImage']):not([data-action='tab'])").forEach(el => {
-        el.style.pointerEvents = "none";
-        el.style.opacity = "0.5";
-      });
-    }
+    applyReadOnlySheetControls(this.element, context);
 
     this.element?.querySelectorAll("details[data-details-id]").forEach(d => {
       const id = d.dataset.detailsId;

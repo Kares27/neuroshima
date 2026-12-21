@@ -8,7 +8,8 @@
             "npc": "BN",
             "creature": "Stworzenie",
             "vehicle": "Pojazd",
-            "homeBase": "Baza"
+            "homeBase": "Baza",
+            "encounter": "Spotkanie"
         },
         "Item": {
             "speciality": "Specjalność",
@@ -82,6 +83,7 @@
             "ActorCreature": "Arkusz Stworzenia",
             "ActorVehicle": "Arkusz Pojazdu",
             "ActorHomeBase": "Arkusz Bazy",
+            "ActorEncounter": "Spotkanie",
             "Item": "Arkusz Przedmiotu",
             "Effect": "Arkusz Efektu",
             "Edit": "Edytuj",
@@ -529,6 +531,10 @@
                 "Saved": "Ustawienia reputacji zostały zapisane.",
                 "MinMaxError": "Minimalna wartość reputacji nie może być wyższa od maksymalnej."
             },
+            "ReputationShowContacts": {
+                "Name": "Pokaż zakładkę Znajomi/Pomocnicy",
+                "Hint": "Dodaje podzakładkę w Reputacji na kartach postaci i BN."
+            },
             "ReputationTestMode": {
                 "Name": "Tryb testu reputacji",
                 "Hint": "Wybierz sposób testowania reputacji: test umiejętnościowy (próg = wartość + sława) lub prosty rzut 1d100.",
@@ -949,6 +955,7 @@
             "Turn": "Tura",
             "Segment": "Seg.",
             "MeleeInitiative": "Inicjatywa Wręcz",
+            "SelectInitiativeToken": "Ta postać występuje w walce kilka razy. Zaznacz jeden token lub rzuć z poziomu listy uczestników walki.",
             "ArmorPenalty": "Kara od Pancerza",
             "EffectPenalty": "Efekty (%)",
             "PiercingAbbr": "PP"
@@ -1266,6 +1273,7 @@
             "Resources": "Zasoby",
             "Effects": "Efekty",
             "Reputation": "Reputacja",
+            "ReputationContacts": "Znajomi/Pomocnicy",
             "EffectsPlaceholder": "Efekty przedmiotu (w przygotowaniu)",
             "Modifications": "Modyfikacje",
             "Details": "Szczegóły",
@@ -1740,6 +1748,14 @@
             "Fame": "Sława",
             "FameHint": "LPM: +1 | PPM: -1 (zakres: -40 do 40)",
             "DragHere": "Przeciągnij item reputacji tutaj",
+            "ContactsDrop": "Przeciągnij tutaj postać, BN lub bestię.",
+            "ContactsRemove": "Usuń z listy znajomych i pomocników",
+            "Relationship": "Relacja",
+            "Acquaintance": "Znajomy",
+            "Friend": "Przyjaciel",
+            "LifelongFriend": "Przyjaciel na śmierć i życie",
+            "TopSkills": "Najwyższe umiejętności",
+            "ContactUnavailable": "Aktor niedostępny",
             "Value": "Wartość Reputacji",
             "ValueLabel": "Wartość Reputacji",
             "OverrideRelations": "Nadpisz globalną tabelę relacji",
@@ -2161,6 +2177,23 @@
                     "Efficiency":   "Sp"
                 }
             }
+        },
+        "Encounter": {
+            "Members": "Uczestnicy",
+            "Loot": "Łup",
+            "Description": "Opis",
+            "Deploy": "Rozmieść tokeny",
+            "Count": "Liczba",
+            "Linked": "Token powiązany z aktorem. W spotkaniu może wystąpić tylko raz.",
+            "RemoveMember": "Usuń ze spotkania",
+            "RemoveLoot": "Usuń z łupu",
+            "DropMembers": "Przeciągnij tutaj postać, BN, bestię lub pojazd.",
+            "DropLoot": "Przeciągnij tutaj wyposażenie lub walutę.",
+            "Total": "Liczba tokenów",
+            "NoScene": "Otwórz scenę, aby rozmieścić tokeny.",
+            "Unavailable": "Nie można rozmieścić uczestników spotkania. Sprawdź dostęp do aktorów i ich liczebność.",
+            "Placement": "Wskaż miejsca dla kolejnych tokenów. Esc lub prawy przycisk myszy anuluje rozmieszczanie.",
+            "Import": "Rozmieszczenie wymaga skopiowania aktorów z kompendium do świata. Kopie pozostaną w świecie również po anulowaniu. Kontynuować?"
         },
         "HomeBase": {
             "Tabs": {

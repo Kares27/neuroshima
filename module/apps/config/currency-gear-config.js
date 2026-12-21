@@ -17,6 +17,64 @@ export const DEFAULT_CURRENCY = {
     weight: 0
 };
 
+/** Use the same money item definitions for new actors and Item Piles. */
+export function systemCurrencies() {
+    try {
+        const saved = JSON.parse(game.settings.get("neuroshima", "currencies") || "[]");
+        if (Array.isArray(saved) && saved.length) return saved;
+    } catch (error) {
+        console.warn("Neuroshima | Invalid currency settings", error);
+    }
+    return [{ ...DEFAULT_CURRENCY }];
+}
+
+export function itemPileCurrencies() {
+    return systemCurrencies().map(c => {
+        const img = c.img || DEFAULT_CURRENCY.img;
+        return {
+            type: "item", name: c.name, img,
+            abbreviation: c.abbreviation || `{#}${c.name}`,
+            primary: !!c.primary,
+            exchangeRate: Math.max(0.001, Number(c.exchangeRate) || 1),
+            data: { item: {
+                name: c.name, type: "money", img,
+                system: { coinValue: c.coinValue ?? 1, quantity: 1, weight: c.weight ?? 0 }
+            } }
+        };
+    });
+}
+
+export function itemPileSettingsSnapshot() {
+    return {
+        currencies: JSON.stringify(itemPileCurrencies()),
+        previousLabels: Object.values(game.neuroshima.config.gearTypes).map(key => game.i18n.localize(key))
+    };
+}
+
+/** Synchronize changed settings after a successful save or import. */
+export async function syncSavedGearSettings({ currencies, previousLabels }) {
+    try {
+        await syncItemPileSettings({ currencies: currencies !== JSON.stringify(itemPileCurrencies()), previousLabels });
+    } catch (error) {
+        console.error("Neuroshima | Item Piles synchronization failed", error);
+        ui.notifications.warn(`Item Piles — ${error.message}`);
+    }
+}
+
+/** Update the module's world settings without replacing its registered integration. */
+export async function syncItemPileSettings({ currencies = false, previousLabels = [] } = {}) {
+    const api = game.itempiles?.API;
+    if (!api || !game.user.isGM) return;
+    if (currencies) await api.setCurrencies(itemPileCurrencies());
+    const labels = Object.values(game.neuroshima.config.gearTypes).map(key => game.i18n.localize(key));
+    const managed = new Set([...labels, ...previousLabels].flatMap(label => [label, "\uFFFF" + label, "\u200A" + label]));
+    const existing = game.settings.get("item-piles", "customItemCategories") ?? [];
+    const merged = [...existing.filter(label => !managed.has(label)), ...labels.map(label => "\u200A" + label)];
+    if (merged.length !== existing.length || merged.some((label, i) => label !== existing[i])) {
+        await game.settings.set("item-piles", "customItemCategories", merged);
+    }
+}
+
 export class CurrencyGearConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     static DEFAULT_OPTIONS = {
         id: "currency-gear-config",
@@ -54,18 +112,10 @@ export class CurrencyGearConfig extends HandlebarsApplicationMixin(ApplicationV2
 
     _loadState() {
         return {
-            currencies:   this._loadCurrencies(),
+            currencies:   systemCurrencies(),
             builtinMods:  this._loadBuiltinMods(),
             customMods:   this._loadCustomMods()
         };
-    }
-
-    _loadCurrencies() {
-        try {
-            const saved = JSON.parse(game.settings.get("neuroshima", "currencies") || "null");
-            if (Array.isArray(saved) && saved.length) return saved;
-        } catch(e) {}
-        return [foundry.utils.deepClone(DEFAULT_CURRENCY)];
     }
 
     _loadBuiltinMods() {
@@ -265,6 +315,7 @@ export class CurrencyGearConfig extends HandlebarsApplicationMixin(ApplicationV2
 
     async _onSubmit(event, form, formData) {
         const state = this._captureState();
+        const previous = itemPileSettingsSnapshot();
 
         await game.settings.set("neuroshima", "currencyNameLabel",  state.currencyNameLabel);
         await game.settings.set("neuroshima", "currencyValueLabel", state.currencyValueLabel);
@@ -290,40 +341,7 @@ export class CurrencyGearConfig extends HandlebarsApplicationMixin(ApplicationV2
         // for Items whose custom category has just been removed.
         await reconcileGearTypes({ equippableTypes });
 
-        if (game.modules.get("item-piles")?.active) {
-            try {
-                const rawLabels = Object.values(NEUROSHIMA.gearTypes).map(v => game.i18n.localize(v));
-                const stale = new Set([
-                    ...rawLabels,
-                    ...rawLabels.map(l => "\uFFFF" + l),
-                    ...rawLabels.map(l => "\u200A" + l)
-                ]);
-                const freshLabels = rawLabels.map(l => "\u200A" + l);
-                const existing = game.settings.get("item-piles", "customItemCategories") ?? [];
-                const userDefined = existing.filter(l => !stale.has(l));
-                await game.settings.set("item-piles", "customItemCategories", [...userDefined, ...freshLabels]);
-            } catch(e) {}
-
-            try {
-                const ipCurrencies = state.currencies.map(c => ({
-                    type: "item",
-                    name: c.name,
-                    img:  c.img || DEFAULT_CURRENCY.img,
-                    abbreviation: c.abbreviation || `{#}${c.name}`,
-                    data: {
-                        item: {
-                            name:   c.name,
-                            type:   "money",
-                            img:    c.img || DEFAULT_CURRENCY.img,
-                            system: { coinValue: c.coinValue ?? 1, quantity: 1, weight: c.weight ?? 0 }
-                        }
-                    },
-                    primary:      !!c.primary,
-                    exchangeRate: c.exchangeRate ?? 1
-                }));
-                game.itempiles.API.addSystemIntegration({ CURRENCIES: ipCurrencies });
-            } catch(e) {}
-        }
+        await syncSavedGearSettings(previous);
 
         this._pendingState = null;
         ui.notifications.info(game.i18n.localize("NEUROSHIMA.Settings.CurrencyGearConfig.Saved"));

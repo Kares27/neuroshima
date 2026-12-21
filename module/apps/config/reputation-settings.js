@@ -57,6 +57,7 @@ export class ReputationSettingsApp extends HandlebarsApplicationMixin(Applicatio
 
         return {
             config: {
+                showContacts: s ? !!s.showContacts : game.settings.get("neuroshima", "reputationShowContacts"),
                 testMode,
                 repMin,
                 repMax,
@@ -103,6 +104,7 @@ export class ReputationSettingsApp extends HandlebarsApplicationMixin(Applicatio
         const famePoints = Math.max(0, Number(data.famePoints ?? 0));
 
         await Promise.all([
+            game.settings.set("neuroshima", "reputationShowContacts", !!data.showContacts),
             game.settings.set("neuroshima", "reputationTestMode", data.testMode ?? "skill"),
             game.settings.set("neuroshima", "reputationMin", repMin),
             game.settings.set("neuroshima", "reputationMax", repMax),
@@ -176,6 +178,7 @@ export class ReputationSettingsApp extends HandlebarsApplicationMixin(Applicatio
         const fd = new foundry.applications.ux.FormDataExtended(this.element);
         const data = fd.object;
         return {
+            showContacts: !!data.showContacts,
             testMode: data.testMode ?? "skill",
             repMin: data.repMin !== undefined ? Number(data.repMin) : 0,
             repMax: data.repMax !== undefined ? Number(data.repMax) : 20,

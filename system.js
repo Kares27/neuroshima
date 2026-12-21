@@ -1,7 +1,7 @@
 import { isV14, isElement, NeuroshimaAreas, applicationInstances, configureEffectExpiry } from "./module/helpers/foundry-compat.js";
 import { NeuroshimaItemDirectory } from "./module/apps/item-directory.js";
 import { isBeastAction, createBeastCombatWeapon, CombatHelper } from "./module/helpers/combat-helper.js";
-import { refreshArmorLimits, applyCustomGearTypes, DEFAULT_EQUIPPABLE_GEAR_TYPES, isGearTypeEquippable, normalizeGearType, reconcileGearTypes, buildRef, resolveRef, buildItemPreviewTooltip, InteractiveItemTooltip, resolveCrewActor } from "./module/helpers/item-helper.js";
+import { getEffectiveCost, refreshArmorLimits, applyCustomGearTypes, DEFAULT_EQUIPPABLE_GEAR_TYPES, isGearTypeEquippable, normalizeGearType, reconcileGearTypes, buildRef, resolveRef, buildItemPreviewTooltip, InteractiveItemTooltip, resolveCrewActor } from "./module/helpers/item-helper.js";
 import { BeastActivitySheet } from "./module/apps/beast-activity-sheet.js";
 import { NEUROSHIMA } from "./module/config.js";
 import { NeuroshimaActor } from "./module/documents/actor.js";
@@ -9,7 +9,8 @@ import { NeuroshimaCombat, NeuroshimaCombatant } from "./module/documents/combat
 import { NeuroshimaItem } from "./module/documents/item.js";
 import { NeuroshimaChatMessage } from "./module/documents/chat-message.js";
 import { NeuroshimaActiveEffect, NeuroshimaActiveEffectData } from "./module/documents/active-effect.js";
-import { NeuroshimaActorData, NeuroshimaNPCData, NeuroshimaCreatureData, NeuroshimaVehicleData, HomeBaseData } from "./module/data/actor-data.js";
+import { NeuroshimaActorData, NeuroshimaNPCData, NeuroshimaCreatureData, NeuroshimaVehicleData, HomeBaseData, EncounterData } from "./module/data/actor-data.js";
+import { NeuroshimaEncounterSheet } from "./module/sheets/encounter-sheet.js";
 import { WeaponData, GrenadeData, ArmorData, GearData, AmmoData, MagazineData, TrickData, TraitData, BeastAbilityData, WoundData, SpecialityData, SpecializationData, OriginData, ProfessionData, VehicleDamageData, VehicleModData, MoneyData, ReputationData, DiseaseData, WeaponModData, ArmorModData, FacilitiesData, ContainerData } from "./module/data/item-data.js";
 import { NeuroshimaActorSheet } from "./module/sheets/actor-sheet.js";
 import { NeuroshimaNPCSheet } from "./module/sheets/npc-sheet.js";
@@ -54,7 +55,7 @@ import { DistanceConfig, DEFAULT_DISTANCE_PENALTIES } from "./module/apps/config
 import { HealingConfig } from "./module/apps/config/healing-config.js";
 import { ConditionConfig, applyConditionsToStatusEffects, getConditions } from "./module/apps/config/condition-config.js";
 import { ReputationSettingsApp } from "./module/apps/config/reputation-settings.js";
-import { CurrencyGearConfig, DEFAULT_CURRENCY } from "./module/apps/config/currency-gear-config.js";
+import { CurrencyGearConfig, DEFAULT_CURRENCY, systemCurrencies, itemPileCurrencies, syncItemPileSettings } from "./module/apps/config/currency-gear-config.js";
 import { GrenadeConfig } from "./module/apps/config/grenade-config.js";
 import { DebugRollDialog } from "./module/apps/dialogs/debug-roll-dialog.js";
 import { EditRollDialog } from "./module/apps/dialogs/minor-dialogs.js";
@@ -98,6 +99,53 @@ Hooks.once('init', async function() {
     MeleeVanillaChat.registerHooks();
 
     const _isActorSheet = (app) => app instanceof NeuroshimaActorSheet || app instanceof NeuroshimaCreatureSheet;
+
+    // Refresh only sheets that reference an actor affected by the current batch of changes.
+    const changedContacts = new Set();
+    const refreshContacts = foundry.utils.debounce(() => {
+        for (const app of applicationInstances()) {
+            if (!(app instanceof NeuroshimaActorSheet) || !app.rendered) continue;
+            if (app.document.system.reputationContacts?.some(contact => changedContacts.has(contact.uuid))) {
+                app.render({ parts: ["reputation"] });
+            }
+        }
+        changedContacts.clear();
+    }, 75);
+    const queueContactRefresh = actor => {
+        if (!actor || !game.settings.get("neuroshima", "reputationShowContacts")) return;
+        changedContacts.add(actor.uuid);
+        refreshContacts();
+    };
+    const refreshEncounters = actor => {
+        for (const app of applicationInstances()) {
+            if (app instanceof NeuroshimaEncounterSheet && app.rendered
+                && app.document.system.members.some(member => member.actorUuid === actor.uuid)) app.render();
+        }
+    };
+    Hooks.on("deleteActor", refreshEncounters);
+    Hooks.on("updateActor", (actor, changes) => {
+        const memberChanged = changes.name !== undefined || changes.img !== undefined
+            || changes.prototypeToken || changes.ownership;
+        if (memberChanged) refreshEncounters(actor);
+        if (memberChanged || changes.flags?.neuroshima
+            || ["hp", "combat", "attributes", "attributeBonuses", "modifiers", "skills", "skillBonuses"]
+                .some(key => changes.system?.[key])) {
+            queueContactRefresh(actor);
+        }
+    });
+    Hooks.on("deleteActor", queueContactRefresh);
+    Hooks.on("updateToken", (token, changes) => {
+        if (changes.texture || changes.delta) queueContactRefresh(token.actor);
+    });
+    for (const hook of ["createItem", "updateItem", "deleteItem"]) {
+        Hooks.on(hook, item => {
+            if (item.type === "wound" || item.effects?.size) queueContactRefresh(item.actor);
+        });
+    }
+    for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
+        Hooks.on(hook, effect => queueContactRefresh(effect.parent?.documentName === "Actor"
+            ? effect.parent : effect.parent?.actor));
+    }
 
     Hooks.on("updateActor", (actor, changes) => {
         if (foundry.utils.hasProperty(changes, "system.combat.meleeInitiative")) {
@@ -383,6 +431,7 @@ Hooks.once('init', async function() {
     CONFIG.Actor.dataModels.creature = NeuroshimaCreatureData;
     CONFIG.Actor.dataModels.vehicle  = NeuroshimaVehicleData;
     CONFIG.Actor.dataModels.homeBase = HomeBaseData;
+    CONFIG.Actor.dataModels.encounter = EncounterData;
     CONFIG.ActiveEffect.dataModels.base = NeuroshimaActiveEffectData;
     CONFIG.Item.dataModels.weapon = WeaponData;
     CONFIG.Item.dataModels.grenade = GrenadeData;
@@ -550,6 +599,11 @@ Hooks.once('init', async function() {
         types: ["homeBase"],
         makeDefault: true,
         label: "NEUROSHIMA.Sheet.ActorHomeBase"
+    });
+    foundry.documents.collections.Actors.registerSheet("neuroshima", NeuroshimaEncounterSheet, {
+        types: ["encounter"],
+        makeDefault: true,
+        label: "NEUROSHIMA.Sheet.ActorEncounter"
     });
 
     foundry.documents.collections.Items.unregisterSheet("core", foundry.appv1.sheets.ItemSheet);
@@ -1045,6 +1099,20 @@ Hooks.once('init', async function() {
         config: false,
         type: Boolean,
         default: true
+    });
+
+    game.settings.register("neuroshima", "reputationShowContacts", {
+        name: "NEUROSHIMA.Settings.ReputationShowContacts.Name",
+        hint: "NEUROSHIMA.Settings.ReputationShowContacts.Hint",
+        scope: "world",
+        config: false,
+        type: Boolean,
+        default: false,
+        onChange: () => {
+            for (const app of applicationInstances()) {
+                if (app instanceof NeuroshimaActorSheet && app.rendered) app.render({ parts: ["reputation"] });
+            }
+        }
     });
 
     game.settings.register("neuroshima", "reputationTestMode", {
@@ -3634,13 +3702,7 @@ Hooks.on("createActor", async (actor, options, userId) => {
 
     const itemsToCreate = [];
 
-    let currencies = [];
-    try {
-        const saved = JSON.parse(game.settings.get("neuroshima", "currencies") || "null");
-        if (Array.isArray(saved) && saved.length) currencies = saved;
-    } catch(e) {}
-    if (!currencies.length) currencies = [DEFAULT_CURRENCY];
-    for (const c of currencies) {
+    for (const c of systemCurrencies()) {
         itemsToCreate.push({
             type: "money",
             name: c.name,
@@ -3728,131 +3790,28 @@ Hooks.on("getItemDirectoryEntryContext", (html, options) => {
     });
 });
 
-Hooks.once("item-piles-ready", () => {
-    const NEUROSHIMA_IP_STYLE_DEFAULTS = {
-        "inactive":              "rgba(144,144,130,1)",
-        "minor-inactive":        "rgba(80,78,70,1)",
-        "shadow-primary":        "rgba(160,46,46,0.8)",
-        "even-color":            "rgba(0,0,0,0.12)",
-        "odd-color":             "rgba(0,0,0,0.04)",
-        "border-dark-primary":   "rgba(25,24,19,1)",
-        "border-light-primary":  "rgba(181,179,164,1)",
-        "text-light-highlight":  "rgba(216,216,200,1)",
-        "text-important":        "rgba(160,46,46,1)"
+Hooks.once("item-piles-ready", async () => {
+    const api = game.itempiles?.API;
+    if (!api?.addSystemIntegration) return;
+    // Foundry also assigns theme-light for a browser preference when the UI theme is unset.
+    const syncPileTheme = () => {
+        const scheme = game.settings.settings?.has("core.uiConfig")
+            ? game.settings.get("core", "uiConfig")?.colorScheme : null;
+        const light = scheme?.interface !== undefined
+            ? scheme.interface === "light"
+            : document.querySelector("#interface")?.classList.contains("theme-light");
+        document.documentElement.toggleAttribute("data-ns-piles-light", !!light);
     };
-    try {
-        const saved = game.settings.get("item-piles", "cssVariables") ?? {};
-        const alreadySet = Object.keys(NEUROSHIMA_IP_STYLE_DEFAULTS).every(
-            k => saved[k] === NEUROSHIMA_IP_STYLE_DEFAULTS[k]
-        );
-        if (!alreadySet) {
-            game.settings.set("item-piles", "cssVariables", NEUROSHIMA_IP_STYLE_DEFAULTS);
-        }
-        for (const [key, value] of Object.entries(NEUROSHIMA_IP_STYLE_DEFAULTS)) {
-            document.documentElement.style.setProperty(`--item-piles-${key}`, value);
-        }
-    } catch(e) { }
-
-    const ipStyle = document.createElement("style");
-    ipStyle.id = "neuroshima-itempiles-overrides";
-    document.head.querySelector("#neuroshima-itempiles-overrides")?.remove();
-    ipStyle.textContent = `
-        .item-piles-app .item-piles-item-row .item-piles-img-container {
-            height: 64px;
-            min-height: 64px;
-            max-height: 64px;
-            min-width: 48px;
-            max-width: 128px;
-            width: max-content;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-        .item-piles-app .item-piles-item-row .item-piles-img-container .item-piles-img {
-            height: 100%;
-            width: auto;
-        }
-        .item-piles-app .item-piles-img-container.not-for-sale {
-            position: relative;
-        }
-        .item-piles-app .item-piles-img-container.not-for-sale::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: rgba(220, 38, 38, 0.2);
-            border-radius: 3px;
-            z-index: 1;
-            transform: none;
-            border-top: none;
-        }
-        .item-piles-app .item-piles-img-container.not-for-sale::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background-image: url("/systems/neuroshima/assets/img/scales.svg");
-            background-size: 60%;
-            background-repeat: no-repeat;
-            background-position: center;
-            z-index: 2;
-            pointer-events: none;
-            opacity: 0.85;
-            filter: drop-shadow(0 0 2px rgba(0,0,0,0.8));
-        }
-
-        .item-piles-app .item-piles-item-sublist {
-            background-color: rgba(255, 255, 255, 0.05);
-        }
-
-        .item-piles-app .item-piles-trading-sheet .item-piles-quantity-text {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: rgba(216, 216, 200, 1);
-        }
-        .item-piles-app .item-piles-trading-sheet .item-piles-quantity-text:hover {
-            background-color: rgba(255, 255, 255, 0.18);
-        }
-
-        .item-piles-chat-card li:nth-child(odd) {
-            background-color: rgba(255, 255, 255, 0.08);
-        }
-
-        .price-list {
-            background-color: rgba(28, 26, 22, 0.98);
-            color: rgba(216, 216, 200, 1);
-            border: 1px solid rgba(80, 78, 70, 0.7);
-        }
-        .price-list .price-group.selected {
-            background-color: rgba(255, 255, 255, 0.12);
-        }
-        .price-list .price-group:hover {
-            background-color: rgba(255, 255, 255, 0.18);
-        }
-        .price-list .price-group:not(:last-child) {
-            border-bottom-color: rgba(80, 78, 70, 0.5);
-        }
-        .price-list .price-group .price-group-container * {
-            color: rgba(216, 216, 200, 1);
-        }
-    `;
-    document.head.appendChild(ipStyle);
-
-    try {
-        const rawLabels = Object.values(NEUROSHIMA.gearTypes).map(v => game.i18n.localize(v));
-        const stale = new Set([
-            ...rawLabels,
-            ...rawLabels.map(l => "\uFFFF" + l),
-            ...rawLabels.map(l => "\u200A" + l)
-        ]);
-        const freshLabels = rawLabels.map(l => "\u200A" + l);
-        const existing = game.settings.get("item-piles", "customItemCategories") ?? [];
-        const userDefined = existing.filter(l => !stale.has(l));
-        const merged = [...userDefined, ...freshLabels];
-        const changed = merged.length !== existing.length || merged.some((v, i) => v !== existing[i]);
-        if (changed) game.settings.set("item-piles", "customItemCategories", merged);
-    } catch(e) { }
-
-    game.itempiles.API.addSystemIntegration({
+    syncPileTheme();
+    Hooks.on("closeUIConfig", syncPileTheme);
+    Hooks.on("updateSetting", setting => {
+        if (setting.key === "core.uiConfig") syncPileTheme();
+    });
+    // Item Piles filters exclude matches. Only explicitly tradable types should pass.
+    const excluded = game.documentTypes.Item.filter(type => !NEUROSHIMA.lootTypes.includes(type));
+    const filters = [{ path: "type", filters: excluded.join(",") }];
+    // Register before Item Piles reads the system defaults on each client.
+    api.addSystemIntegration({
         VERSION: "1.0.0",
 
         ACTOR_CLASS_TYPE: "npc",
@@ -3862,17 +3821,12 @@ Hooks.once("item-piles-ready", () => {
         ITEM_CLASS_EQUIPMENT_TYPE: "gear",
 
         ITEM_QUANTITY_ATTRIBUTE: "system.quantity",
-        ITEM_PRICE_ATTRIBUTE: "system.effectiveCost",
+        ITEM_PRICE_ATTRIBUTE: "system.cost",
+        ITEM_FILTERS: filters,
 
-        ITEM_TYPE_ATTRIBUTE: "pileCategory",
-
-        ITEM_FILTERS: [
-            { path: "type", filters: "container,trait,trick,wound,specialization,origin,profession,vehicle-damage,reputation,disease,facility" }
-        ],
-
-        ITEM_COST_TRANSFORMER: (item, currencies) => {
-            return Number(foundry.utils.getProperty(item, "system.effectiveCost") ?? foundry.utils.getProperty(item, "system.cost")) || 0;
-        },
+        // Item Piles also quotes plain item data, which has no derived fields.
+        ITEM_COST_TRANSFORMER: item => Math.max(0, Number(item?.system?.effectiveCost
+            ?? (item?.system ? getEffectiveCost(item) : 0)) || 0),
 
         PRICE_MODIFIER_TRANSFORMER: ({ buyPriceModifier, sellPriceModifier, item }) => {
             if (item?.type !== "gear") return { buyPriceModifier, sellPriceModifier };
@@ -3893,53 +3847,35 @@ Hooks.once("item-piles-ready", () => {
 
         ITEM_SIMILARITIES: ["name", "type"],
 
-        CURRENCIES: (() => {
-            let saved = [];
-            try {
-                const raw = JSON.parse(game.settings.get("neuroshima", "currencies") || "null");
-                if (Array.isArray(raw) && raw.length) saved = raw;
-            } catch(e) {}
-            if (!saved.length) saved = [DEFAULT_CURRENCY];
-            return saved.map(c => ({
-                type: "item",
-                name: c.name,
-                img:  c.img || DEFAULT_CURRENCY.img,
-                abbreviation: c.abbreviation || `{#}${c.name}`,
-                data: {
-                    item: {
-                        name:   c.name,
-                        type:   "money",
-                        img:    c.img || DEFAULT_CURRENCY.img,
-                        system: { coinValue: c.coinValue ?? 1, quantity: 1, weight: c.weight ?? 0 }
-                    }
-                },
-                primary:      !!c.primary,
-                exchangeRate: c.exchangeRate ?? 1
-            }));
-        })()
+        CURRENCIES: itemPileCurrencies()
     });
 
-    Hooks.on("createItem", async (item, _options, userId) => {
-        if (userId !== game.user.id) return;
-
-        if (item.type === "gear") {
-            const gearType = item.system?.gearType ?? "misc";
-            const i18nKey = NEUROSHIMA.gearTypes[gearType];
-            const label = "\u200A" + (i18nKey ? game.i18n.localize(i18nKey) : game.i18n.localize("NEUROSHIMA.GearType.misc"));
-            await item.setFlag("item-piles", "item.customCategory", label);
-        }
+    // Include the category in the triggering write so transfers need no follow-up update.
+    const categoryPath = "flags.item-piles.item.customCategory";
+    const categoryFor = type => "\u200A" + game.i18n.localize(NEUROSHIMA.gearTypes[type] ?? NEUROSHIMA.gearTypes.misc);
+    Hooks.on("preCreateItem", item => {
+        if (item.type !== "gear" || foundry.utils.getProperty(item, categoryPath)) return;
+        item.updateSource({ [categoryPath]: categoryFor(item.system.gearType) });
+    });
+    Hooks.on("preUpdateItem", (item, changes) => {
+        if (item.type !== "gear" || !foundry.utils.hasProperty(changes, "system.gearType")) return;
+        const category = foundry.utils.getProperty(item, categoryPath);
+        if (foundry.utils.hasProperty(changes, categoryPath) || (category && !category.startsWith("\u200A"))) return;
+        foundry.utils.setProperty(changes, categoryPath, categoryFor(changes.system.gearType));
     });
 
-    Hooks.on("updateItem", async (item, changes, _options, userId) => {
-        if (userId !== game.user.id) return;
-
-        if (item.type === "gear" && foundry.utils.hasProperty(changes, "system.gearType")) {
-            const gearType = changes.system?.gearType ?? "misc";
-            const i18nKey = NEUROSHIMA.gearTypes[gearType];
-            const label = "\u200A" + (i18nKey ? game.i18n.localize(i18nKey) : game.i18n.localize("NEUROSHIMA.GearType.misc"));
-            await item.setFlag("item-piles", "item.customCategory", label);
-        }
-    });
+    if (!game.user.isGM || (game.users.activeGM && game.users.activeGM.id !== game.user.id)) return;
+    // Upgrade only the original defaults, preserving custom world filters and price paths.
+    const current = api.ITEM_FILTERS;
+    const previousDefaults = [
+        "container,trait,trick,wound,specialization,origin,profession,vehicle-damage,reputation,disease,facility",
+        "container,trait,trick,wound,specialization,speciality,origin,profession,vehicle-damage,reputation,disease,facilities,beast-ability"
+    ];
+    if (current?.length === 1 && current[0].path === "type" && previousDefaults.includes(current[0].filters)) {
+        await api.setItemFilters(filters);
+    }
+    if (api.ITEM_PRICE_ATTRIBUTE === "system.effectiveCost") await api.setItemPriceAttribute("system.cost");
+    await syncItemPileSettings();
 });
 
 // Application windows may use a separate DOM document in newer Foundry versions.

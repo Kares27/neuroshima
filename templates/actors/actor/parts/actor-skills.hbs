@@ -3,12 +3,7 @@
         <div class="skills-container">
             {{#each skillGroups as |attribute attrKey|}}
             <div class="attribute-skill-group" data-attribute="{{attrKey}}">
-                <div class="attr-abbr-column clickable" data-action="rollAttribute" data-attribute="{{attrKey}}" title="{{localize "NEUROSHIMA.Actions.Roll"}}">
-                    <div class="attr-abbr-wrapper">
-                        <strong>{{localize attribute.abbr}}</strong>
-                    </div>
-                </div>
-                
+                <strong class="attr-abbr-column">{{localize attribute.abbr}}</strong>
                 <div class="specializations-column">
                     {{#each attribute.specializations as |spec specKey|}}
                     <div class="specialization-row {{#if spec.owned}}owned{{/if}}">

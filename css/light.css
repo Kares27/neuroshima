@@ -516,17 +516,6 @@
     :is(.arena-result--block, .mvc-result-label--block, .log-line--block .log-msg) { color: var(--ns-paper-green); }
     :is(.arena-result--takeover, .mvc-result-label--takeover, .log-line--takeover .log-msg) { color: var(--ns-paper-gold); }
 
-    :is(.item-piles-app, .item-piles-config):is(:scope.theme-light, :scope *) {
-        --item-piles-app-background: var(--ns-paper) !important;
-        --item-piles-app-color: var(--ns-paper-ink) !important;
-        --item-piles-app-header-background: var(--ns-paper-panel) !important;
-        --item-piles-app-header-color: var(--ns-paper-ink) !important;
-        --item-piles-input-background: var(--ns-paper-control) !important;
-        --item-piles-input-text-color: var(--ns-paper-ink) !important;
-        --item-piles-input-placeholder-color: var(--ns-paper-muted) !important;
-        --item-piles-button-background-color: var(--ns-paper-control) !important;
-        --item-piles-text-important: var(--ns-paper-red) !important;
-    }
 }
 
 /* Dark chat remains readable when Foundry's application windows use Light. */

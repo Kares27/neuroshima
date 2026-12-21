@@ -1,4 +1,6 @@
 import { exportSystemSettings, planSettingsImport, importSystemSettings, SettingsTransferError } from "../../helpers/foundry-compat.js";
+import { applyCustomGearTypes } from "../../helpers/item-helper.js";
+import { itemPileSettingsSnapshot, syncSavedGearSettings } from "./currency-gear-config.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -73,7 +75,11 @@ export class SettingsTransferConfig extends HandlebarsApplicationMixin(Applicati
     this._busy = true;
     await this.render({ force: true });
     try {
+      const previous = itemPileSettingsSnapshot();
       const plan = await importSystemSettings(this._bundle);
+      const gearTypes = plan.changes.find(entry => entry.key === "customGearTypes");
+      if (gearTypes) applyCustomGearTypes(game.neuroshima.config, JSON.parse(gearTypes.value));
+      if (gearTypes || plan.changes.some(entry => entry.key === "currencies")) await syncSavedGearSettings(previous);
       this._plan = null;
       this._bundle = null;
       ui.notifications.info(game.i18n.format("NEUROSHIMA.Settings.Transfer.Imported", { count: plan.changes.length }));

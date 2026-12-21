@@ -10,7 +10,7 @@ import { AmmunitionLoadingDialog, RestDialog, AdvancementPlanner } from "../apps
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { getConditions } from "../apps/config/condition-config.js";
 import { NeuroshimaGrenadeRollDialog } from "../apps/dialogs/grenade-roll-dialog.js";
-import { NeuroshimaBaseActorSheet } from "./actor-sheet-base.js";
+import { NeuroshimaBaseActorSheet, usesLinkedActorData } from "./actor-sheet-base.js";
 import { createUnarmedWeapon, getUnarmedDamageProfile } from "../combat/melee-system.js";
 import {
   AmmunitionResolver,
@@ -20,9 +20,51 @@ import {
 } from "../combat/combat.js";
 
 
-/**
- * Actor sheet for Neuroshima 1.5 using ApplicationV2.
- */
+const CONTACT_TYPES = new Set(["character", "npc", "creature"]);
+
+async function resolveVisibleContact(uuid) {
+  const actor = await fromUuid(uuid).catch(() => null);
+  return CONTACT_TYPES.has(actor?.type) && actor.testUserPermission(game.user, "LIMITED") ? actor : null;
+}
+
+/** Only the relationship belongs to the list owner. Check access before reading linked statistics. */
+async function prepareReputationContact({ id, uuid, relationship }) {
+  const actor = await resolveVisibleContact(uuid);
+  if (!actor) {
+    return {
+      id, uuid, relationship, name: game.i18n.localize("NEUROSHIMA.Reputation.ContactUnavailable"),
+      img: "icons/svg/mystery-man.svg", showHP: false
+    };
+  }
+  const texture = actor.token?.texture?.src || actor.prototypeToken?.texture?.src;
+  const img = texture && !texture.includes("*") ? texture : actor.img || "icons/svg/mystery-man.svg";
+  const row = { id, uuid, relationship, canOpen: true, name: actor.name, img, isVideo: /\.(webm|mp4|m4v|ogv)(?:[?#]|$)/i.test(img) };
+  if (!actor.testUserPermission(game.user, "OBSERVER")) return row;
+
+  const damage = actor.system.combat?.totalDamagePoints ?? 0;
+  const maxHP = actor.type === "creature"
+    ? actor.getFlag("neuroshima", "creatureMaxHP") || actor.system.combat?.maxHP || 27
+    : actor.system.hp?.max || 27;
+  const percent = Math.min(100, Math.max(0, (maxHP - damage) / maxHP * 100));
+  const system = actor.system;
+  const attributes = Object.entries(NEUROSHIMA.attributes).map(([key, attr]) => ({
+    abbr: game.i18n.localize(attr.abbr),
+    label: game.i18n.localize(attr.label),
+    value: system.attributeTotals?.[key] ?? system.attributes?.[key] ?? 0
+  }));
+  const topSkills = Object.entries(system.skills ?? {})
+    .map(([key, skill]) => ({ key, value: Number(system.skillTotals?.[key] ?? skill.value) }))
+    .filter(skill => skill.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 3)
+    .map(({ key, value }) => ({
+      value,
+      label: system.skills[key].label?.trim() || game.i18n.localize(`NEUROSHIMA.Skills.${key}`)
+    }));
+  return { ...row, showHP: true, damage, maxHP, percent, attributes, topSkills };
+}
+
+/** Actor sheet for Neuroshima 1.5 using ApplicationV2. */
 export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
   /** @override */
   static DEFAULT_OPTIONS = {
@@ -144,6 +186,8 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
       rollReputation: this.prototype._onRollReputation,
       rollReputationItem: this.prototype._onRollReputationItem,
       sortReputationItems: this.prototype._onSortReputationItems,
+      openReputationContact: this.prototype._onOpenReputationContact,
+      removeReputationContact: this.prototype._onRemoveReputationContact,
       adjustDiseaseState: this.prototype._onAdjustDiseaseState,
       adjustTransientPenalty: this.prototype._onAdjustTransientPenalty,
       toggleGearCategory: NeuroshimaBaseActorSheet.prototype._onToggleGearCategory,
@@ -668,6 +712,15 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
       locations: context.combat.patientData?.locations?.map(l => ({ key: l.key, label: l.label })) || []
     });
 
+    context.showReputationContacts = !context.isLimitedView && game.settings.get("neuroshima", "reputationShowContacts");
+    if (!context.showReputationContacts) this.tabGroups.reputation = "overview";
+    context.contactsActive = this.tabGroups.reputation === "contacts";
+    if (context.showReputationContacts && (!options.parts || options.parts.includes("reputation"))) {
+      context.contactListId = `${this.id}-relationships`;
+      context.relationshipChoices = ["Acquaintance", "Friend", "LifelongFriend"]
+        .map(key => game.i18n.localize(`NEUROSHIMA.Reputation.${key}`));
+      context.reputationContacts = await Promise.all((system.reputationContacts ?? []).map(prepareReputationContact));
+    }
     context.reputationItems = items.filter(i => i.type === "reputation");
 
     {
@@ -1098,6 +1151,13 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
 
   /** @override */
   async _onChangeForm(formConfig, event) {
+    const contactId = event.target?.dataset?.contactRelationship;
+    if (contactId) {
+      const relationship = event.target.value.trim();
+      return this._editReputationContacts(contacts => contacts.map(contact =>
+        contact.id === contactId ? { ...contact, relationship } : contact
+      ));
+    }
     if (event.target?.matches?.("[data-speciality-level]")) {
       const input = event.target;
       const item = this.document.items.get(input.closest("[data-item-id]")?.dataset.itemId);
@@ -1669,14 +1729,49 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
     if (event._nsHandled) return;
     event._nsHandled = true;
     game.neuroshima.log("_onDrop triggered");
-    try {
-      const rawData = foundry.applications.ux.TextEditor.getDragEventData(event);
-      if (rawData?.fromChatCard) {
-        event._fromChatCard = true;
-        event._itemCardMessageId = rawData.messageId ?? null;
+    const rawData = foundry.applications.ux.TextEditor.getDragEventData(event) ?? {};
+    if (event.target.closest(".reputation-contacts.active")) {
+      if (rawData.type === "Token" && rawData.uuid) {
+        const token = await fromUuid(rawData.uuid);
+        return this._onDropActor(event, token?.actor);
       }
-    } catch(e) {}
+      if (rawData.type !== "Actor") return;
+    }
+    if (rawData.fromChatCard) {
+      event._fromChatCard = true;
+      event._itemCardMessageId = rawData.messageId ?? null;
+    }
     return super._onDrop(event);
+  }
+
+  /** Link a dropped actor only inside the contacts panel. */
+  async _onDropActor(event, data) {
+    if (!event.target.closest(".reputation-contacts.active")) return super._onDropActor(event, data);
+    if (!this.isEditable || !this.document.isOwner || !game.settings.get("neuroshima", "reputationShowContacts")) return;
+    const actor = data?.documentName === "Actor" ? data : data?.uuid && await fromUuid(data.uuid);
+    if (!actor || !CONTACT_TYPES.has(actor.type) || !actor.testUserPermission(game.user, "LIMITED")) return;
+    if (actor.uuid === this.document.uuid) return;
+    return this._editReputationContacts(contacts => usesLinkedActorData(actor) && contacts.some(c => c.uuid === actor.uuid)
+      ? contacts : [...contacts, { id: foundry.utils.randomID(), uuid: actor.uuid, relationship: "" }]);
+  }
+
+  async _onOpenReputationContact(event, target) {
+    const uuid = target.dataset.uuid;
+    if (!this.document.system.reputationContacts?.some(contact => contact.uuid === uuid)) return;
+    const actor = await resolveVisibleContact(uuid);
+    if (!actor) return ui.notifications.warn(game.i18n.localize("NEUROSHIMA.Reputation.ContactUnavailable"));
+    return actor.sheet.render(true);
+  }
+
+  async _onRemoveReputationContact(event, target) {
+    return this._editReputationContacts(contacts => contacts.filter(c => c.id !== target.dataset.contactId));
+  }
+
+  async _editReputationContacts(edit) {
+    if (!this.isEditable || !this.document.isOwner || !game.settings.get("neuroshima", "reputationShowContacts")) return;
+    const contacts = this.document.system.reputationContacts ?? [];
+    const updated = edit(contacts);
+    if (updated !== contacts) await this.document.update({ "system.reputationContacts": updated });
   }
 
   /** @override */
@@ -3306,40 +3401,7 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
     if (options.isMelee) {
         return this._onRespondToOpposed(null, { dataset: { pendingId: options.pendingId } });
     }
-    // Default initiative roll (non-melee)
-    return this._onRollMeleeInitiative(new Event("click"));
-  }
-
-  /**
-   * Handles melee initiative roll triggered from the actor sheet.
-   */
-  async _onRollMeleeInitiative(event) {
-    event.preventDefault();
-    const actor = this.document;
-
-    const { NeuroshimaInitiativeRollDialog } = await import("../apps/dialogs/initiative-roll-dialog.js");
-    
-    const dialog = new NeuroshimaInitiativeRollDialog({
-        actor: actor,
-        skill: "", // Player selects in dialog
-        isMeleeInitiative: true,
-        onRoll: async (rollResult) => {
-            
-            // Save the initiative result on the actor
-            game.neuroshima.log("Aktualizacja inicjatywy melee:", {
-                successPoints: rollResult.successPoints,
-                actor: actor.name,
-                path: "system.combat.meleeInitiative"
-            });
-            await actor.update({ "system.combat.meleeInitiative": rollResult.successPoints });
-            
-            // Force UI refresh if Dice So Nice was not used
-            if (!game.dice3d) this.render(false);
-            
-            return rollResult;
-        }
-    });
-    dialog.render(true);
+    return this._rollSheetInitiative(options);
   }
 
   /**

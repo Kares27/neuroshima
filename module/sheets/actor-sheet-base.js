@@ -1,8 +1,13 @@
-import { NeuroshimaAreas } from "../helpers/foundry-compat.js";
+import { NeuroshimaAreas, applyReadOnlySheetControls } from "../helpers/foundry-compat.js";
 import { modifyArmorResistance, armorProtectionColor, getEquippableGearTypes, isGearTypeEquippable, normalizeGearType } from "../helpers/item-helper.js";
 import { NeuroshimaSkillRollDialog } from "../apps/dialogs/skill-roll-dialog.js";
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { NEUROSHIMA } from "../config.js";
+
+/** Placed tokens can override the prototype's actor link. */
+export function usesLinkedActorData(actor) {
+  return actor.token?.actorLink ?? actor.prototypeToken?.actorLink ?? (actor.type === "character");
+}
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -108,6 +113,19 @@ export class NeuroshimaBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
   _gearGroupDomPrefix = null;
   _manualPenaltyUpdates = Promise.resolve();
 
+  async _onRollMeleeInitiative(event) {
+    event?.preventDefault();
+    return this._rollSheetInitiative();
+  }
+
+  /** Keep an integer copy of the initiative on the sheet, including outside combat. */
+  async _rollSheetInitiative(options = {}) {
+    const value = await this.document.rollInitiative(options);
+    if (!Number.isFinite(value)) return null;
+    await this.document.update({ "system.combat.meleeInitiative": Math.trunc(value) });
+    return value;
+  }
+
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.armorProtectionExpanded = Object.fromEntries(Array.from(this._expandedArmorLocations ?? [], key => [key, true]));
@@ -209,15 +227,7 @@ export class NeuroshimaBaseActorSheet extends HandlebarsApplicationMixin(ActorSh
       });
     });
 
-    if (context.isObserverView) {
-      this.element.querySelectorAll("input, select, textarea").forEach(el => {
-        el.disabled = true;
-      });
-      this.element.querySelectorAll("[data-action]:not([data-action='editImage']):not([data-action='tab']):not([data-action='toggleGearCategory'])").forEach(el => {
-        el.style.pointerEvents = "none";
-        el.style.opacity = "0.5";
-      });
-    }
+    applyReadOnlySheetControls(this.element, context);
 
     if (!Object.keys(this._scrollState).length) return;
     const savedState = { ...this._scrollState };

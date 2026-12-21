@@ -507,21 +507,18 @@
     background: var(--ns-bg-input);
 }
 
-.neuroshima.sheet.actor .attribute-header-cell.clickable,
-.neuroshima.sheet.actor .attr-abbr-column.clickable {
+.neuroshima.sheet.actor .attribute-header-cell.clickable {
     color: var(--ns-text-attribute);
     transition: all 0.2s;
 }
 
-.neuroshima.sheet.actor .attribute-header-cell.clickable:hover,
-.neuroshima.sheet.actor .attr-abbr-column.clickable:hover {
+.neuroshima.sheet.actor .attribute-header-cell.clickable:hover {
     background: rgba(255, 0, 0, 0.15) !important;
     color: red;
     cursor: pointer;
 }
 
-.neuroshima.sheet.actor .attribute-abbr,
-.neuroshima.sheet.actor .attr-abbr-wrapper strong {
+.neuroshima.sheet.actor .attribute-abbr {
     display: block;
     width: 100%;
     height: 100%;
@@ -769,7 +766,6 @@
 .neuroshima.sheet.actor .attribute-skill-group {
     display: grid;
     grid-template-columns: 30px minmax(0, 1fr);
-    align-items: stretch;
     border-bottom: 2px solid var(--ns-border-main);
     margin-bottom: 8px;
     padding-bottom: 5px;
@@ -780,23 +776,14 @@
 }
 
 .neuroshima.sheet.actor .attr-abbr-column {
-    flex: 0 0 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
     background: var(--ns-bg-input);
     border-right: 1px solid var(--ns-border-main);
-}
-
-.neuroshima.sheet.actor .attr-abbr-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-}
-
-.neuroshima.sheet.actor .attr-abbr-wrapper strong {
+    color: var(--ns-text-main);
+    font-family: 'SpecialElite', serif;
     font-size: 1.4em;
+    cursor: default;
 }
 
 .neuroshima.sheet.actor .specializations-column {
@@ -6709,6 +6696,212 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     color: var(--ns-color-gold, #c8a45a);
 }
 
+.neuroshima.sheet.actor .reputation-layout > .tab:not(.active) {
+    display: none;
+}
+
+.neuroshima.sheet.actor .reputation-layout > .rep-panel.tab.active {
+    display: flex;
+    overflow: hidden;
+}
+
+.neuroshima .reputation-contacts {
+    min-height: 0;
+    color: var(--ns-text-main);
+    font-family: 'SpecialElite', serif;
+}
+
+.neuroshima .rep-contact-list {
+    margin: 0;
+    padding: 2px 4px 2px 0;
+    list-style: none;
+}
+
+.neuroshima .rep-contact {
+    display: grid;
+    grid-template-columns: minmax(min(245px, 48%), 44fr) minmax(0, 56fr);
+    gap: 10px;
+    margin: 0 0 10px;
+}
+
+.neuroshima .rep-contact-profile,
+.neuroshima .rep-contact-stats {
+    display: grid;
+    align-items: center;
+    border: 1px solid var(--ns-border-light);
+    border-radius: 4px;
+    min-height: 78px;
+    background: var(--ns-bg-panel);
+}
+
+.neuroshima .rep-contact-profile {
+    position: relative;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 10px;
+    padding: 2px 24px 2px 4px;
+    background: linear-gradient(110deg, transparent, var(--ns-bg-input)), var(--ns-bg-panel);
+    border-left: 3px solid var(--ns-text-accent);
+}
+
+.neuroshima .rep-contact-profile :is(img, video) {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border: none;
+}
+
+.neuroshima.sheet.actor .rep-contact-details .rep-contact-name {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ns-text-main);
+    font: bold 15px/1.4 'SpecialElite', serif;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.neuroshima.sheet.actor .rep-contact-details button.rep-contact-name:is(:hover, :focus-visible) {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.neuroshima .rep-contact-hp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.neuroshima .rep-contact-track {
+    flex: 1;
+    height: 8px;
+    background: var(--ns-bg-sheet);
+    border: 1px solid var(--ns-border-main);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.neuroshima .rep-contact-track > span {
+    display: block;
+    height: 100%;
+    background: var(--ns-accent-green, #80b67a);
+}
+
+.neuroshima.sheet.actor button.rep-contact-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    display: grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    color: #fff;
+    background: var(--ns-text-accent);
+    font-size: 12px;
+}
+
+.neuroshima .rep-contact-remove i { margin: 0; }
+.neuroshima.sheet.actor button.rep-contact-remove:is(:hover, :focus-visible) {
+    background: #bb3929;
+    outline: 1px solid var(--ns-text-main);
+}
+
+.neuroshima .rep-contact-stats {
+    container: rep-contact-stats / inline-size;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 6px;
+    padding: 6px 8px;
+    font-size: 13px;
+}
+
+.neuroshima.sheet.actor .rep-contact-stats input {
+    width: 100%;
+    min-width: 0;
+    height: 26px;
+    padding-inline: 6px;
+    font: inherit;
+    color: var(--ns-text-main);
+    background: var(--ns-bg-input);
+    border: 1px solid var(--ns-border-main);
+    border-radius: 3px;
+}
+
+.neuroshima .rep-contact-attributes,
+.neuroshima .rep-contact-skills {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    color: var(--ns-text-light);
+    text-align: center;
+    line-height: 1.3;
+}
+
+.neuroshima .rep-contact-skills {
+    border-top: 1px solid var(--ns-border-light);
+    padding-top: 5px;
+}
+
+.neuroshima .rep-contact-stats b {
+    color: var(--ns-text-main);
+}
+
+.neuroshima .rep-contact-skills > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding-inline: 4px;
+}
+
+.neuroshima .rep-contact-skills > span > span {
+    font: 14px/1.15 "Signika", sans-serif;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.neuroshima .rep-contact-attributes > span + span,
+.neuroshima .rep-contact-skills > span + span {
+    border-left: 1px solid var(--ns-border-light);
+}
+
+@container rep-contact-stats (max-width: 334px) {
+    .neuroshima .rep-contact-skills {
+        grid-auto-flow: row;
+        gap: 3px;
+        text-align: left;
+    }
+
+    .neuroshima .rep-contact-skills > span {
+        justify-content: space-between;
+    }
+
+    .neuroshima .rep-contact-skills > span + span {
+        border-left: none;
+    }
+}
+
+.neuroshima .rep-contact-empty {
+    color: var(--ns-text-light);
+    text-align: center;
+    padding: 28px 12px;
+    border: 1px dashed var(--ns-border-main);
+    border-radius: 4px;
+}
+
 .neuroshima .rep-panel {
     flex: 1 1 auto;
     min-height: 0;
@@ -9638,4 +9831,196 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     color: var(--ns-text-main);
     border: 1px solid var(--ns-border-main);
     border-radius: 3px;
+}
+
+/* Encounter roster and shared loot */
+.neuroshima.sheet.actor.actor-encounter .encounter-layout {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    color: var(--ns-text-main);
+    font: 14px/1.35 'SpecialElite', serif;
+
+    & .encounter-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 12px;
+    }
+
+    & :is(.encounter-header, .encounter-row) img {
+        background-color: #29282b;
+        border-radius: 4px;
+    }
+
+    & .encounter-header img {
+        width: 76px;
+        height: 76px;
+        object-fit: cover;
+        border: 1px solid var(--ns-border-main);
+    }
+
+    & .encounter-heading {
+        min-width: 0;
+        flex: 1;
+        color: var(--ns-text-light);
+    }
+
+    & .encounter-heading input {
+        width: 100%;
+        height: 36px;
+        margin-bottom: 6px;
+        padding: 2px 0;
+        background: transparent;
+        border: 0;
+        border-bottom: 2px solid var(--ns-text-accent);
+        border-radius: 0;
+        color: var(--ns-text-header);
+        font: bold 22px/1.2 'SpecialElite', serif;
+    }
+
+    & .encounter-heading strong {
+        color: var(--ns-text-main);
+    }
+
+    & button.encounter-deploy {
+        padding: 0 12px;
+        width: auto;
+        height: 34px;
+        font: bold 13px 'SpecialElite', serif;
+        background: var(--ns-text-accent);
+        border: 1px solid var(--ns-border-main);
+        color: #fff;
+    }
+
+    & button.encounter-deploy:is(:hover, :focus-visible) {
+        background: #ba402c;
+    }
+
+    & .tab {
+        display: none;
+        min-height: 0;
+        border: 1px solid var(--ns-border-main);
+        border-radius: 4px;
+        background: var(--ns-bg-panel);
+    }
+
+    & .tab.active {
+        display: block;
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    & .encounter-list ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    & :is(.encounter-columns, .encounter-row) {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 68px 26px;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--ns-border-light);
+    }
+
+    & .encounter-columns {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: linear-gradient(var(--ns-bg-header), var(--ns-bg-header)), var(--ns-bg-sheet);
+        border-color: var(--ns-border-main);
+        font-weight: bold;
+        text-align: center;
+    }
+
+    & .encounter-columns > :first-child {
+        grid-column: span 2;
+        text-align: left;
+    }
+
+    & .encounter-row:nth-child(even) { background: var(--ns-bg-input); }
+    & .encounter-row:hover { background: var(--ns-bg-hover); }
+    & .encounter-row[draggable=true] { cursor: grab; }
+
+    & .encounter-row img {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+        border: 0;
+    }
+
+    & .encounter-entry { padding-right: 12px; overflow-wrap: anywhere; }
+
+    & .encounter-entry button,
+    & button.encounter-remove {
+        color: var(--ns-text-main);
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    & .encounter-entry button {
+        display: block;
+        width: fit-content;
+        max-width: 100%;
+        height: auto;
+        font: bold 15px/1.35 'SpecialElite', serif;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    & .encounter-entry button:is(:hover, :focus-visible) {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    & .encounter-entry small {
+        font: 14px 'Signika', sans-serif;
+        color: var(--ns-text-light);
+    }
+
+    & .encounter-count { position: relative; }
+
+    & .encounter-count i {
+        position: absolute;
+        right: calc(100% + 6px);
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 11px;
+        color: var(--ns-text-light);
+    }
+
+    & .encounter-count input {
+        width: 100%;
+        height: 28px;
+        background: var(--ns-bg-input);
+        border: 1px solid var(--ns-border-main);
+        color: var(--ns-text-main);
+        font: bold 14px 'SpecialElite', serif;
+        text-align: center;
+    }
+
+    & button.encounter-remove { width: 26px; height: 26px; }
+    & button.encounter-remove i { margin: 0; }
+    & button.encounter-remove:is(:hover, :focus-visible) {
+        background: var(--ns-text-accent);
+        color: #fff;
+    }
+
+    & .encounter-empty {
+        margin: 12px;
+        padding: 36px 12px;
+        text-align: center;
+        color: var(--ns-text-light);
+        border: 1px dashed var(--ns-border-main);
+    }
+
+    & .encounter-description { padding: 8px; }
+    & .encounter-description prose-mirror { height: 100%; }
 }

@@ -147,6 +147,7 @@ export class NeuroshimaConditionCheckContext {
  */
 export class NeuroshimaActor extends Actor {
   static migrateData(source, options) {
+    if (source.type === "group") source.type = "encounter";
     normalizeEmbeddedEffects(source);
     return super.migrateData(source, options);
   }
@@ -175,6 +176,7 @@ export class NeuroshimaActor extends Actor {
    * deliberately unsupported in this lifecycle.
    */
   prepareBaseData() {
+    if (this.type === "encounter") return super.prepareBaseData();
     // prePrepareData runs before the data model restores prepared defaults.
     // Collect the reputation price in a short-lived holder and copy it back
     // after super.prepareBaseData(), otherwise the default 25 would overwrite
@@ -220,7 +222,8 @@ export class NeuroshimaActor extends Actor {
     const actorIcons = {
       vehicle:   "systems/neuroshima/assets/img/carkey.svg",
       creature:  "systems/neuroshima/assets/img/animal-skull.svg",
-      homeBase:  "systems/neuroshima/assets/img/house.svg"
+      homeBase:  "systems/neuroshima/assets/img/house.svg",
+      encounter: "icons/svg/combat.svg"
     };
     if (actorIcons[data.type] && (!data.img || data.img === "icons/svg/mystery-man.svg")) {
       updates.img = actorIcons[data.type];
@@ -238,6 +241,7 @@ export class NeuroshimaActor extends Actor {
    * @override
    */
   prepareDerivedData() {
+    if (this.type === "encounter") return super.prepareDerivedData();
     const supportsReputation = ["character", "npc", "creature"].includes(this.type);
     NeuroshimaScriptRunner.executeEventSync("prePrepareItems", {
       actor: this,
@@ -300,31 +304,32 @@ export class NeuroshimaActor extends Actor {
     });
   }
 
-  /**
-   * Roll initiative for this actor, writing the result to the combat tracker combatant.
-   *
-   * Resolves the current combatant from options, the linked token, or the active combat,
-   * then delegates to `rollInitiativeDialog` which opens the system-specific dialog.
-   * The dialog's `successPoints` value is used as the numeric initiative score.
-   *
-   * @override
-   * @param {object}     [options={}]
-   * @param {Combatant}  [options.combatant]  - Explicit combatant to update; auto-resolved if omitted.
-   * @returns {Promise<number|null>}  The written initiative value, or null if the dialog was cancelled.
-   */
+  /** Bind the roll to the correct encounter participant before opening the dialog. */
   async rollInitiative(options = {}) {
-    const combatant = options.combatant || this.token?.combatant || game.combat?.getCombatantsByActor(this.id)[0];
+    let combatant = options.combatant;
+    if (!combatant && !options.isMelee) {
+      const combat = game.combats.active ?? game.combat;
+      const candidates = combat?.getCombatantsByActor(this.id) ?? [];
+      if (this.token) {
+        combatant = candidates.find(c => c.tokenId === this.token.id
+          && (!c.sceneId || c.sceneId === this.token.parent.id));
+      } else if (candidates.length > 1) {
+        const selected = candidates.filter(c => c.token?.object?.controlled);
+        if (selected.length !== 1) {
+          ui.notifications.warn(game.i18n.localize("NEUROSHIMA.Combat.SelectInitiativeToken"));
+          return null;
+        }
+        combatant = selected[0];
+      } else {
+        combatant = candidates[0];
+      }
+    }
 
-    const result = await this.rollInitiativeDialog({
-        combatant: combatant,
-        ...options
-    });
-
+    if (combatant && !combatant.isOwner) return null;
+    const result = await this.rollInitiativeDialog({ ...options, combatant });
     if (!result) return null;
-
-    const initiativeValue = Number(result.initiative ?? result.successPoints);
-
-    return Number.isFinite(initiativeValue) ? initiativeValue : null;
+    const value = Number(result.initiative ?? result.successPoints);
+    return Number.isFinite(value) ? value : null;
   }
 
   // ── Script-facing helpers ──────────────────────────────────────────────────
@@ -905,7 +910,7 @@ export class NeuroshimaActor extends Actor {
   async _preUpdate(changed, options, user) {
     const result = await super._preUpdate(changed, options, user);
     if (result === false) return false;
-    if (options.neuroshimaDocumentMigration) return;
+    if (this.type === "encounter" || options.neuroshimaDocumentMigration) return;
     const args = { actor: this, document: this, updateData: changed, options, user, cancel: false };
     await NeuroshimaScriptRunner.executeEvent("preUpdateDocument", args, {
       metadata: { document: this, updateData: changed }
@@ -922,7 +927,7 @@ export class NeuroshimaActor extends Actor {
    */
   async _onUpdate(changed, options, userId) {
     await super._onUpdate(changed, options, userId);
-    if (options.neuroshimaDocumentMigration) return;
+    if (this.type === "encounter" || options.neuroshimaDocumentMigration) return;
     if (userId === game.user.id) {
       await NeuroshimaScriptRunner.executeEvent("update", {
         actor: this,

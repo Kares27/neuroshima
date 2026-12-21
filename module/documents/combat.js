@@ -39,45 +39,12 @@ export class NeuroshimaCombatant extends Combatant {
  * the dialog, modifiers, and the final written value.
  */
 export class NeuroshimaCombat extends Combat {
-  /**
-   * Roll initiative for one or more combatants.
-   *
-   * Each affected combatant is resolved to its actor; the actor's
-   * `rollInitiative` method is called and expected to return the numeric
-   * initiative value (or `null`/`undefined` to abort that combatant).
-   * Collected updates are written in a single `updateEmbeddedDocuments` call.
-   *
-   * Note: when `ids` contains more than one entry (Roll All / Roll NPCs), a
-   * dialog is still shown per combatant — this is intentional for Neuroshima
-   * because initiative choices are meaningful.  If that becomes unwieldy the
-   * batch path can be separated later.
-   *
-   * @param {string|string[]} ids             - Combatant id(s) to roll for.
-   * @param {object}          [options]
-   * @param {string}          [options.formula]      - Optional override formula (passed through to the actor).
-   * @param {boolean}         [options.updateTurn=true] - Whether to re-sync the current turn index after writing.
-   * @param {object}          [options.messageOptions] - Reserved for future chat-message customisation.
-   * @returns {Promise<NeuroshimaCombat>}
-   * @override
-   */
-  async rollInitiative(ids, {formula, updateTurn=true, messageOptions={}}={}) {
-    const combatantIds = typeof ids === "string" ? [ids] : ids;
-
-    for (const id of combatantIds) {
+  /** Each test updates its own combatant without requiring ownership of the encounter. */
+  async rollInitiative(ids, { formula } = {}) {
+    for (const id of typeof ids === "string" ? [ids] : ids) {
       const combatant = this.combatants.get(id);
-      if (!combatant?.actor) continue;
-
-      const initiativeValue = await combatant.actor.rollInitiative({ combatant, formula });
-
-      game.neuroshima.log(`Initiative roll for ${combatant.name}:`, initiativeValue);
-
-      if (initiativeValue === null || initiativeValue === undefined) continue;
+      if (combatant?.isOwner && combatant.actor) await combatant.rollInitiative(formula);
     }
-
-    if (updateTurn) {
-      await this.update({ turn: this.turn });
-    }
-
     return this;
   }
 

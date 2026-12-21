@@ -5,7 +5,8 @@
             "npc": "NPC",
             "creature": "Creature",
             "vehicle": "Vehicle",
-            "homeBase": "Home Base"
+            "homeBase": "Home Base",
+            "encounter": "Encounter"
         },
         "Item": {
             "speciality": "Speciality",
@@ -79,6 +80,7 @@
             "ActorCreature": "Creature Sheet",
             "ActorVehicle": "Vehicle Sheet",
             "ActorHomeBase": "Home Base Sheet",
+            "ActorEncounter": "Encounter",
             "Item": "Item Sheet",
             "Effect": "Effect Sheet",
             "Edit": "Edit",
@@ -526,6 +528,10 @@
                 "Saved": "Reputation settings have been saved.",
                 "MinMaxError": "Minimum reputation value cannot be higher than the maximum."
             },
+            "ReputationShowContacts": {
+                "Name": "Show the Contacts/Helpers tab",
+                "Hint": "Adds a subtab under Reputation on character and NPC sheets."
+            },
             "ReputationTestMode": {
                 "Name": "Reputation test mode",
                 "Hint": "Choose how reputation is tested: skill-like test (threshold = value + fame) or simple 1d100 roll.",
@@ -942,6 +948,7 @@
             "Turn": "Turn",
             "Segment": "Seg.",
             "MeleeInitiative": "Melee Initiative",
+            "SelectInitiativeToken": "This actor has multiple combatants. Select one token or roll from the combat tracker.",
             "ArmorPenalty": "Armor Penalty",
             "EffectPenalty": "Effects (%)",
             "PiercingAbbr": "AP"
@@ -1239,6 +1246,7 @@
             "Resources": "Resources",
             "Effects": "Effects",
             "Reputation": "Reputation",
+            "ReputationContacts": "Contacts/Helpers",
             "EffectsPlaceholder": "Item effects (TBD)",
             "Modifications": "Modifications",
             "Details": "Details",
@@ -1712,6 +1720,14 @@
             "Fame": "Fame",
             "FameHint": "LMB: +1 | RMB: -1 (range: -40 to 40)",
             "DragHere": "Drag a reputation item here",
+            "ContactsDrop": "Drop a character, NPC or creature here.",
+            "ContactsRemove": "Remove from contacts and helpers",
+            "Relationship": "Relationship",
+            "Acquaintance": "Acquaintance",
+            "Friend": "Friend",
+            "LifelongFriend": "Friend for life",
+            "TopSkills": "Highest skills",
+            "ContactUnavailable": "Actor unavailable",
             "Value": "Reputation Value",
             "ValueLabel": "Reputation Value",
             "OverrideRelations": "Override global relation table",
@@ -2123,6 +2139,23 @@
                     "Efficiency":   "Eff"
                 }
             }
+        },
+        "Encounter": {
+            "Members": "Members",
+            "Loot": "Loot",
+            "Description": "Description",
+            "Deploy": "Place tokens",
+            "Count": "Count",
+            "Linked": "This token is linked to its actor and can only appear once in the encounter.",
+            "RemoveMember": "Remove from encounter",
+            "RemoveLoot": "Remove from loot",
+            "DropMembers": "Drop a character, NPC, creature or vehicle here.",
+            "DropLoot": "Drop equipment or currency here.",
+            "Total": "Token count",
+            "NoScene": "Open a scene to place tokens.",
+            "Unavailable": "Unable to place the encounter tokens. Check actor access and member counts.",
+            "Placement": "Click to place each token. Press Esc or right-click to cancel placement.",
+            "Import": "Placement requires copying compendium actors into this world. Copies remain if placement is cancelled. Continue?"
         },
         "HomeBase": {
             "Tabs": {

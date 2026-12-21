@@ -17,6 +17,17 @@ function manualPenaltiesField() {
  * Data model for Neuroshima Actors.
  */
 export class NeuroshimaActorData extends foundry.abstract.TypeDataModel {
+  /** Preserve contacts saved before each link had its own relationship. */
+  static migrateData(source) {
+    if (Array.isArray(source.reputationContacts)) {
+      source.reputationContacts = source.reputationContacts.map(entry =>
+        typeof entry === "string" ? { id: entry, uuid: entry, relationship: "" }
+          : { ...entry, id: entry.id || entry.uuid }
+      );
+    }
+    return super.migrateData(source);
+  }
+
   /** @override */
   static defineSchema() {
     const fields = foundry.data.fields;
@@ -119,6 +130,11 @@ export class NeuroshimaActorData extends foundry.abstract.TypeDataModel {
       // fields signed also lets every numeric Active Effect mode operate
       // without schema validation fighting the prepared value.
       reputation: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+      reputationContacts: new fields.ArrayField(new fields.SchemaField({
+        id: new fields.StringField({ required: true, blank: false, initial: () => foundry.utils.randomID() }),
+        uuid: new fields.StringField({ required: true, blank: false }),
+        relationship: new fields.StringField({ initial: "" })
+      }), { initial: [] }),
       fame: new fields.NumberField({ required: true, integer: true, initial: 0, min: -40, max: 40 }),
       reputationBonus: new fields.NumberField({ required: true, integer: true, initial: 0 }),
       fameBonus: new fields.NumberField({ required: true, integer: true, initial: 0 }),
@@ -464,9 +480,21 @@ export class NeuroshimaCreatureData extends NeuroshimaActorData {
   }
 }
 
-/**
- * Data model for HomeBase actors (shelters, bases, hideouts).
- */
+/** Encounter roster. Loot is stored as embedded Items. */
+export class EncounterData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    const fields = foundry.data.fields;
+    return {
+      members: new fields.ArrayField(new fields.SchemaField({
+        actorUuid: new fields.StringField({ required: true, blank: false }),
+        count: new fields.NumberField({ required: true, integer: true, min: 1, initial: 1 })
+      }), { initial: [] }),
+      description: new fields.HTMLField({ initial: "" })
+    };
+  }
+}
+
+/** Data model for shelters, bases and hideouts. */
 export class HomeBaseData extends foundry.abstract.TypeDataModel {
   /** @override */
   static defineSchema() {

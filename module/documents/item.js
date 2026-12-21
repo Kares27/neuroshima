@@ -195,8 +195,6 @@ export class NeuroshimaItem extends Item {
 
   /**
    * Compute derived fields not stored in the database:
-   * - `pileCategory` — used by item-pile integration; prefixes gear type with a thin-space so
-   *   gear sorts after weapon/armor but before misc in the pile UI.
    * - `system.totalWeight` — own weight × quantity, plus container contents weight when this
    *   item is a container with `countWeightToEncumbrance = true`.
    * - `system.effectiveCost` — base cost adjusted by the sum of all attached mod `deltaCost`
@@ -205,7 +203,6 @@ export class NeuroshimaItem extends Item {
    */
   prepareDerivedData() {
     super.prepareDerivedData();
-    this.pileCategory = this.type === "gear" ? ("\u200A" + (this.system?.gearType ?? "misc")) : this.type;
     const system = this.system;
     
     if ("weight" in system && "quantity" in system) {
@@ -510,7 +507,8 @@ export class NeuroshimaItem extends Item {
       NeuroshimaItem._rerenderParentContainerById(actor, containerId);
     }
 
-    if (!actor) return;
+    // Encounter loot is stored for later use and must not trigger gameplay scripts.
+    if (!actor || actor.type === "encounter") return;
     if (game.user.id !== userId) return;
 
     // Foundry does not guarantee that callers awaiting createEmbeddedDocuments()
@@ -572,7 +570,7 @@ export class NeuroshimaItem extends Item {
     if (options.neuroshimaTraitSnapshotEditor) return;
 
     if (game.user.id !== userId) return;
-    if (!actor || actor.documentName !== "Actor") return;
+    if (!actor || actor.documentName !== "Actor" || actor.type === "encounter") return;
     await NeuroshimaScriptRunner.executeEvent("update", {
       actor,
       item: this,
@@ -653,7 +651,7 @@ export class NeuroshimaItem extends Item {
     }
 
     if (game.user.id !== userId) return;
-    if (!actor || actor.documentName !== "Actor") return;
+    if (!actor || actor.documentName !== "Actor" || actor.type === "encounter") return;
 
     const { NeuroshimaScriptRunner } = await import("../apps/neuroshima-script-engine.js");
     for (const effect of this.effects) {
