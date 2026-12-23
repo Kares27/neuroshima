@@ -9833,8 +9833,8 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     border-radius: 3px;
 }
 
-/* Encounter roster and shared loot */
-.neuroshima.sheet.actor.actor-encounter .encounter-layout {
+/* Group and encounter sheets */
+.neuroshima.sheet.actor:is(.actor-encounter, .actor-group) .roster-layout {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -9842,32 +9842,32 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
     color: var(--ns-text-main);
     font: 14px/1.35 'SpecialElite', serif;
 
-    & .encounter-header {
+    & .roster-header {
         display: flex;
         align-items: center;
         gap: 14px;
         margin-bottom: 12px;
     }
 
-    & :is(.encounter-header, .encounter-row) img {
+    & :is(.roster-header, .roster-row) img {
         background-color: #29282b;
         border-radius: 4px;
     }
 
-    & .encounter-header img {
+    & .roster-header img {
         width: 76px;
         height: 76px;
         object-fit: cover;
         border: 1px solid var(--ns-border-main);
     }
 
-    & .encounter-heading {
+    & .roster-heading {
         min-width: 0;
         flex: 1;
         color: var(--ns-text-light);
     }
 
-    & .encounter-heading input {
+    & .roster-heading input[type="text"] {
         width: 100%;
         height: 36px;
         margin-bottom: 6px;
@@ -9880,15 +9880,36 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         font: bold 22px/1.2 'SpecialElite', serif;
     }
 
-    & .encounter-heading strong {
+    & .roster-heading strong {
         color: var(--ns-text-main);
     }
 
+    & .encounter-summary, & .encounter-summary label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+    }
+
+    & .encounter-summary {
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    & .encounter-summary label {
+        cursor: pointer;
+    }
+
+    & .encounter-summary input[type="checkbox"], & .encounter-deploy i {
+        margin: 0;
+    }
+
     & button.encounter-deploy {
-        padding: 0 12px;
-        width: auto;
+        padding: 0;
+        width: 34px;
+        flex: 0 0 34px;
         height: 34px;
-        font: bold 13px 'SpecialElite', serif;
+        font-size: 16px;
         background: var(--ns-text-accent);
         border: 1px solid var(--ns-border-main);
         color: #fff;
@@ -9912,13 +9933,13 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         overflow-y: auto;
     }
 
-    & .encounter-list ul {
+    & .roster-list ul {
         list-style: none;
         margin: 0;
         padding: 0;
     }
 
-    & :is(.encounter-columns, .encounter-row) {
+    & :is(.roster-columns, .roster-row) {
         display: grid;
         grid-template-columns: 44px minmax(0, 1fr) 68px 26px;
         align-items: center;
@@ -9927,7 +9948,7 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         border-bottom: 1px solid var(--ns-border-light);
     }
 
-    & .encounter-columns {
+    & .roster-columns {
         position: sticky;
         top: 0;
         z-index: 1;
@@ -9937,26 +9958,26 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         text-align: center;
     }
 
-    & .encounter-columns > :first-child {
+    & .roster-columns > :first-child {
         grid-column: span 2;
         text-align: left;
     }
 
-    & .encounter-row:nth-child(even) { background: var(--ns-bg-input); }
-    & .encounter-row:hover { background: var(--ns-bg-hover); }
-    & .encounter-row[draggable=true] { cursor: grab; }
+    & .roster-row:nth-child(even) { background: var(--ns-bg-input); }
+    & .roster-row:hover { background: var(--ns-bg-hover); }
+    & .roster-row[draggable=true] { cursor: grab; }
 
-    & .encounter-row img {
+    & .roster-row img {
         width: 44px;
         height: 44px;
         object-fit: contain;
         border: 0;
     }
 
-    & .encounter-entry { padding-right: 12px; overflow-wrap: anywhere; }
+    & .roster-entry { padding-right: 12px; overflow-wrap: anywhere; }
 
-    & .encounter-entry button,
-    & button.encounter-remove {
+    & .roster-entry button,
+    & button.roster-remove {
         color: var(--ns-text-main);
         padding: 0;
         border: 0;
@@ -9964,7 +9985,7 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         box-shadow: none;
     }
 
-    & .encounter-entry button {
+    & .roster-entry button {
         display: block;
         width: fit-content;
         max-width: 100%;
@@ -9975,19 +9996,19 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         overflow-wrap: anywhere;
     }
 
-    & .encounter-entry button:is(:hover, :focus-visible) {
+    & .roster-entry button:is(:hover, :focus-visible) {
         text-decoration: underline;
         text-underline-offset: 3px;
     }
 
-    & .encounter-entry small {
+    & .roster-entry small {
         font: 14px 'Signika', sans-serif;
         color: var(--ns-text-light);
     }
 
-    & .encounter-count { position: relative; }
+    & .roster-count { position: relative; }
 
-    & .encounter-count i {
+    & .roster-count > i {
         position: absolute;
         right: calc(100% + 6px);
         top: 50%;
@@ -9996,7 +10017,7 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         color: var(--ns-text-light);
     }
 
-    & .encounter-count input {
+    & .roster-count input {
         width: 100%;
         height: 28px;
         background: var(--ns-bg-input);
@@ -10006,14 +10027,14 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         text-align: center;
     }
 
-    & button.encounter-remove { width: 26px; height: 26px; }
-    & button.encounter-remove i { margin: 0; }
-    & button.encounter-remove:is(:hover, :focus-visible) {
+    & button.roster-remove { width: 26px; height: 26px; }
+    & button.roster-remove i { margin: 0; }
+    & button.roster-remove:is(:hover, :focus-visible) {
         background: var(--ns-text-accent);
         color: #fff;
     }
 
-    & .encounter-empty {
+    & .roster-empty {
         margin: 12px;
         padding: 36px 12px;
         text-align: center;
@@ -10021,6 +10042,133 @@ body.theme-dark .neuroshima.sheet.actor .wounds-table input {
         border: 1px dashed var(--ns-border-main);
     }
 
-    & .encounter-description { padding: 8px; }
-    & .encounter-description prose-mirror { height: 100%; }
+    & .roster-description { padding: 8px; }
+    & .roster-description prose-mirror { height: 100%; }
+
+    & .group-totals {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    & .group-totals { justify-content: space-between; }
+    & .group-members { padding: 10px; }
+    & .group-members .rep-contact-profile:only-child { grid-column: 1 / -1; }
+    & .group-members small { color: var(--ns-text-light); }
+    & .group-members .rep-contact-stats { grid-template-rows: auto auto; align-content: center; }
+
+    & .roster-inventory { padding: 6px; }
+    & .roster-inventory .item, & .roster-inventory .inv-section-header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    & .roster-inventory .item-name { flex: 1; }
+    & .roster-inventory :is(.item, .gear-category-toggle) > .item-stat:is(.quantity, .weight) {
+        flex: 0 0 54px;
+    }
+    & .roster-inventory .item-ctx-btn {
+        width: 25px;
+        height: 25px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        color: var(--ns-text-main);
+    }
+    & .roster-inventory .item-ctx-btn i { margin: 0; }
+    & .roster-inventory .item:hover .item-ctx-btn { opacity: 1; }
+    & .roster-inventory .quantity input {
+        width: 46px;
+        height: 24px;
+        font: inherit;
+        text-align: center;
+    }
+    & .roster-item-link {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+    & .roster-item-link:hover { text-decoration: underline; }
+    & .roster-item-link img, & .rep-item-inner-box img {
+        width: 32px;
+        flex-basis: 32px;
+        object-fit: contain;
+        background: #26252a;
+    }
+    & .roster-inventory .item, & .group-reputation .rep-item { cursor: grab; }
+    & .group-reputation .rep-items-list-header { display: flex; opacity: 1; }
+    & .group-reputation .rep-fame-label { display: flex; align-items: center; gap: 8px; color: var(--ns-text-main); }
+    & .group-reputation .rep-fame-input { width: 56px; height: 26px; }
+    & .group-reputation .rep-item { grid-template-columns: 18px minmax(0, 1fr) 26px 26px; }
+    & .group-reputation .rep-item-inner-box { grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.3fr) 48px; }
+    & .group-reputation .rep-item-name { white-space: normal; overflow-wrap: anywhere; }
+    & .group-reputation .rep-item-value-input { width: 100%; text-align: center; }
+    & [data-recipient].transfer-target {
+        outline: 2px solid var(--ns-text-accent);
+        outline-offset: -2px;
+        background: var(--ns-bg-hover);
+    }
+    & [data-recipient].transfer-target > * { pointer-events: none; }
+    & .group-inventory.active { display: flex; overflow: hidden; }
+    & .group-inventory > .roster-list { flex: 1; min-width: 0; overflow-y: auto; }
+    & .group-inventory > .group-load {
+        flex: 0 0 clamp(156px, 30%, 210px);
+        padding: 5px;
+        border-right: 1px solid var(--ns-border-main);
+    }
+    & button.carrier-card {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0 0 8px;
+        padding: 0;
+        overflow: hidden;
+        background: color-mix(in srgb, var(--ns-text-main) 10%, var(--ns-bg-sheet));
+        color: var(--ns-text-main);
+        border: 1px solid var(--ns-border-light);
+        border-radius: 4px;
+        box-shadow: none;
+        font: bold 13px/1.25 'SpecialElite', serif;
+        text-align: left;
+        white-space: normal;
+    }
+    & button.carrier-card:is(:hover, :focus-visible) {
+        border-color: var(--ns-text-accent);
+        background: var(--ns-bg-hover);
+    }
+    & .carrier-load {
+        display: block;
+        padding: 3px 6px;
+        background: linear-gradient(to right, color-mix(in srgb, var(--load-color) 45%, transparent) var(--load), transparent var(--load)), var(--ns-bg-sheet);
+        font-size: 12px;
+    }
+    & .carrier-load i { margin: 0 3px 0 0; font-size: 11px; }
+    & .carrier-profile {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        align-items: center;
+        gap: 7px;
+        padding: 7px;
+        overflow-wrap: anywhere;
+    }
+    & .carrier-profile :is(img, video) {
+        width: 36px;
+        height: 36px;
+        border: 0;
+        border-radius: 3px;
+        object-fit: contain;
+        background: #26252a;
+    }
 }

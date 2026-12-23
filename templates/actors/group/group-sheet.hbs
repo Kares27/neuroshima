@@ -1,0 +1,138 @@
+<section class="roster-layout">
+    {{#unless isLimitedView}}
+    <header class="roster-header">
+        <img src="{{actor.img}}" alt="{{actor.name}}" {{#if editable}}data-action="editImage" data-edit="img"{{/if}}>
+        <div class="roster-heading">
+            <input name="name" type="text" value="{{actor.name}}" aria-label="{{actor.name}}" {{#unless editable}}disabled{{/unless}}>
+            <div class="group-totals">
+                <span><i class="fas fa-users"></i> {{localize "NEUROSHIMA.Group.Members"}} <strong>{{members.length}}</strong></span>
+                <span><i class="fas fa-star"></i> {{localize "NEUROSHIMA.Reputation.Fame"}} <strong>{{effectiveFame}}</strong></span>
+            </div>
+        </div>
+        {{#if canDeploy}}
+        <button type="button" class="encounter-deploy" data-action="placeMembers" {{#unless members.length}}disabled{{/unless}}
+            data-tooltip="{{localize 'NEUROSHIMA.Encounter.Deploy'}}" aria-label="{{localize 'NEUROSHIMA.Encounter.Deploy'}}">
+            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+        </button>
+        {{/if}}
+    </header>
+    <nav class="tabs" data-group="primary">
+        <a class="item {{tabs.members.cssClass}}" data-action="tab" data-group="primary" data-tab="members">{{localize "NEUROSHIMA.Group.Members"}}</a>
+        <a class="item {{tabs.inventory.cssClass}}" data-action="tab" data-group="primary" data-tab="inventory">{{localize "NEUROSHIMA.Tabs.Inventory"}}</a>
+        <a class="item {{tabs.reputation.cssClass}}" data-action="tab" data-group="primary" data-tab="reputation">{{localize "NEUROSHIMA.Tabs.Reputation"}}</a>
+        <a class="item {{tabs.description.cssClass}}" data-action="tab" data-group="primary" data-tab="description">{{localize "NEUROSHIMA.Tabs.Description"}}</a>
+    </nav>
+    <section class="tab roster-list group-members {{tabs.members.cssClass}}" data-group="primary" data-tab="members">
+        <ul class="rep-contact-list">
+            {{#each members}}
+            <li class="rep-contact" data-recipient="{{id}}">
+                <div class="rep-contact-profile">
+                    {{#if isVideo}}<video src="{{img}}" muted autoplay loop playsinline></video>
+                    {{else}}<img src="{{img}}" alt="" loading="lazy">{{/if}}
+                    <div class="rep-contact-details">
+                        {{#if canOpen}}<button type="button" class="rep-contact-name" data-action="openMember" data-id="{{id}}" data-tooltip="{{name}}">{{name}}</button>
+                        {{else}}<strong class="rep-contact-name">{{name}}</strong>{{/if}}
+                        <small>{{typeLabel}}</small>
+                        {{#if showHP}}
+                        <div class="rep-contact-hp" data-tooltip="{{localize 'NEUROSHIMA.Wound.TotalDamage'}}">
+                            HP <span class="rep-contact-track"><span style="width: {{percent}}%"></span></span>
+                            <span>{{damage}} / {{maxHP}}</span>
+                        </div>
+                        {{/if}}
+                    </div>
+                    {{#if ../editable}}
+                    <button type="button" class="rep-contact-remove" data-action="removeMember" data-id="{{id}}" data-tooltip="{{localize 'NEUROSHIMA.Group.Remove'}}" aria-label="{{localize 'NEUROSHIMA.Group.Remove'}}"><i class="fas fa-xmark"></i></button>
+                    {{/if}}
+                </div>
+                {{#if showHP}}
+                <div class="rep-contact-stats">
+                    <div class="rep-contact-attributes">
+                        {{#each attributes}}<span data-tooltip="{{label}}">{{abbr}} <b>{{value}}</b></span>{{/each}}
+                    </div>
+                    {{#if topSkills.length}}
+                    <div class="rep-contact-skills">
+                        {{#each topSkills}}<span data-tooltip="{{label}}"><span>{{label}}</span> <b>{{value}}</b></span>{{/each}}
+                    </div>
+                    {{/if}}
+                </div>
+                {{/if}}
+            </li>
+            {{else}}
+            {{#if editable}}<li class="roster-empty">{{localize "NEUROSHIMA.Group.DropMembers"}}</li>{{/if}}
+            {{/each}}
+        </ul>
+    </section>
+    <section class="tab group-inventory {{tabs.inventory.cssClass}}" data-group="primary" data-tab="inventory">
+        {{#if carriers.length}}
+        <aside class="group-load roster-list">
+            {{#each carriers}}
+            <button type="button" class="carrier-card" data-recipient="{{id}}" data-action="openMember" data-id="{{id}}" data-tooltip="{{name}}">
+                {{#if load}}
+                <span class="carrier-load" data-tooltip="{{localize 'NEUROSHIMA.Encumbrance'}}" style="--load:{{load.pct}}%;--load-color:{{load.color}}">
+                    <i class="fas fa-weight-hanging" aria-hidden="true"></i> {{load.value}} / {{load.max}} kg
+                </span>
+                {{/if}}
+                <span class="carrier-profile">
+                    {{#if isVideo}}<video src="{{img}}" muted autoplay loop playsinline></video>
+                    {{else}}<img src="{{img}}" alt="" loading="lazy">{{/if}}
+                    <span>{{name}}</span>
+                </span>
+            </button>
+            {{/each}}
+        </aside>
+        {{/if}}
+        <div class="roster-list">
+        {{> "systems/neuroshima/templates/actors/parts/roster-inventory.hbs"}}
+        </div>
+    </section>
+    <section class="tab roster-list group-reputation {{tabs.reputation.cssClass}}" data-group="primary" data-tab="reputation">
+        <div class="rep-fame-row">
+            <label class="rep-fame-label">{{localize "NEUROSHIMA.Reputation.Fame"}} <input class="rep-fame-input" type="number" step="1" min="-40" max="40" name="system.fame" value="{{system.fame}}" {{#unless editable}}disabled{{/unless}}></label>
+            {{#if editable}}
+            <button type="button" class="roster-remove" data-action="rollReputation" data-tooltip="{{localize 'NEUROSHIMA.Reputation.Roll'}}" aria-label="{{localize 'NEUROSHIMA.Reputation.Roll'}}"><i class="fas fa-dice-d20"></i></button>
+            {{/if}}
+        </div>
+        <div class="section-header inv-section-header rep-items-list-header">
+            <span>{{localize "NEUROSHIMA.Reputation.Title"}}</span>
+            {{#if editable}}
+            <button type="button" class="roster-remove" data-action="sortReputationItems" data-tooltip="{{localize 'NEUROSHIMA.Reputation.SortByValue'}}" aria-label="{{localize 'NEUROSHIMA.Reputation.SortByValue'}}"><i class="fas {{#if repSortAsc}}fa-sort-amount-up{{else}}fa-sort-amount-down{{/if}}"></i></button>
+            <button type="button" class="roster-remove" data-action="addReputation" data-tooltip="{{localize 'NEUROSHIMA.Group.AddReputation'}}" aria-label="{{localize 'NEUROSHIMA.Group.AddReputation'}}"><i class="fas fa-plus"></i></button>
+            {{/if}}
+        </div>
+        <ul class="inventory-items">
+            {{#each reputationItems}}
+            <li class="rep-item item" data-item-id="{{id}}" draggable="true">
+                <i class="fas fa-grip-lines rep-grip-handle"></i>
+                {{#with (lookup ../reputationRelationMap id) as |rel|}}
+                <div class="rep-item-inner-box" {{#if rel.color}}style="border-color:{{rel.color}}"{{/if}}>
+                    <img class="item-image" src="{{../img}}" alt="" loading="lazy" draggable="false" data-action="editLoot" data-id="{{../id}}">
+                    <button type="button" class="rep-item-name roster-item-link" data-action="editLoot" data-id="{{../id}}" {{#if rel.nameColor}}style="color:{{rel.nameColor}}"{{/if}}>{{../name}}</button>
+                    {{#if @root.showRepAsProgressBar}}
+                    <div class="rep-relation-bar-container">
+                        <div class="rep-relation-bar-label" {{#if rel.color}}style="color:{{rel.color}}"{{/if}}>{{rel.name}}</div>
+                        <div class="rep-relation-bar-track">
+                            <div class="rep-relation-bar-fill" style="width:{{rel.progressPct}}%;{{#if rel.progressColor}}background:{{rel.progressColor}}{{/if}}"></div>
+                            {{#each rel.markers}}<div class="rep-bar-marker" style="left:{{pct}}%;{{#if color}}background:{{color}}{{/if}}"></div>{{/each}}
+                        </div>
+                    </div>
+                    {{else}}
+                    <span class="rep-relation-badge" {{#if rel.color}}style="color:{{rel.color}}"{{/if}}>{{rel.name}}</span>
+                    {{/if}}
+                    <input class="rep-item-value rep-item-value-input" type="number" step="1" min="{{@root.repMin}}" max="{{@root.repMax}}" data-reputation-id="{{../id}}" value="{{../system.value}}" aria-label="{{../name}}" {{#unless @root.editable}}disabled{{/unless}}>
+                </div>
+                {{/with}}
+                {{#if @root.editable}}
+                <button type="button" class="roster-remove" data-action="rollReputationItem" data-item-id="{{id}}" data-tooltip="{{localize 'NEUROSHIMA.Reputation.Roll'}}" aria-label="{{localize 'NEUROSHIMA.Reputation.Roll'}}"><i class="fas fa-dice-d20"></i></button>
+                <button type="button" class="roster-remove" data-action="removeLoot" data-id="{{id}}" data-tooltip="{{localize 'NEUROSHIMA.Group.Remove'}}" aria-label="{{localize 'NEUROSHIMA.Group.Remove'}}"><i class="fas fa-xmark"></i></button>
+                {{/if}}
+            </li>
+            {{else}}
+            {{#if editable}}<li class="roster-empty">{{localize "NEUROSHIMA.Group.DropReputation"}}</li>{{/if}}
+            {{/each}}
+        </ul>
+    </section>
+    {{/unless}}
+    <section class="tab roster-description {{#if isLimitedView}}active{{else}}{{tabs.description.cssClass}}{{/if}}" data-group="primary" data-tab="description">
+        <prose-mirror name="system.description" value="{{system.description}}" document-uuid="{{actor.uuid}}" toggled {{#unless editable}}disabled{{/unless}}>{{{description}}}</prose-mirror>
+    </section>
+</section>

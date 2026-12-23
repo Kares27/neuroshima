@@ -84,7 +84,8 @@
             "creature": {},
             "vehicle": {},
             "homeBase": {},
-            "encounter": { "htmlFields": ["description"] }
+            "encounter": { "htmlFields": ["description"] },
+            "group": { "htmlFields": ["description"] }
         },
         "Item": {
             "weapon": {},

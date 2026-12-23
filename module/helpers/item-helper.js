@@ -904,7 +904,7 @@ export async function removeMod(item, modId) {
 
   await item.update(updateData);
 
-  if (item.actor) {
+  if (item.actor && !entry.itemData) {
     const modActorItem = item.actor.items.get(modId);
     if (modActorItem) {
       await modActorItem.unsetFlag("neuroshima", "modParentId");
@@ -937,6 +937,12 @@ export async function uninstallMod(item, modId) {
 
   const modType = item.type === "weapon" ? "weapon-mod" : "armor-mod";
 
+  if (entry.itemData?.type === modType) {
+    const data = foundry.utils.deepClone(entry.itemData);
+    delete data._id;
+    data.system.quantity = 1;
+    return actor.createEmbeddedDocuments("Item", [data], { neuroshimaRosterCopy: true, keepEmbeddedIds: true });
+  }
   const existing = actor.items.find(i => i.type === modType && i.name === entry.name);
   if (existing) {
     await existing.update({ "system.quantity": (existing.system.quantity ?? 1) + 1 });
@@ -966,16 +972,24 @@ export async function uninstallMod(item, modId) {
   await actor.createEmbeddedDocuments("Item", [sourceData]);
 }
 
+/** Resolve a portable modification without linking it back to the original actor. */
+async function resolveModSource(item, modId, snapshot) {
+  if (snapshot?.itemData?.type === `${item.type}-mod`) {
+    return new CONFIG.Item.documentClass(snapshot.itemData, { parent: null, strict: false });
+  }
+  let modItem = item.actor?.items.get(modId);
+  if (!modItem && snapshot?.uuid) {
+    try { modItem = await fromUuid(snapshot.uuid); } catch (_) {}
+  }
+  return modItem ?? game.items?.get(modId);
+}
+
 /**
  * Copy / delete AEs from the original mod item onto the parent weapon/armor.
  * Tagged with flags.neuroshima.fromModId so they can be identified and removed later.
  */
 export async function syncMountedModEffects(item, modId, snapshot = null, attached = true) {
-  let modItem = item.actor?.items.get(modId) ?? null;
-  if (!modItem && snapshot?.uuid) {
-    try { modItem = await fromUuid(snapshot.uuid); } catch (_) {}
-  }
-  if (!modItem) modItem = game.items?.get(modId) ?? null;
+  const modItem = await resolveModSource(item, modId, snapshot);
 
   if (attached && !modItem) {
     // Legacy installed entries may no longer have their source modification.
@@ -987,7 +1001,7 @@ export async function syncMountedModEffects(item, modId, snapshot = null, attach
     return;
   }
 
-  if (modItem) {
+  if (modItem && !snapshot?.itemData) {
     for (const effect of modItem.effects ?? []) {
       if (effect.transfer !== false) {
         await effect.update(
@@ -1074,11 +1088,7 @@ async function _propagateModResources(item, modId, snapshot, attach) {
     return;
   }
 
-  let modItem = item.actor?.items.get(modId) ?? null;
-  if (!modItem && snapshot?.uuid) {
-    try { modItem = await fromUuid(snapshot.uuid); } catch (_) {}
-  }
-  if (!modItem) modItem = game.items?.get(modId);
+  const modItem = await resolveModSource(item, modId, snapshot);
   if (!modItem) return;
 
   const modResources = Array.from(modItem.system.resources ?? []);
@@ -1599,6 +1609,7 @@ export async function createLoadedMagazineFromWeapon(actor, weapon) {
         name: ammoName,
         img: "systems/neuroshima/assets/img/ammo.svg",
         quantity: capacity,
+        ammoSnapshot: createAmmoSnapshot({ caliber, ammoCategory: "standard" }),
         overrides: {
           enabled: false,
           damage: null,

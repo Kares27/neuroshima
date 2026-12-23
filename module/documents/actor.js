@@ -147,7 +147,9 @@ export class NeuroshimaConditionCheckContext {
  */
 export class NeuroshimaActor extends Actor {
   static migrateData(source, options) {
-    if (source.type === "group") source.type = "encounter";
+    // Early encounters used counted member objects under the former type identifier.
+    if (source.type === "group" && Array.isArray(source.system?.members)
+      && source.system.members.some(row => row?.actorUuid && row.count != null)) source.type = "encounter";
     normalizeEmbeddedEffects(source);
     return super.migrateData(source, options);
   }
@@ -176,7 +178,7 @@ export class NeuroshimaActor extends Actor {
    * deliberately unsupported in this lifecycle.
    */
   prepareBaseData() {
-    if (this.type === "encounter") return super.prepareBaseData();
+    if (["encounter", "group"].includes(this.type)) return super.prepareBaseData();
     // prePrepareData runs before the data model restores prepared defaults.
     // Collect the reputation price in a short-lived holder and copy it back
     // after super.prepareBaseData(), otherwise the default 25 would overwrite
@@ -223,7 +225,8 @@ export class NeuroshimaActor extends Actor {
       vehicle:   "systems/neuroshima/assets/img/carkey.svg",
       creature:  "systems/neuroshima/assets/img/animal-skull.svg",
       homeBase:  "systems/neuroshima/assets/img/house.svg",
-      encounter: "icons/svg/combat.svg"
+      encounter: "icons/svg/combat.svg",
+      group:     "icons/svg/tower-flag.svg"
     };
     if (actorIcons[data.type] && (!data.img || data.img === "icons/svg/mystery-man.svg")) {
       updates.img = actorIcons[data.type];
@@ -241,7 +244,7 @@ export class NeuroshimaActor extends Actor {
    * @override
    */
   prepareDerivedData() {
-    if (this.type === "encounter") return super.prepareDerivedData();
+    if (["encounter", "group"].includes(this.type)) return super.prepareDerivedData();
     const supportsReputation = ["character", "npc", "creature"].includes(this.type);
     NeuroshimaScriptRunner.executeEventSync("prePrepareItems", {
       actor: this,
@@ -910,7 +913,7 @@ export class NeuroshimaActor extends Actor {
   async _preUpdate(changed, options, user) {
     const result = await super._preUpdate(changed, options, user);
     if (result === false) return false;
-    if (this.type === "encounter" || options.neuroshimaDocumentMigration) return;
+    if (["encounter", "group"].includes(this.type) || options.neuroshimaDocumentMigration) return;
     const args = { actor: this, document: this, updateData: changed, options, user, cancel: false };
     await NeuroshimaScriptRunner.executeEvent("preUpdateDocument", args, {
       metadata: { document: this, updateData: changed }
@@ -927,7 +930,7 @@ export class NeuroshimaActor extends Actor {
    */
   async _onUpdate(changed, options, userId) {
     await super._onUpdate(changed, options, userId);
-    if (this.type === "encounter" || options.neuroshimaDocumentMigration) return;
+    if (["encounter", "group"].includes(this.type) || options.neuroshimaDocumentMigration) return;
     if (userId === game.user.id) {
       await NeuroshimaScriptRunner.executeEvent("update", {
         actor: this,

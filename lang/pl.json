@@ -9,7 +9,8 @@
             "creature": "Stworzenie",
             "vehicle": "Pojazd",
             "homeBase": "Baza",
-            "encounter": "Spotkanie"
+            "encounter": "Spotkanie",
+            "group": "Grupa"
         },
         "Item": {
             "speciality": "Specjalność",
@@ -84,6 +85,7 @@
             "ActorVehicle": "Arkusz Pojazdu",
             "ActorHomeBase": "Arkusz Bazy",
             "ActorEncounter": "Spotkanie",
+            "ActorGroup": "Grupa",
             "Item": "Arkusz Przedmiotu",
             "Effect": "Arkusz Efektu",
             "Edit": "Edytuj",
@@ -452,6 +454,8 @@
         },
         "ContextMenu": {
             "Options": "Opcje",
+            "Edit": "Edytuj",
+            "Delete": "Usuń",
             "PostToChat": "Wyślij na czat",
             "Duplicate": "Duplikuj",
             "GenerateLoadedMagazine": "Wygeneruj amunicję"
@@ -2178,11 +2182,27 @@
                 }
             }
         },
+        "Group": {
+            "Members": "Członkowie",
+            "DropMembers": "Przeciągnij tutaj postać, BN, bestię lub pojazd.",
+            "Duplicate": "Ten aktor jest już w grupie.",
+            "Remove": "Usuń z grupy",
+            "DropItems": "Przeciągnij tutaj wyposażenie, walutę lub reputację.",
+            "Give": "Przekaż",
+            "GiveTitle": "Przekaż przedmiot",
+            "GiveDenied": "Do przekazania przedmiotu potrzebujesz uprawnień właściciela grupy i odbiorcy w świecie.",
+            "GiveSource": "Przeciągnij przedmiot z ekwipunku tej grupy.",
+            "GiveChanged": "Nie można przekazać tej ilości. Sprawdź aktualny stan ekwipunku grupy.",
+            "GiveFailed": "Nie udało się przekazać przedmiotu. Sprawdź ekwipunek grupy i odbiorcy.",
+            "AddReputation": "Dodaj reputację",
+            "DropReputation": "Dodaj reputację przyciskiem + lub przeciągnij ją tutaj."
+        },
         "Encounter": {
             "Members": "Uczestnicy",
             "Loot": "Łup",
             "Description": "Opis",
             "Deploy": "Rozmieść tokeny",
+            "ConsumePlacedTokens": "Odejmuj Tokeny",
             "Count": "Liczba",
             "Linked": "Token powiązany z aktorem. W spotkaniu może wystąpić tylko raz.",
             "RemoveMember": "Usuń ze spotkania",
@@ -2191,7 +2211,7 @@
             "DropLoot": "Przeciągnij tutaj wyposażenie lub walutę.",
             "Total": "Liczba tokenów",
             "NoScene": "Otwórz scenę, aby rozmieścić tokeny.",
-            "Unavailable": "Nie można rozmieścić uczestników spotkania. Sprawdź dostęp do aktorów i ich liczebność.",
+            "Unavailable": "Nie można rozmieścić tokenów. Sprawdź dostęp do aktorów i ich liczebność.",
             "Placement": "Wskaż miejsca dla kolejnych tokenów. Esc lub prawy przycisk myszy anuluje rozmieszczanie.",
             "Import": "Rozmieszczenie wymaga skopiowania aktorów z kompendium do świata. Kopie pozostaną w świecie również po anulowaniu. Kontynuować?"
         },

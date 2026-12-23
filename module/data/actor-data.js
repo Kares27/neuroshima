@@ -480,11 +480,24 @@ export class NeuroshimaCreatureData extends NeuroshimaActorData {
   }
 }
 
+/** A group references individual actors and owns its equipment and reputation items. */
+export class GroupData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    const fields = foundry.data.fields;
+    return {
+      members: new fields.ArrayField(new fields.StringField({ required: true, blank: false }), { initial: [] }),
+      fame: new fields.NumberField({ required: true, integer: true, initial: 0, min: -40, max: 40 }),
+      description: new fields.HTMLField({ initial: "" })
+    };
+  }
+}
+
 /** Encounter roster. Loot is stored as embedded Items. */
 export class EncounterData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     const fields = foundry.data.fields;
     return {
+      consumePlacedTokens: new fields.BooleanField({ initial: false }),
       members: new fields.ArrayField(new fields.SchemaField({
         actorUuid: new fields.StringField({ required: true, blank: false }),
         count: new fields.NumberField({ required: true, integer: true, min: 1, initial: 1 })

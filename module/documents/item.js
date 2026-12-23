@@ -107,7 +107,7 @@ export class NeuroshimaItem extends Item {
 
     // Apply localized type name when the item has a generic or empty name
     const isGenericName = !data.name || data.name.includes("New") || data.name.includes("Item");
-    if (isGenericName) {
+    if (isGenericName && !options.neuroshimaGroupTransfer && !options.neuroshimaRosterCopy) {
       updates.name = data.type === "beast-ability"
         ? game.i18n.localize(data.system?.abilityCategory === "segment" ? "NEUROSHIMA.BeastAbility.NewSegment" : "NEUROSHIMA.BeastAbility.NewAction")
         : game.i18n.localize(`NEUROSHIMA.Items.Type.${data.type.charAt(0).toUpperCase() + data.type.slice(1)}`);
@@ -507,8 +507,8 @@ export class NeuroshimaItem extends Item {
       NeuroshimaItem._rerenderParentContainerById(actor, containerId);
     }
 
-    // Encounter loot is stored for later use and must not trigger gameplay scripts.
-    if (!actor || actor.type === "encounter") return;
+    // Stored party equipment and encounter loot do not trigger gameplay scripts.
+    if (!actor || ["encounter", "group"].includes(actor.type)) return;
     if (game.user.id !== userId) return;
 
     // Foundry does not guarantee that callers awaiting createEmbeddedDocuments()
@@ -570,7 +570,7 @@ export class NeuroshimaItem extends Item {
     if (options.neuroshimaTraitSnapshotEditor) return;
 
     if (game.user.id !== userId) return;
-    if (!actor || actor.documentName !== "Actor" || actor.type === "encounter") return;
+    if (!actor || actor.documentName !== "Actor" || ["encounter", "group"].includes(actor.type)) return;
     await NeuroshimaScriptRunner.executeEvent("update", {
       actor,
       item: this,
@@ -651,7 +651,7 @@ export class NeuroshimaItem extends Item {
     }
 
     if (game.user.id !== userId) return;
-    if (!actor || actor.documentName !== "Actor" || actor.type === "encounter") return;
+    if (!actor || actor.documentName !== "Actor" || ["encounter", "group"].includes(actor.type)) return;
 
     const { NeuroshimaScriptRunner } = await import("../apps/neuroshima-script-engine.js");
     for (const effect of this.effects) {

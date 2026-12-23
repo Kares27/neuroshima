@@ -1,0 +1,34 @@
+<div class="roster-inventory">
+    {{#each inventory as |group|}}
+    <section class="gear-category-group{{#unless group.expanded}} collapsed{{/unless}}" data-gear-category-group data-gear-type="{{group.key}}">
+        {{> "systems/neuroshima/templates/actors/parts/gear-category-groups.hbs" group=group supportsEquipping=false showWeight=@root.showWeight}}
+        <div id="{{group.panelId}}" class="inventory-list gear-category-panel" role="region" aria-labelledby="{{group.buttonId}}" {{#unless group.expanded}}hidden{{/unless}}>
+            <div class="inventory-items">
+                {{#each items}}
+                <div class="item draggable flexrow" data-item-id="{{id}}" data-uuid="{{uuid}}" draggable="true">
+                    <div class="item-name flex3">
+                        <button type="button" class="roster-item-link" data-action="editLoot" data-id="{{id}}" data-tooltip="{{name}}">
+                            <img class="item-image" src="{{img}}" alt="" loading="lazy" draggable="false">
+                            <span class="name clickable">{{name}}</span>
+                        </button>
+                    </div>
+                    <div class="item-stat quantity">
+                        {{#if canSetQuantity}}
+                        <input type="number" min="0" step="1" data-loot-count="{{id}}" value="{{quantity}}" aria-label="{{localize 'NEUROSHIMA.Items.Fields.Quantity'}} — {{name}}">
+                        {{else}}<span>{{quantity}}</span>{{/if}}
+                    </div>
+                    {{#if @root.showWeight}}<div class="item-stat weight">{{weight}}</div>{{/if}}
+                    <div class="item-controls">
+                        {{#if @root.editable}}
+                        <button type="button" class="item-control item-ctx-btn" data-action="itemContextMenu" data-tooltip="{{localize 'NEUROSHIMA.ContextMenu.Options'}}" aria-label="{{localize 'NEUROSHIMA.ContextMenu.Options'}} — {{name}}"><i class="fas fa-ellipsis-vertical"></i></button>
+                        {{/if}}
+                    </div>
+                </div>
+                {{/each}}
+            </div>
+        </div>
+    </section>
+    {{else}}
+    {{#if editable}}<div class="roster-empty">{{localize "NEUROSHIMA.Encounter.DropLoot"}}</div>{{/if}}
+    {{/each}}
+</div>

@@ -1,6 +1,6 @@
 import { isElement, effectDurationLabel, isTemporaryEffect, effectChanges, effectChangeType, additiveEffectValue, EFFECT_PENALTY_KEY, LEGACY_EFFECT_PENALTY_KEY } from "../helpers/foundry-compat.js";
 import { collectArmorEffectSources, buildBreakdownTooltip, buildRichTextTooltip, buildThresholdTooltips, collectAttributeEffectSources, collectDocumentEffectSources, collectSkillEffectSources, renderTooltipSections, NeuroshimaDice, NeuroshimaChoiceRouter } from "../helpers/rolls.js";
-import { remainingArmorDurability, armorLocationProtects, modifyArmorDurability, armorLocationProtections, clampArmor, createLoadedMagazineFromWeapon, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveRadiationResistance, getRadiationResistanceSources, installMod, buildItemPreviewTooltip, collectTraitSnapshots, itemDataFromTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
+import { remainingArmorDurability, armorLocationProtects, modifyArmorDurability, armorLocationProtections, clampArmor, getEffectiveArmorRatings, getEffectiveArmorResistances, getEffectiveRadiationResistance, getRadiationResistanceSources, installMod, buildItemPreviewTooltip, collectTraitSnapshots, itemDataFromTraitSnapshot, traitSnapshotPreview } from "../helpers/item-helper.js";
 import { advanceSpeciality } from "../helpers/xp.js";
 import { beastActivities, CombatHelper } from "../helpers/combat-helper.js";
 import { NEUROSHIMA } from "../config.js";
@@ -10,7 +10,7 @@ import { AmmunitionLoadingDialog, RestDialog, AdvancementPlanner } from "../apps
 import { NeuroshimaScriptRunner } from "../apps/neuroshima-script-engine.js";
 import { getConditions } from "../apps/config/condition-config.js";
 import { NeuroshimaGrenadeRollDialog } from "../apps/dialogs/grenade-roll-dialog.js";
-import { NeuroshimaBaseActorSheet, usesLinkedActorData } from "./actor-sheet-base.js";
+import { NeuroshimaBaseActorSheet, usesLinkedActorData, prepareMemberProfile } from "./actor-sheet-base.js";
 import { createUnarmedWeapon, getUnarmedDamageProfile } from "../combat/melee-system.js";
 import {
   AmmunitionResolver,
@@ -30,38 +30,7 @@ async function resolveVisibleContact(uuid) {
 /** Only the relationship belongs to the list owner. Check access before reading linked statistics. */
 async function prepareReputationContact({ id, uuid, relationship }) {
   const actor = await resolveVisibleContact(uuid);
-  if (!actor) {
-    return {
-      id, uuid, relationship, name: game.i18n.localize("NEUROSHIMA.Reputation.ContactUnavailable"),
-      img: "icons/svg/mystery-man.svg", showHP: false
-    };
-  }
-  const texture = actor.token?.texture?.src || actor.prototypeToken?.texture?.src;
-  const img = texture && !texture.includes("*") ? texture : actor.img || "icons/svg/mystery-man.svg";
-  const row = { id, uuid, relationship, canOpen: true, name: actor.name, img, isVideo: /\.(webm|mp4|m4v|ogv)(?:[?#]|$)/i.test(img) };
-  if (!actor.testUserPermission(game.user, "OBSERVER")) return row;
-
-  const damage = actor.system.combat?.totalDamagePoints ?? 0;
-  const maxHP = actor.type === "creature"
-    ? actor.getFlag("neuroshima", "creatureMaxHP") || actor.system.combat?.maxHP || 27
-    : actor.system.hp?.max || 27;
-  const percent = Math.min(100, Math.max(0, (maxHP - damage) / maxHP * 100));
-  const system = actor.system;
-  const attributes = Object.entries(NEUROSHIMA.attributes).map(([key, attr]) => ({
-    abbr: game.i18n.localize(attr.abbr),
-    label: game.i18n.localize(attr.label),
-    value: system.attributeTotals?.[key] ?? system.attributes?.[key] ?? 0
-  }));
-  const topSkills = Object.entries(system.skills ?? {})
-    .map(([key, skill]) => ({ key, value: Number(system.skillTotals?.[key] ?? skill.value) }))
-    .filter(skill => skill.value > 0)
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 3)
-    .map(({ key, value }) => ({
-      value,
-      label: system.skills[key].label?.trim() || game.i18n.localize(`NEUROSHIMA.Skills.${key}`)
-    }));
-  return { ...row, showHP: true, damage, maxHP, percent, attributes, topSkills };
+  return prepareMemberProfile(actor, { id, uuid, relationship });
 }
 
 /** Actor sheet for Neuroshima 1.5 using ApplicationV2. */
@@ -721,105 +690,7 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
         .map(key => game.i18n.localize(`NEUROSHIMA.Reputation.${key}`));
       context.reputationContacts = await Promise.all((system.reputationContacts ?? []).map(prepareReputationContact));
     }
-    context.reputationItems = items.filter(i => i.type === "reputation");
-
-    {
-      const globalRelTable = game.settings.get("neuroshima", "reputationRelationTable") ?? [];
-      const useColors = game.settings.get("neuroshima", "reputationUseColors") ?? false;
-      const colorNames = game.settings.get("neuroshima", "reputationColorNames") ?? false;
-      const showAsProgressBar = game.settings.get("neuroshima", "reputationShowAsProgressBar") ?? false;
-      const repMin = game.settings.get("neuroshima", "reputationMin") ?? 0;
-      const repMax = game.settings.get("neuroshima", "reputationMax") ?? 20;
-      const reputationBonus = this.document.system?.reputationBonus ?? 0;
-      const fameBonus = this.document.system?.fameBonus ?? 0;
-      const actorEffectSources = collectDocumentEffectSources(this.document, [
-        "system.reputationBonus",
-        "system.fame",
-        "system.fameBonus"
-      ]);
-      const repBonusSources = actorEffectSources["system.reputationBonus"];
-      const fameSources = [
-        ...actorEffectSources["system.fame"],
-        ...actorEffectSources["system.fameBonus"]
-      ];
-      const additiveTotal = sources => sources
-        .filter(source => source.signed !== false)
-        .reduce((sum, source) => sum + Number(source.value ?? 0), 0);
-
-      context.reputationBonus = reputationBonus;
-      context.fameBonus = fameBonus;
-      context.effectiveFame = (this.document.system?.fame ?? 0) + fameBonus;
-      context.fameBonusTooltip = buildBreakdownTooltip({
-        title: "NEUROSHIMA.Reputation.Fame",
-        baseValue: context.effectiveFame - additiveTotal(fameSources),
-        sources: fameSources,
-        totalValue: context.effectiveFame
-      }) || null;
-      context.showRepAsProgressBar = showAsProgressBar;
-      context.repMin = repMin;
-      context.repMax = repMax;
-      context.repSortAsc = this._repSortAsc ?? false;
-
-      const _hexContrastColor = (hex) => {
-        if (!hex || !hex.startsWith("#") || hex.length < 7) return "#f0f0f0";
-        const r = parseInt(hex.slice(1, 3), 16);
-        const g = parseInt(hex.slice(3, 5), 16);
-        const b = parseInt(hex.slice(5, 7), 16);
-        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.5 ? "#1a1a1a" : "#f0f0f0";
-      };
-
-      const _buildMarkers = (sortedTable, range) => {
-        const markers = [];
-        for (let i = 0; i < sortedTable.length - 1; i++) {
-          const boundary = sortedTable[i].maxVal ?? 0;
-          const pct = Math.round(Math.min(100, Math.max(0, ((boundary - repMin) / range) * 100)));
-          markers.push({ pct, color: sortedTable[i + 1].color ?? null });
-        }
-        return markers;
-      };
-
-      const relMap = {};
-      for (const item of context.reputationItems) {
-        const baseVal = item.system?.value ?? 0;
-        const effectiveVal = baseVal + reputationBonus;
-        const itemSources = collectDocumentEffectSources(item, ["system.value"])["system.value"];
-        const reputationSources = [...itemSources, ...repBonusSources];
-        item.reputationEffectTooltip = buildBreakdownTooltip({
-          title: item.name,
-          baseValue: effectiveVal - additiveTotal(reputationSources),
-          sources: reputationSources,
-          totalValue: effectiveVal
-        }) || null;
-        const activeTable = (item.system?.overrideRelations && item.system?.relationTable?.length)
-          ? item.system.relationTable
-          : globalRelTable;
-        const sorted = [...activeTable].sort((a, b) => (a.minVal ?? 0) - (b.minVal ?? 0));
-        let rel = sorted.find(r => effectiveVal >= (r.minVal ?? 0) && effectiveVal <= (r.maxVal ?? 0));
-        if (!rel && sorted.length) {
-          if (effectiveVal < (sorted[0].minVal ?? 0)) rel = sorted[0];
-          else rel = sorted[sorted.length - 1];
-        }
-        const range = Math.max(1, repMax - repMin);
-        const pct = Math.round(Math.min(100, Math.max(0, ((effectiveVal - repMin) / range) * 100)));
-        const markers = _buildMarkers(sorted, range);
-        if (rel) {
-          const color = rel.color ?? null;
-          relMap[item.id] = {
-            name: rel.name,
-            color: useColors ? color : null,
-            nameColor: colorNames ? color : null,
-            progressPct: pct,
-            progressColor: color,
-            progressTextColor: _hexContrastColor(color),
-            markers
-          };
-        } else {
-          relMap[item.id] = { name: null, color: null, nameColor: null, progressPct: pct, progressColor: null, progressTextColor: "#f0f0f0", markers };
-        }
-        item.effectiveValue = effectiveVal;
-      }
-      context.reputationRelationMap = relMap;
-    }
+    this._prepareReputation(context, items);
 
     // Prepare notes object
     context.notes = {
@@ -3102,24 +2973,6 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
     return this.document.update({ "system.fame": newValue });
   }
 
-  async _onRollReputation(event, target) {
-    event.preventDefault();
-    const { ReputationRollDialog } = await import("../apps/dialogs/reputation-roll-dialog.js");
-    const dialog = new ReputationRollDialog({ actor: this.document });
-    dialog.render(true);
-  }
-
-  async _onRollReputationItem(event, target) {
-    event.preventDefault();
-    const li = target.closest(".item");
-    const itemId = li?.dataset.itemId ?? target.dataset.itemId;
-    const item = this.document.items.get(itemId);
-    if (!item || item.type !== "reputation") return;
-    const { ReputationRollDialog } = await import("../apps/dialogs/reputation-roll-dialog.js");
-    const dialog = new ReputationRollDialog({ actor: this.document, reputationItem: item });
-    dialog.render(true);
-  }
-
   /**
    * Change the stored value of an embedded reputation Item.
    *
@@ -3235,21 +3088,6 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
     } finally {
       this._reputationChangePending = false;
     }
-  }
-
-  async _onSortReputationItems(event, target) {
-    event.preventDefault();
-    this._repSortAsc = !(this._repSortAsc ?? false);
-    const repItems = this.document.items.filter(i => i.type === "reputation");
-    const reputationBonus = this.document.system?.reputationBonus ?? 0;
-    const asc = this._repSortAsc;
-    const sorted = [...repItems].sort((a, b) => {
-      const av = (a.system?.value ?? 0) + reputationBonus;
-      const bv = (b.system?.value ?? 0) + reputationBonus;
-      return asc ? av - bv : bv - av;
-    });
-    const updates = sorted.map((item, idx) => ({ _id: item.id, sort: (idx + 1) * CONST.SORT_INTEGER_DENSITY }));
-    return this.document.updateEmbeddedDocuments("Item", updates);
   }
 
   _initRepGripDrag(html) {
@@ -3988,107 +3826,16 @@ export class NeuroshimaActorSheet extends NeuroshimaBaseActorSheet {
     if (chevron) chevron.classList.toggle("fa-chevron-down");
   }
 
-  _onItemContextMenu(event, target) {
-    const wrap = target.closest(".item-wrap");
-    if (!wrap?.dataset.itemId) return;
-    this._showItemContextMenu(event, wrap.dataset.itemId);
-  }
-
-  _showItemContextMenu(event, itemId) {
-    const document = this.element?.ownerDocument ?? globalThis.document;
-    const window = document.defaultView ?? globalThis.window;
-    event.preventDefault();
-    const item = this.document.items.get(itemId);
-    if (!item) return;
-
-    document.querySelectorAll('.ns-item-ctx-menu').forEach(el => el.remove());
-
-    const isMagazine = item.type === 'magazine';
-    const isContainer = item.type === 'container';
-    const canGenerateMagazine = item.type === 'weapon'
-      && ['ranged', 'launcher'].includes(item.system.weaponType);
-    const menuItems = [
-      { action: 'edit',      icon: 'fas fa-edit',    label: game.i18n.localize('Edit') },
-      { action: 'post',      icon: 'fas fa-comment',  label: game.i18n.localize('NEUROSHIMA.ContextMenu.PostToChat') },
-      { action: 'duplicate', icon: 'fas fa-copy',     label: game.i18n.localize('NEUROSHIMA.ContextMenu.Duplicate') },
-    ];
-    if (canGenerateMagazine) {
-      menuItems.push({ action: 'generateMagazine', icon: 'fas fa-boxes-stacked', label: game.i18n.localize('NEUROSHIMA.ContextMenu.GenerateLoadedMagazine') });
+  _extraItemMenuActions(item) {
+    const menuItems = super._extraItemMenuActions(item);
+    if (item.type === 'magazine') {
+      menuItems.push({ action: 'unload', run: event => this._onUnloadMagazine(event, item.id), icon: 'fas fa-eject', label: game.i18n.localize('NEUROSHIMA.Actions.Unload') });
     }
-    if (isMagazine) {
-      menuItems.push({ action: 'unload', icon: 'fas fa-eject', label: game.i18n.localize('NEUROSHIMA.Actions.Unload') });
-    }
-    if (isContainer && game.user.isGM) {
+    if (item.type === 'container' && game.user.isGM) {
       const locked = item.system.locked;
-      menuItems.push({ action: 'toggleLock', icon: locked ? 'fas fa-lock-open' : 'fas fa-lock', label: game.i18n.localize(locked ? 'NEUROSHIMA.Container.Unlock' : 'NEUROSHIMA.Container.Lock') });
+      menuItems.push({ action: 'toggleLock', run: () => item.update({ 'system.locked': !item.system.locked }), icon: locked ? 'fas fa-lock-open' : 'fas fa-lock', label: game.i18n.localize(locked ? 'NEUROSHIMA.Container.Unlock' : 'NEUROSHIMA.Container.Lock') });
     }
-    menuItems.push({ action: 'delete', icon: 'fas fa-trash', label: game.i18n.localize('Delete') });
-
-    const menu = (this.element?.ownerDocument ?? document).createElement('nav');
-    menu.className = 'ns-item-ctx-menu context-menu themed theme-dark';
-    menu.style.cssText = 'position:fixed;z-index:99999;';
-    menu.innerHTML = `<menu class="context-items">${
-      menuItems.map(m => `<li class="context-item" data-action="${m.action}"><i class="${m.icon} fa-fw"></i><span>${m.label}</span></li>`).join('')
-    }</menu>`;
-    document.body.appendChild(menu);
-
-    const x = event.clientX;
-    const y = event.clientY;
-    menu.style.left = `${x}px`;
-    menu.style.top = `${y}px`;
-    requestAnimationFrame(() => {
-      const rect = menu.getBoundingClientRect();
-      if (rect.right > window.innerWidth) menu.style.left = `${x - rect.width}px`;
-      if (rect.bottom > window.innerHeight) menu.style.top = `${y - rect.height}px`;
-    });
-
-    menu.querySelectorAll('.context-item').forEach(li => {
-      li.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const action = li.dataset.action;
-        if (action === 'edit')           item.sheet.render(true);
-        else if (action === 'post')      this._postItemToChat(itemId);
-        else if (action === 'duplicate') item.clone({}, { save: true, parent: this.document });
-        else if (action === 'generateMagazine') await createLoadedMagazineFromWeapon(this.document, item);
-        else if (action === 'unload')    this._onUnloadMagazine(e, itemId);
-        else if (action === 'toggleLock') item.update({ "system.locked": !item.system.locked });
-        else if (action === 'delete')    item.deleteDialog();
-        menu.remove();
-      });
-    });
-
-    const sheetEl = this.element;
-    const cleanup = () => {
-      menu.remove();
-      document.removeEventListener('click', onDocClick, { capture: true });
-      document.removeEventListener('contextmenu', onDocContext, { capture: true });
-      document.removeEventListener('keydown', onEscape);
-    };
-    const onDocClick = (e) => {
-      if (menu.contains(e.target)) return;
-      if (sheetEl && sheetEl.contains(e.target)) return;
-      cleanup();
-    };
-    const onDocContext = (e) => {
-      if (menu.contains(e.target)) return;
-      if (sheetEl && sheetEl.contains(e.target)) return;
-      cleanup();
-    };
-    const onEscape = (e) => {
-      if (e.key === 'Escape') cleanup();
-    };
-    setTimeout(() => {
-      document.addEventListener('click', onDocClick, { capture: true });
-      document.addEventListener('contextmenu', onDocContext, { capture: true });
-      document.addEventListener('keydown', onEscape);
-    }, 0);
-  }
-
-  async _postItemToChat(itemId) {
-    const item = this.document.items.get(itemId);
-    if (!item) return;
-    const { NeuroshimaChatMessage } = await import("../documents/chat-message.js");
-    await NeuroshimaChatMessage.postItemToChat(item, { actor: this.document });
+    return menuItems;
   }
 
   async _showItemCardLimitDialog() {

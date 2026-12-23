@@ -381,6 +381,7 @@ export function applyReadOnlySheetControls(element, context) {
     if (control.closest(".window-header")) continue;
     const action = control.dataset.action;
     if (action === "tab" || action === "toggleGearCategory" || action === "openReputationContact"
+        || action === "openMember" || action === "editLoot"
         || control.hasAttribute("data-armor-toggle")) {
       if (control.matches('button[type="button"]')) control.disabled = false;
       continue;

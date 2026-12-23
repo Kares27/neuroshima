@@ -1,12 +1,13 @@
 {
   "Actor": {
-    "types": ["character", "npc", "creature", "vehicle", "homeBase", "encounter"],
+    "types": ["character", "npc", "creature", "vehicle", "homeBase", "encounter", "group"],
     "character": {},
     "npc": {},
     "creature": {},
     "vehicle": {},
     "homeBase": {},
-    "encounter": {}
+    "encounter": {},
+    "group": {}
   },
   "Item": {
     "types": ["weapon", "grenade", "armor", "gear", "trick", "trait", "beast-ability", "ammo", "magazine", "wound", "specialization", "origin", "profession", "vehicle-damage", "vehicle-mod", "money", "reputation", "disease", "weapon-mod", "armor-mod", "facilities", "container", "speciality"],

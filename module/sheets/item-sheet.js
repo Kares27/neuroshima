@@ -1113,11 +1113,12 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
           else if (action === "removeMod") await removeMod(this.document, modId);
           else if (action === "uninstallMod") { const { uninstallMod } = await import("../helpers/item-helper.js"); await uninstallMod(this.document, modId); }
           else if (action === "openModSheet") {
+            const snap = this.document.system.mods?.[modId];
+            if (snap?.itemData) return this._previewStoredItem(snap.itemData);
             const modItem = this.document.actor?.items.get(modId);
             if (modItem) {
               modItem.sheet.render(true);
             } else {
-              const snap = (this.document.system.mods ?? {})[modId];
               if (snap?.uuid) {
                 const doc = await fromUuid(snap.uuid);
                 if (doc) doc.sheet.render(true);
@@ -1472,6 +1473,14 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
     await childItem.unsetFlag("neuroshima", "containerId");
   }
 
+  /** Show the stored copy without opening or editing the original actor's item. */
+  _previewStoredItem(data) {
+    const source = foundry.utils.deepClone(data);
+    delete source._id;
+    const item = new CONFIG.Item.documentClass(source, { parent: null, strict: false });
+    return item.sheet.render({ force: true, editable: false });
+  }
+
   async _onEditContainerItem(event, target) {
     const container = this.document;
     if (container.type !== "container") return;
@@ -1482,6 +1491,7 @@ export class NeuroshimaItemSheet extends HandlebarsApplicationMixin(ItemSheetV2)
       if (!entryId) return;
       const entry = Array.from(container.system.contents || []).find(e => e._id === entryId);
       if (!entry) return;
+      if (!entry.sourceUuid && entry.itemData) return this._previewStoredItem(entry.itemData);
       if (entry.sourceUuid) {
         try {
           const sourceItem = await fromUuid(entry.sourceUuid);

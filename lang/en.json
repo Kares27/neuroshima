@@ -6,7 +6,8 @@
             "creature": "Creature",
             "vehicle": "Vehicle",
             "homeBase": "Home Base",
-            "encounter": "Encounter"
+            "encounter": "Encounter",
+            "group": "Group"
         },
         "Item": {
             "speciality": "Speciality",
@@ -81,6 +82,7 @@
             "ActorVehicle": "Vehicle Sheet",
             "ActorHomeBase": "Home Base Sheet",
             "ActorEncounter": "Encounter",
+            "ActorGroup": "Group",
             "Item": "Item Sheet",
             "Effect": "Effect Sheet",
             "Edit": "Edit",
@@ -449,6 +451,8 @@
         },
         "ContextMenu": {
             "Options": "Options",
+            "Edit": "Edit",
+            "Delete": "Delete",
             "PostToChat": "Post to Chat",
             "Duplicate": "Duplicate",
             "GenerateLoadedMagazine": "Generate ammunition"
@@ -2140,11 +2144,27 @@
                 }
             }
         },
+        "Group": {
+            "Members": "Members",
+            "DropMembers": "Drop a character, NPC, creature or vehicle here.",
+            "Duplicate": "This actor is already in the group.",
+            "Remove": "Remove from group",
+            "DropItems": "Drop equipment, currency or reputation here.",
+            "Give": "Give",
+            "GiveTitle": "Give item",
+            "GiveDenied": "You must own both the group and the recipient in the world to give an item.",
+            "GiveSource": "Drag an item from this group's inventory.",
+            "GiveChanged": "Cannot give this quantity. Check the group's current inventory.",
+            "GiveFailed": "Item transfer failed. Check both inventories.",
+            "AddReputation": "Add reputation",
+            "DropReputation": "Use + to add reputation or drop it here."
+        },
         "Encounter": {
             "Members": "Members",
             "Loot": "Loot",
             "Description": "Description",
             "Deploy": "Place tokens",
+            "ConsumePlacedTokens": "Subtract placed tokens",
             "Count": "Count",
             "Linked": "This token is linked to its actor and can only appear once in the encounter.",
             "RemoveMember": "Remove from encounter",
@@ -2153,7 +2173,7 @@
             "DropLoot": "Drop equipment or currency here.",
             "Total": "Token count",
             "NoScene": "Open a scene to place tokens.",
-            "Unavailable": "Unable to place the encounter tokens. Check actor access and member counts.",
+            "Unavailable": "Unable to place tokens. Check actor access and member counts.",
             "Placement": "Click to place each token. Press Esc or right-click to cancel placement.",
             "Import": "Placement requires copying compendium actors into this world. Copies remain if placement is cancelled. Continue?"
         },

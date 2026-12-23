@@ -9,7 +9,8 @@ import { NeuroshimaCombat, NeuroshimaCombatant } from "./module/documents/combat
 import { NeuroshimaItem } from "./module/documents/item.js";
 import { NeuroshimaChatMessage } from "./module/documents/chat-message.js";
 import { NeuroshimaActiveEffect, NeuroshimaActiveEffectData } from "./module/documents/active-effect.js";
-import { NeuroshimaActorData, NeuroshimaNPCData, NeuroshimaCreatureData, NeuroshimaVehicleData, HomeBaseData, EncounterData } from "./module/data/actor-data.js";
+import { NeuroshimaActorData, NeuroshimaNPCData, NeuroshimaCreatureData, NeuroshimaVehicleData, HomeBaseData, EncounterData, GroupData } from "./module/data/actor-data.js";
+import { NeuroshimaGroupSheet } from "./module/sheets/group-sheet.js";
 import { NeuroshimaEncounterSheet } from "./module/sheets/encounter-sheet.js";
 import { WeaponData, GrenadeData, ArmorData, GearData, AmmoData, MagazineData, TrickData, TraitData, BeastAbilityData, WoundData, SpecialityData, SpecializationData, OriginData, ProfessionData, VehicleDamageData, VehicleModData, MoneyData, ReputationData, DiseaseData, WeaponModData, ArmorModData, FacilitiesData, ContainerData } from "./module/data/item-data.js";
 import { NeuroshimaActorSheet } from "./module/sheets/actor-sheet.js";
@@ -102,17 +103,22 @@ Hooks.once('init', async function() {
 
     // Refresh only sheets that reference an actor affected by the current batch of changes.
     const changedContacts = new Set();
+    const changedLoads = new Set();
     const refreshContacts = foundry.utils.debounce(() => {
+        const showContacts = game.settings.get("neuroshima", "reputationShowContacts");
         for (const app of applicationInstances()) {
-            if (!(app instanceof NeuroshimaActorSheet) || !app.rendered) continue;
+            if (app instanceof NeuroshimaGroupSheet && app.rendered
+                && app.document.system.members.some(uuid => changedContacts.has(uuid) || changedLoads.has(uuid))) app.render();
+            if (!showContacts || !(app instanceof NeuroshimaActorSheet) || !app.rendered) continue;
             if (app.document.system.reputationContacts?.some(contact => changedContacts.has(contact.uuid))) {
                 app.render({ parts: ["reputation"] });
             }
         }
         changedContacts.clear();
+        changedLoads.clear();
     }, 75);
     const queueContactRefresh = actor => {
-        if (!actor || !game.settings.get("neuroshima", "reputationShowContacts")) return;
+        if (!actor || !["character", "npc", "creature", "vehicle"].includes(actor.type)) return;
         changedContacts.add(actor.uuid);
         refreshContacts();
     };
@@ -128,18 +134,23 @@ Hooks.once('init', async function() {
             || changes.prototypeToken || changes.ownership;
         if (memberChanged) refreshEncounters(actor);
         if (memberChanged || changes.flags?.neuroshima
-            || ["hp", "combat", "attributes", "attributeBonuses", "modifiers", "skills", "skillBonuses"]
-                .some(key => changes.system?.[key])) {
+            || ["hp", "combat", "attributes", "attributeBonuses", "modifiers", "skills", "skillBonuses", "encumbrance", "maxLoad"]
+                .some(key => changes.system?.[key] !== undefined)) {
             queueContactRefresh(actor);
         }
     });
     Hooks.on("deleteActor", queueContactRefresh);
+    Hooks.on("deleteToken", token => queueContactRefresh(token.actor));
     Hooks.on("updateToken", (token, changes) => {
         if (changes.texture || changes.delta) queueContactRefresh(token.actor);
     });
     for (const hook of ["createItem", "updateItem", "deleteItem"]) {
         Hooks.on(hook, item => {
             if (item.type === "wound" || item.effects?.size) queueContactRefresh(item.actor);
+            else if (item.actor && NEUROSHIMA.lootTypes.includes(item.type)) {
+                changedLoads.add(item.actor.uuid);
+                refreshContacts();
+            }
         });
     }
     for (const hook of ["createActiveEffect", "updateActiveEffect", "deleteActiveEffect"]) {
@@ -432,6 +443,7 @@ Hooks.once('init', async function() {
     CONFIG.Actor.dataModels.vehicle  = NeuroshimaVehicleData;
     CONFIG.Actor.dataModels.homeBase = HomeBaseData;
     CONFIG.Actor.dataModels.encounter = EncounterData;
+    CONFIG.Actor.dataModels.group = GroupData;
     CONFIG.ActiveEffect.dataModels.base = NeuroshimaActiveEffectData;
     CONFIG.Item.dataModels.weapon = WeaponData;
     CONFIG.Item.dataModels.grenade = GrenadeData;
@@ -599,6 +611,11 @@ Hooks.once('init', async function() {
         types: ["homeBase"],
         makeDefault: true,
         label: "NEUROSHIMA.Sheet.ActorHomeBase"
+    });
+    foundry.documents.collections.Actors.registerSheet("neuroshima", NeuroshimaGroupSheet, {
+        types: ["group"],
+        makeDefault: true,
+        label: "NEUROSHIMA.Sheet.ActorGroup"
     });
     foundry.documents.collections.Actors.registerSheet("neuroshima", NeuroshimaEncounterSheet, {
         types: ["encounter"],
@@ -1345,6 +1362,7 @@ Hooks.once('init', async function() {
         "systems/neuroshima/templates/actors/actor/parts/actor-combat.hbs",
         "systems/neuroshima/templates/actors/actor/parts/actor-inventory.hbs",
         "systems/neuroshima/templates/actors/parts/gear-category-groups.hbs",
+        "systems/neuroshima/templates/actors/parts/roster-inventory.hbs",
         "systems/neuroshima/templates/actors/parts/effect-manual-actions.hbs",
         "systems/neuroshima/templates/actors/parts/grenade-inventory-section.hbs",
         "systems/neuroshima/templates/actors/actor/parts/actor-notes.hbs",
